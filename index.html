@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Julius Thumbnails – Mehr Klicks mit professionellen YouTube-Thumbnails</title>
+<title>ThumbForge – Mehr Klicks. Zwei Varianten. In 24 Stunden.</title>
 <meta name="description" content="Thumbnails für YouTuber und Streamer: einzeln für 5 €, im Monats-Abo bis zu 10 Stück für 35 €. Immer 2 Varianten zum Testen, fertig in 24 Stunden.">
 <meta name="theme-color" content="#0B0B0C">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Julius Thumbnails – Mehr Klicks für deine Videos">
+<meta property="og:title" content="ThumbForge – Mehr Klicks für deine Videos">
 <meta property="og:description" content="Thumbnails für YouTuber und Streamer: einzeln 5 €, 10 Stück für 35 € im Monat. Immer 2 Varianten, fertig in 24 Stunden.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Julius Thumbnails – Mehr Klicks für deine Videos">
+<meta name="twitter:title" content="ThumbForge – Mehr Klicks für deine Videos">
 <meta name="twitter:description" content="Thumbnails für YouTuber und Streamer: einzeln 5 €, 10 Stück für 35 € im Monat. Immer 2 Varianten, fertig in 24 Stunden.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%233b82f6'/%3E%3Cpath d='M19 15.5v17l14-8.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23FF3B30'/%3E%3Cpath d='M19 15.5v17l14-8.5z' fill='%23fff'/%3E%3C/svg%3E">
 
 <!-- =====================================================================
      EINSTELLUNGEN
@@ -22,8 +22,9 @@
      ===================================================================== -->
 <script>
 const CONFIG = {
-  marke: "Julius",                    // großer Name im Logo
-  markeZusatz: "Thumbnails",          // kleiner Zusatz im Logo
+  marke: "ThumbForge",                // Name im Logo
+  markeZusatz: "",                    // kleiner Zusatz im Logo (leer = keiner)
+  inhaber: "Julius",                  // dein Vorname, steht im Text und in der Mail
   email: "juliusroll230@gmail.com",   // hierhin schicken Kunden ihre Anfragen
 
   preisEinzel: 5,                     // Euro pro Thumbnail
@@ -309,6 +310,122 @@ html.js .reveal.in{opacity:1;transform:none}
   html.js .reveal{opacity:1;transform:none;transition:none}
   .card-img img,.ba img,.fab,.toast{transition:none}
 }
+
+/* ===== ThumbForge-Look: Rot-Orange, Glas, Apple-Stil ===== */
+:root{
+  --accent:#FF3B30; --accent-2:#FF9500; --accent-hover:#ff5147; --accent-soft:rgba(255,59,48,.14); --on-accent:#fff;
+  --grad:linear-gradient(135deg,#FF3B30 0%,#FF9500 100%);
+  --text:#F5F5F7; --text-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.6);
+  --card:rgba(255,255,255,.045); --card-hover:rgba(255,255,255,.07); --card-3:rgba(255,255,255,.09); --bg-2:#141416;
+  --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.16);
+  --glass:rgba(255,255,255,.045);
+  --glow:0 0 0 1px rgba(255,98,48,.5),0 10px 30px -8px rgba(255,80,40,.55);
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 40px -24px rgba(0,0,0,.8);
+}
+body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn--accent{background:var(--grad);color:#fff;border:0}
+.btn--accent:hover{background:var(--grad);filter:brightness(1.08);box-shadow:var(--glow)}
+.btn--ghost{background:var(--glass);border-color:var(--line-strong)}
+.btn--ghost:hover{background:var(--card-hover)}
+.brand-mark{background:var(--grad);box-shadow:0 6px 18px -6px rgba(255,80,40,.6)}
+.plan,.step,.contact,.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line)}
+.dlg-inner{background:rgba(22,22,24,.92)}
+.plan--featured{border-color:rgba(255,120,40,.55);box-shadow:0 30px 60px -30px rgba(255,80,40,.45),var(--shadow)}
+.plan-badge.warm{background:rgba(255,149,0,.14);color:#FFB340;border-color:rgba(255,149,0,.35)}
+.plan-note{color:var(--text);font-size:14px;margin:0 0 4px;font-weight:500}
+.plan-note .accent{font-weight:700}
+.ba-tag--after{background:var(--grad);color:#fff}
+html.scrolly .ba{box-shadow:0 40px 90px -30px rgba(255,90,40,calc(.15 + var(--gl,0) * .35)),0 30px 80px -30px rgba(0,0,0,.8)}
+html.scrolly .ba-progress span{background:var(--grad)}
+.pkg-input:checked+.pkg-box{border-color:var(--accent-2);background:rgba(255,120,40,.12)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent-2)}
+.field input,.field textarea,.field select{background:rgba(0,0,0,.35)}
+.flow li::marker{color:var(--accent-2)}
+.step-num{background:var(--grad);color:#fff}
+.legal summary::after{color:var(--accent-2)}
+.legal-body a,.dlg-note a,.link-btn{color:var(--accent-2)}
+.dlg-status{color:var(--accent-2)}
+.hero h1{max-width:16ch}
+.hero h1 .z{display:block}
+
+/* Preise: 4 Karten */
+.plans{max-width:none}
+@media (min-width:700px){.plans{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.plans{grid-template-columns:repeat(4,1fr)}}
+.plan{padding:24px}
+.plan-amount{font-size:52px}
+
+/* Bundle-Vorschau */
+.bundle{max-width:960px}
+.mock{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0f0f11;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.mock-banner{aspect-ratio:6.2/1;position:relative;background:radial-gradient(120% 140% at 80% 0%,#FF9500 0%,rgba(255,149,0,0) 55%),radial-gradient(120% 160% at 10% 100%,#FF3B30 0%,rgba(255,59,48,0) 60%),#1a0f0c;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
+.mock-banner b{font-size:clamp(18px,3.6vw,38px);font-weight:800;letter-spacing:-.03em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.mock-banner small{position:absolute;right:14px;bottom:10px;font-size:12px;color:rgba(255,255,255,.85);font-weight:600}
+.mock-head{display:flex;align-items:center;gap:16px;padding:18px 20px}
+.mock-ava{width:clamp(52px,8vw,84px);aspect-ratio:1;border-radius:50%;flex:none;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(18px,3vw,30px);box-shadow:0 0 0 3px #0f0f11,0 0 0 4px rgba(255,255,255,.1);background-size:cover;background-position:center}
+.mock-name{flex:1;min-width:0}
+.mock-name b{display:block;color:var(--text);font-size:clamp(16px,2.2vw,22px)}
+.mock-name span{color:var(--muted);font-size:13px}
+.mock-abo{border:0;border-radius:999px;padding:8px 16px;background:#F5F5F7;color:#0B0B0C;font-weight:600;font-size:14px}
+.mock-tabs{display:flex;gap:20px;padding:0 20px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.mock-tabs span{padding:10px 0}
+.mock-tabs span:first-child{color:var(--text);box-shadow:inset 0 -2px 0 var(--text)}
+.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px 22px}
+.mock-grid img,.mock-grid i{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;object-fit:cover;background:var(--bg-2)}
+.mock-tw{display:none}
+.bundle[data-mode="twitch"] .mock-yt{display:none}
+.bundle[data-mode="twitch"] .mock-tw{display:block}
+.tw-off{aspect-ratio:16/9;max-height:360px;width:100%;position:relative;display:grid;place-items:center;text-align:center;background:radial-gradient(90% 120% at 50% 0%,rgba(255,149,0,.55),rgba(255,149,0,0) 60%),radial-gradient(90% 120% at 50% 100%,rgba(255,59,48,.6),rgba(255,59,48,0) 60%),#140c0b}
+.tw-off b{display:block;color:#fff;font-size:clamp(22px,4vw,44px);font-weight:800;letter-spacing:-.03em}
+.tw-off span{color:rgba(255,255,255,.85);font-size:14px}
+.tw-panels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 20px 22px}
+.tw-panels i{aspect-ratio:2/1;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:clamp(11px,1.4vw,15px)}
+@media (max-width:560px){.tw-panels{grid-template-columns:1fr 1fr}.mock-abo{display:none}}
+.bundle-note{color:var(--muted);font-size:13px;margin:10px 0 0}
+
+/* Bewertungen */
+.reviews{display:grid;gap:16px}
+@media (min-width:820px){.reviews{grid-template-columns:repeat(3,1fr)}}
+.review{padding:22px;border-radius:var(--radius)}
+.review .sterne{color:#FFB340;letter-spacing:2px}
+.review p{color:var(--text-2);margin:10px 0 14px}
+.review b{color:var(--text);font-weight:600}
+.review span{color:var(--muted);font-size:14px}
+
+/* Bestell-Schritte */
+.wiz-bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 18px}
+.wiz-bar i{display:block;height:100%;width:33.3%;background:var(--grad);transition:width .45s var(--ease)}
+.wiz-step-lbl{font-size:13px;color:var(--muted);margin:-8px 0 14px}
+.wiz-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.pkg.vier{grid-template-columns:1fr 1fr}
+.zaehler{float:right;font-weight:400;opacity:.7}
+.zaehler.zu-viel{color:var(--accent);opacity:1}
+.recht{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;color:var(--text-2);font-size:14.5px;cursor:pointer}
+.recht input{margin-top:4px;accent-color:#FF7A1A;width:18px;height:18px;flex:none}
+.dlg-actions .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+
+/* Liquid-Wipe beim Springen */
+.wipe{position:fixed;inset:-10vh -20vw;z-index:200;pointer-events:none;background:var(--grad);border-radius:48%;transform:translateX(-120%);opacity:.95}
+.wipe.go{animation:wipe .9s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes wipe{0%{transform:translateX(-120%) skewX(-8deg)}45%,55%{transform:translateX(0) skewX(0)}100%{transform:translateX(120%) skewX(8deg)}}
+@media (prefers-reduced-motion:reduce){.wipe{display:none}}
+
+.plan-badge{background:var(--accent-soft);color:#ff8a7a;border-color:rgba(255,59,48,.35)}
+.plan-list li::before{filter:hue-rotate(250deg) saturate(1.4)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+@media (min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{padding:26px;border-radius:var(--radius)}
+.step h3{font-size:19px;margin:16px 0 8px}
+.step p{margin:0;color:var(--muted)}
+.step-num{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:700}
+.contact{border-radius:24px}
+.plan-list{align-content:start}
+.mock-grid img{height:auto}
+.plan-top{flex-direction:column;align-items:flex-start;gap:8px;min-height:62px}
+.plan-top .plan-badge{order:-1}
+.plan-per{line-height:1.2}
+.hero-pic img{transform:rotate(2.5deg);box-shadow:0 40px 90px -30px rgba(255,90,40,.45),var(--shadow)}
 </style>
 </head>
 <body>
@@ -317,16 +434,16 @@ html.js .reveal.in{opacity:1;transform:none}
   <div class="wrap head-in">
     <a class="brand" href="#top" aria-label="Zum Anfang">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 1.8v10.4L12 7z" fill="#fff"/></svg></span>
-      <span class="brand-word"><span data-cfg="marke">Julius</span> <span data-cfg="markeZusatz">Thumbnails</span></span>
+      <span class="brand-word"><span data-cfg="marke">ThumbForge</span> <span data-cfg="markeZusatz"></span></span>
     </a>
     <div class="head-right">
       <nav class="nav" aria-label="Seitenbereiche">
         <a href="#vorher-nachher">Beispiele</a>
-        <a href="#ablauf">So läuft’s</a>
         <a href="#preise">Preise</a>
+        <a href="#ablauf">Ablauf</a>
         <a href="#faq">Fragen</a>
       </nav>
-      <button class="btn btn--accent head-cta" type="button" data-order="einzel">Bestellen</button>
+      <button class="btn btn--accent head-cta" type="button" data-order="probe">Gratis-Probe holen</button>
     </div>
   </div>
 </header>
@@ -336,17 +453,17 @@ html.js .reveal.in{opacity:1;transform:none}
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div>
-      <h1 class="reveal" id="hero-title">Thumbnails, auf die man <span class="accent">klickt.</span></h1>
-      <p class="lead reveal" style="--d:1">Hi, ich bin <span data-cfg="marke">Julius</span>. Ich mache Thumbnails für kleinere YouTube- und Twitch-Kanäle. Du schickst mir deinen Videotitel und ein, zwei Fotos, ich schick dir in <span data-cfg="lieferzeit">24 Stunden</span> zwei fertige Varianten zurück.</p>
+      <h1 class="reveal" id="hero-title"><span class="z">Mehr Klicks.</span> <span class="z accent">Zwei Varianten.</span> <span class="z">In 24 Stunden.</span></h1>
+      <p class="lead reveal" style="--d:1">Ich bin <span data-cfg="inhaber">Julius</span> und mache Thumbnails für kleinere YouTube- und Twitch-Kanäle. Du bekommst jedes Thumbnail in 2 Varianten und testest mit YouTubes „Testen &amp; Vergleichen“, welche mehr Klicks holt.</p>
       <div class="hero-ctas reveal" style="--d:2">
-        <button class="btn btn--accent" type="button" data-order="einzel">Thumbnail bestellen</button>
-        <a class="btn btn--ghost" href="#vorher-nachher">Vorher-Nachher ansehen</a>
+        <button class="btn btn--accent" type="button" data-order="probe">Gratis-Probe holen</button>
+        <button class="btn btn--ghost" type="button" data-order="einzel">Thumbnail bestellen</button>
       </div>
-      <p class="price-line reveal" style="--d:3"><b data-cfg="preisEinzel" data-fmt="euro">5 €</b> pro Thumbnail <span aria-hidden="true">·</span> oder <b data-cfg="preisAbo" data-fmt="euro">35 €</b> im Monat für <span data-cfg="aboLimit">10</span> Stück <span aria-hidden="true">·</span> immer 2 Varianten zum Testen</p>
+      <p class="price-line reveal" style="--d:3">Ab <b data-cfg="preisEinzel" data-fmt="euro">5 €</b> pro Thumbnail <span aria-hidden="true">·</span> <span data-cfg="aboLimit">10</span> Stück für <b data-cfg="preisAbo" data-fmt="euro">35 €</b> im Monat <span aria-hidden="true">·</span> erste Probe gratis</p>
       </div>
       <figure class="hero-pic reveal" style="--d:2" aria-hidden="true">
         <img data-img="gaming_after" alt="" width="1280" height="720">
-        <figcaption>eins meiner Beispiele, Gaming</figcaption>
+        <figcaption>Beispiel aus meinen Demo-Designs</figcaption>
       </figure>
     </div>
   </section>
@@ -381,6 +498,21 @@ html.js .reveal.in{opacity:1;transform:none}
     </div>
   </section>
 
+  <!-- ============ SO LÄUFT'S ============ -->
+  <section class="sec" id="ablauf" aria-labelledby="ablauf-title" style="padding-top:clamp(40px,6vw,72px)">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="reveal" id="ablauf-title">So funktioniert’s</h2>
+        <p class="lead reveal" style="--d:1">Drei Schritte. Ein Konto brauchst du nicht.</p>
+      </div>
+      <ol class="steps">
+        <li class="step reveal"><div class="step-num">1</div><h3>Bestellen</h3><p>Videotitel, Text und Stil ins Formular, Fotos an die Mail hängen. Dauert zwei Minuten.</p></li>
+        <li class="step reveal" style="--d:1"><div class="step-num">2</div><h3>2 Varianten in <span data-cfg="lieferzeit">24 Stunden</span></h3><p>Zwei bewusst unterschiedliche Thumbnails, zum Beispiel eins mit Gesicht und eins mit dem Ergebnis im Fokus.</p></li>
+        <li class="step reveal" style="--d:2"><div class="step-num">3</div><h3>Testen auf YouTube</h3><p>Beide unter „Testen &amp; Vergleichen“ hochladen. YouTube zeigt sie abwechselnd und sagt dir, welche gewinnt.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <!-- ============ MEHR BEISPIELE ============ -->
   <section class="sec" id="beispiele" aria-labelledby="beispiele-title" style="padding-top:0">
     <div class="wrap">
@@ -401,44 +533,56 @@ html.js .reveal.in{opacity:1;transform:none}
     </div>
   </section>
 
-  <!-- ============ SO LÄUFT'S ============ -->
-  <section class="sec" id="ablauf" aria-labelledby="ablauf-title" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="reveal" id="ablauf-title">So läuft’s ab</h2>
-      </div>
-      <ol class="flow reveal">
-        <li><b>Du schreibst mir.</b> Am einfachsten über den Bestell-Button. Titel, ein paar Fotos oder Screenshots, und was rüberkommen soll. Ein Konto brauchst du nicht.</li>
-        <li><b>Ich baue das Thumbnail in 2 Varianten.</b> Meistens dauert das <span data-cfg="lieferzeit">24 Stunden</span>. Du bekommst 2 Varianten in 1280 × 720 als PNG.</li>
-        <li><b>Du sagst, ob’s passt.</b> Wenn nicht, ändere ich es. Die Rechnung kommt per Mail, du zahlst per Überweisung.</li>
-      </ol>
-    </div>
-  </section>
 
   <!-- ============ PREISE ============ -->
   <section class="sec" id="preise" aria-labelledby="preise-title" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head">
         <h2 class="reveal" id="preise-title">Was es kostet</h2>
-        <p class="lead reveal" style="--d:1">Jedes Thumbnail bekommst du in 2 Varianten. Die kannst du bei YouTube mit „Testen &amp; Vergleichen“ gegeneinander laufen lassen und siehst, welche mehr Klicks holt.</p>
+        <p class="lead reveal" style="--d:1">Jedes Thumbnail kommt in 2 Varianten. Das Abo kannst du jeden Monat kündigen.</p>
       </div>
       <div class="plans">
-        <article class="plan reveal" aria-labelledby="plan-einzel">
-          <div class="plan-top"><h3 class="plan-name" id="plan-einzel">Einzel-Thumbnail</h3></div>
-          <p class="plan-price"><span class="plan-amount" data-cfg="preisEinzel" data-fmt="num">5</span><span class="plan-cur">€</span><span class="plan-per">pro Thumbnail</span></p>
-          <p class="plan-desc">Gut zum Testen, ob dir mein Stil gefällt.</p>
+        <article class="plan reveal" aria-labelledby="plan-probe">
+          <div class="plan-top"><h3 class="plan-name" id="plan-probe">Gratis-Probe</h3></div>
+          <p class="plan-price"><span class="plan-amount">0</span><span class="plan-cur">€</span><span class="plan-per">einmal</span></p>
+          <p class="plan-desc">Ich gestalte ein Thumbnail von dir neu.</p>
           <ul class="plan-list">
-            <li>2 Varianten zum Testen, 1280 × 720 px</li>
+            <li>Eins deiner bestehenden Videos</li>
+            <li>2 Varianten zum Testen</li>
+            <li>Kostet nichts, verpflichtet zu nichts</li>
+            <li>Einmal pro Kanal</li>
+          </ul>
+          <button class="btn btn--ghost" type="button" data-order="probe">Gratis-Probe holen</button>
+        </article>
+        <article class="plan reveal" aria-labelledby="plan-einzel" style="--d:1">
+          <div class="plan-top"><h3 class="plan-name" id="plan-einzel">Einzel</h3></div>
+          <p class="plan-price"><span class="plan-amount" data-cfg="preisEinzel" data-fmt="num">5</span><span class="plan-cur">€</span><span class="plan-per">pro Thumbnail</span></p>
+          <p class="plan-desc">Für ein einzelnes Video.</p>
+          <ul class="plan-list">
+            <li>2 Varianten, 1280 × 720 px</li>
             <li><span>Fertig in <span data-cfg="lieferzeit">24 Stunden</span></span></li>
             <li><span><span data-cfg="korrekturEinzel">1 Korrekturrunde</span> inklusive</span></li>
             <li>Als PNG, direkt hochladbar</li>
           </ul>
           <button class="btn btn--ghost" type="button" data-order="einzel">Einzeln bestellen</button>
         </article>
-        <article class="plan plan--featured reveal" aria-labelledby="plan-abo" style="--d:1">
-          <div class="plan-top"><h3 class="plan-name" id="plan-abo">Monats-Abo</h3><p class="plan-badge" id="abo-badge">Lohnt sich ab 8 Videos</p></div>
+        <article class="plan reveal" aria-labelledby="plan-starter" style="--d:2">
+          <div class="plan-top"><h3 class="plan-name" id="plan-starter">Kanal-Starter</h3><p class="plan-badge warm">Neuer Kanal-Look</p></div>
+          <p class="plan-price"><span class="plan-amount" data-cfg="preisStarter" data-fmt="num">19</span><span class="plan-cur">€</span><span class="plan-per">einmalig</span></p>
+          <p class="plan-note">+ erster Abo-Monat für <span class="accent" data-cfg="preisAboStarter" data-fmt="euro">29 €</span></p>
+          <ul class="plan-list">
+            <li>Profilbild oder Logo</li>
+            <li>Kanal-Banner für Handy, PC und TV</li>
+            <li>Thumbnail-Vorlage und Endcard</li>
+            <li>Für Streamer: Twitch-Offline-Bild und 4 Panels</li>
+            <li>2 Korrekturrunden, fertig in 48 Stunden</li>
+          </ul>
+          <button class="btn btn--ghost" type="button" data-order="starter">Paket anfragen</button>
+        </article>
+        <article class="plan plan--featured reveal" aria-labelledby="plan-abo" style="--d:3">
+          <div class="plan-top"><h3 class="plan-name" id="plan-abo">Monats-Abo</h3><p class="plan-badge" id="abo-badge">Günstigster Preis pro Stück</p></div>
           <p class="plan-price"><span class="plan-amount" data-cfg="preisAbo" data-fmt="num">35</span><span class="plan-cur">€</span><span class="plan-per">pro Monat</span></p>
-          <p class="plan-desc">Für alle, die jede Woche hochladen.</p>
+          <p class="plan-note">nur <span class="accent" id="abo-stueck">3,50 €</span> pro Thumbnail</p>
           <ul class="plan-list">
             <li><span>Bis zu <span data-cfg="aboLimit">10</span> Thumbnails im Monat</span></li>
             <li>Je 2 Varianten zum Testen</li>
@@ -446,23 +590,51 @@ html.js .reveal.in{opacity:1;transform:none}
             <li>Monatlich kündbar</li>
           </ul>
           <button class="btn btn--accent" type="button" data-order="abo">Abo starten</button>
-          <p class="plan-fine">Jedes Thumbnail ist in <span data-cfg="lieferzeit">24 Stunden</span> fertig.</p>
-        </article>
-        <article class="plan reveal" aria-labelledby="plan-starter" style="--d:2">
-          <div class="plan-top"><h3 class="plan-name" id="plan-starter">Kanal-Starter-Paket</h3></div>
-          <p class="plan-price"><span class="plan-amount" data-cfg="preisStarter" data-fmt="num">19</span><span class="plan-cur">€</span><span class="plan-per">einmalig</span></p>
-          <p class="plan-desc">Ein Look für deinen ganzen Kanal.</p>
-          <ul class="plan-list">
-            <li>Profilbild oder Logo und Kanal-Banner</li>
-            <li>Thumbnail-Vorlage und Endcard</li>
-            <li>Für Twitch: Offline-Bild und Panels</li>
-            <li><span>Danach erster Abo-Monat für <span data-cfg="preisAboStarter" data-fmt="euro">29 €</span></span></li>
-          </ul>
-          <button class="btn btn--ghost" type="button" data-order="starter">Paket anfragen</button>
-          <p class="plan-fine">Fertig in 48 Stunden.</p>
         </article>
       </div>
       <p class="vat-note" data-show-if="kleinunternehmer">Alle Preise sind Endpreise. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
+    </div>
+  </section>
+
+  <!-- ============ BUNDLE-VORSCHAU ============ -->
+  <section class="sec" id="kanal-look" aria-labelledby="bundle-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="reveal" id="bundle-title">So sieht ein Kanal-Look aus</h2>
+        <p class="lead reveal" style="--d:1">Beim Kanal-Starter-Paket passt alles zusammen: Banner, Profilbild, Thumbnails. Schalt um, wie es bei Twitch aussieht.</p>
+      </div>
+      <div class="bundle reveal" id="bundle" data-mode="youtube" style="--d:2">
+        <div class="tabs" role="tablist" aria-label="Plattform wählen">
+          <button class="tab" type="button" role="tab" aria-selected="true" data-mode="youtube">YouTube</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-mode="twitch">Twitch</button>
+        </div>
+        <div class="mock">
+          <div class="mock-banner" id="mock-banner"><b>Dein Kanal</b><small>Neue Videos: Mo &amp; Do</small></div>
+          <div class="mock-head">
+            <div class="mock-ava" id="mock-ava" aria-hidden="true">DK</div>
+            <div class="mock-name"><b>Dein Kanal</b><span>@deinkanal</span></div>
+            <span class="mock-abo mock-yt" aria-hidden="true">Abonnieren</span>
+            <span class="mock-abo mock-tw" aria-hidden="true">Folgen</span>
+          </div>
+          <div class="mock-yt">
+            <div class="mock-tabs" aria-hidden="true"><span>Videos</span><span>Shorts</span><span>Playlists</span></div>
+            <div class="mock-grid"><img data-img="gaming_after" alt="" width="1280" height="720" loading="lazy"><img data-img="g_tech" alt="" width="1280" height="720" loading="lazy"><img data-img="fitness_after" alt="" width="1280" height="720" loading="lazy"></div>
+          </div>
+          <div class="mock-tw">
+            <div class="tw-off"><div><b>Gerade offline</b><span>Live: Mo, Mi, Fr ab 18 Uhr</span></div></div>
+            <div class="tw-panels" aria-hidden="true"><i>Über mich</i><i>Regeln</i><i>Setup</i><i>Socials</i></div>
+          </div>
+        </div>
+        <p class="bundle-note">Beispielgrafik. Dein Paket bekommt deine Farben, deinen Namen und deine Schrift.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BEWERTUNGEN ============ -->
+  <section class="sec" id="bewertungen" aria-labelledby="bew-title" style="padding-top:0" hidden>
+    <div class="wrap">
+      <div class="sec-head"><h2 class="reveal" id="bew-title">Was Creator sagen</h2></div>
+      <div class="reviews" id="reviews"></div>
     </div>
   </section>
 
@@ -503,7 +675,15 @@ html.js .reveal.in{opacity:1;transform:none}
         </details>
         <details class="faq">
           <summary>Darf ich die Thumbnails überall nutzen?<span class="faq-icon" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Ja, auf YouTube, Twitch und deinen Social-Media-Kanälen. Für Fotos, die du mir schickst, brauchst du selbst die Rechte.</p></div>
+          <div class="faq-a"><p>Ja, auf YouTube, Twitch und deinen Social-Media-Kanälen. Die Nutzungsrechte bekommst du, sobald die Rechnung bezahlt ist. Für Fotos, die du mir schickst, brauchst du selbst die Rechte.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Was ist die Gratis-Probe?<span class="faq-icon" aria-hidden="true"></span></summary>
+          <div class="faq-a"><p>Du schickst mir den Link zu einem deiner Videos, und ich gestalte das Thumbnail neu, in 2 Varianten. Das kostet nichts und verpflichtet zu nichts. Einmal pro Kanal.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Was, wenn mir das Thumbnail nicht gefällt?<span class="faq-icon" aria-hidden="true"></span></summary>
+          <div class="faq-a"><p>Dann sag mir, was dich stört, und ich ändere es. Dafür sind die Korrekturrunden da.</p></div>
         </details>
       </div>
     </div>
@@ -529,7 +709,7 @@ html.js .reveal.in{opacity:1;transform:none}
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-bottom">
-      <p style="margin:0">© <span id="year">2026</span> <span data-cfg="marke">Julius</span> <span data-cfg="markeZusatz">Thumbnails</span></p>
+      <p style="margin:0">© <span id="year">2026</span> <span data-cfg="marke">ThumbForge</span> <span data-cfg="markeZusatz"></span></p>
       <ul class="footer-links">
         <li><a href="#impressum">Impressum</a></li>
         <li><a href="#datenschutz">Datenschutz</a></li>
@@ -588,43 +768,78 @@ html.js .reveal.in{opacity:1;transform:none}
   </div>
 </footer>
 
-<button class="btn btn--accent fab" type="button" id="fab" data-order="einzel" tabindex="-1" aria-hidden="true">Bestellen · ab <span data-cfg="preisEinzel" data-fmt="euro">5 €</span></button>
+<button class="btn btn--accent fab" type="button" id="fab" data-order="probe" tabindex="-1" aria-hidden="true">Gratis-Probe holen</button>
 
-<!-- ============ BESTELL-DIALOG ============ -->
+<!-- ============ BESTELL-DIALOG (3 Schritte) ============ -->
 <dialog class="dlg" id="order" aria-labelledby="order-title">
   <form class="dlg-inner" id="order-form" novalidate>
     <div class="dlg-head">
-      <h2 class="dlg-title" id="order-title" tabindex="-1" data-autofocus>Thumbnail bestellen</h2>
+      <h2 class="dlg-title" id="order-title" tabindex="-1" data-autofocus>Bestellen</h2>
       <button class="dlg-close" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
-    <p class="dlg-intro">Füll aus, was du schon weißt. Daraus wird eine E-Mail an mich, die du nur noch abschicken musst. Die Seite selbst speichert nichts.</p>
-    <fieldset class="pkg drei">
-      <legend class="label">Paket</legend>
-      <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="einzel" checked><span class="pkg-box"><b>Einzel-Thumbnail</b><span><span data-cfg="preisEinzel" data-fmt="euro">5 €</span> pro Stück</span></span></label>
-      <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="abo"><span class="pkg-box"><b>Monats-Abo</b><span><span data-cfg="preisAbo" data-fmt="euro">35 €</span> im Monat</span></span></label>
-      <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="starter"><span class="pkg-box"><b>Starter-Paket</b><span><span data-cfg="preisStarter" data-fmt="euro">19 €</span> einmalig</span></span></label>
-    </fieldset>
-    <div class="fields">
-      <div class="field"><label class="label" for="o-name">Dein Name</label><input id="o-name" name="name" type="text" autocomplete="name"></div>
-      <div class="field"><label class="label" for="o-kanal">Dein Kanal <span class="opt">(Name oder Link)</span></label><input id="o-kanal" name="kanal" type="text"></div>
-      <div class="field field--full" data-nur="thumb"><label class="label" for="o-video">Videotitel oder Thema</label><input id="o-video" name="video" type="text"></div>
-      <div class="field"><label class="label" for="o-stil">Stil</label><select id="o-stil" name="stil"><option value="">Weiß ich noch nicht</option><option>Gaming</option><option>Vlog</option><option>Tutorial</option><option>Reaction</option><option>Story</option><option>Finanzen / Business</option><option>Fitness</option></select></div>
-      <div class="field" data-nur="thumb"><label class="label" for="o-bildtext">Text aufs Bild <span class="opt">(max. 4 Wörter)</span></label><input id="o-bildtext" name="bildtext" type="text"></div>
-      <div class="field" data-nur="starter" hidden><label class="label" for="o-plattform">Plattform</label><select id="o-plattform" name="plattform"><option>YouTube</option><option>Twitch</option><option>YouTube und Twitch</option></select></div>
-      <div class="field" data-nur="starter" hidden><label class="label" for="o-tage">Upload-Tage oder Streamzeiten</label><input id="o-tage" name="tage" type="text" placeholder="z. B. Mo und Do"></div>
-      <div class="field field--full" data-nur="starter" hidden><label class="label" for="o-slogan">Slogan <span class="opt">(optional, max. 5 Wörter)</span></label><input id="o-slogan" name="slogan" type="text"></div>
-      <div class="field field--full"><label class="label" for="o-wunsch">Deine Wünsche <span class="opt">(Text, Farben, Stimmung)</span></label><textarea id="o-wunsch" name="wunsch" rows="3"></textarea></div>
+    <p class="dlg-intro">Aus deinen Angaben wird eine E-Mail an mich, die du nur noch abschickst. Die Seite selbst speichert nichts.</p>
+    <div class="wiz-bar" aria-hidden="true"><i id="wiz-fill"></i></div>
+    <p class="wiz-step-lbl" id="wiz-lbl">Schritt 1 von 3: Paket</p>
+
+    <!-- Schritt 1 -->
+    <div class="wiz-step" data-step="1">
+      <fieldset class="pkg vier">
+        <legend class="label">Was möchtest du?</legend>
+        <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="probe"><span class="pkg-box"><b>Gratis-Probe</b><span>0 €, einmal pro Kanal</span></span></label>
+        <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="einzel" checked><span class="pkg-box"><b>Einzel-Thumbnail</b><span><span data-cfg="preisEinzel" data-fmt="euro">5 €</span> pro Stück</span></span></label>
+        <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="starter"><span class="pkg-box"><b>Kanal-Starter</b><span><span data-cfg="preisStarter" data-fmt="euro">19 €</span> einmalig</span></span></label>
+        <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="abo"><span class="pkg-box"><b>Monats-Abo</b><span><span data-cfg="preisAbo" data-fmt="euro">35 €</span> im Monat</span></span></label>
+      </fieldset>
+      <div class="fields">
+        <div class="field"><label class="label" for="o-name">Dein Name</label><input id="o-name" name="name" type="text" autocomplete="name"></div>
+        <div class="field"><label class="label" for="o-kanal">Link zu deinem Kanal</label><input id="o-kanal" name="kanal" type="text" placeholder="youtube.com/@deinkanal"></div>
+      </div>
     </div>
-    <details class="preview">
-      <summary>Vorschau der E-Mail</summary>
-      <pre id="o-preview"></pre>
-    </details>
-    <div class="dlg-actions">
-      <a class="btn btn--accent" id="o-gmail" href="#" target="_blank" rel="noopener">In Gmail öffnen</a>
-      <a class="btn btn--ghost" id="o-mailto" href="#">Mail-Programm öffnen</a>
-      <button class="btn btn--ghost" type="button" id="o-copy">Text kopieren</button>
+
+    <!-- Schritt 2 -->
+    <div class="wiz-step" data-step="2" hidden>
+      <div class="fields" data-nur="thumb">
+        <div class="field field--full" data-nur="probe"><label class="label" for="o-videolink">Link zum Video, das ich neu machen soll</label><input id="o-videolink" name="videolink" type="text" placeholder="youtube.com/watch?v=…"></div>
+        <div class="field field--full"><label class="label" for="o-video">Videotitel</label><input id="o-video" name="video" type="text"></div>
+        <div class="field field--full"><label class="label" for="o-thema">Worum geht’s? <span class="opt">(ein Satz)</span></label><input id="o-thema" name="thema" type="text"></div>
+        <div class="field"><label class="label" for="o-bildtext">Text aufs Bild <span class="zaehler" id="o-zaehler">0 / 4 Wörter</span></label><input id="o-bildtext" name="bildtext" type="text"></div>
+        <div class="field"><label class="label" for="o-stil">Stil</label><select id="o-stil" name="stil"><option value="">Weiß ich noch nicht</option><option>Gaming</option><option>Vlog</option><option>Tutorial</option><option>Reaction</option><option>Story</option><option>Finanzen / Business</option><option>Fitness</option></select></div>
+        <div class="field"><label class="label" for="o-farben">Wunschfarben <span class="opt">(optional)</span></label><input id="o-farben" name="farben" type="text"></div>
+        <div class="field"><label class="label" for="o-beispiele">Thumbnails, die dir gefallen <span class="opt">(Links)</span></label><input id="o-beispiele" name="beispiele" type="text"></div>
+      </div>
+      <div class="fields" data-nur="starter" hidden>
+        <div class="field"><label class="label" for="o-kanalname">Kanalname</label><input id="o-kanalname" name="kanalname" type="text"></div>
+        <div class="field"><label class="label" for="o-plattform">Plattform</label><select id="o-plattform" name="plattform"><option>YouTube</option><option>Twitch</option><option>YouTube und Twitch</option></select></div>
+        <div class="field field--full"><label class="label" for="o-kthema">Worum geht’s auf deinem Kanal?</label><input id="o-kthema" name="kthema" type="text"></div>
+        <div class="field"><label class="label" for="o-stimmung">Stimmung</label><select id="o-stimmung" name="stimmung"><option value="">Weiß ich noch nicht</option><option>Laut und knallig</option><option>Clean und modern</option><option>Witzig</option><option>Dunkel und düster</option><option>Freundlich und hell</option></select></div>
+        <div class="field"><label class="label" for="o-kfarben">Wunschfarben</label><input id="o-kfarben" name="kfarben" type="text"></div>
+        <div class="field"><label class="label" for="o-logo">Logo-Idee <span class="opt">(optional)</span></label><input id="o-logo" name="logo" type="text"></div>
+        <div class="field"><label class="label" for="o-vorbilder">Kanäle, die dir gefallen</label><input id="o-vorbilder" name="vorbilder" type="text"></div>
+        <div class="field"><label class="label" for="o-tage">Upload-Tage oder Streamzeiten</label><input id="o-tage" name="tage" type="text" placeholder="z. B. Mo und Do"></div>
+        <div class="field"><label class="label" for="o-endcard">Text für die Endcard <span class="opt">(optional)</span></label><input id="o-endcard" name="endcard" type="text"></div>
+      </div>
     </div>
-    <p class="dlg-note">Fotos und Screenshots hängst du einfach an die Mail an. Du kannst auch direkt an <a data-cfg="email" data-cfg-href="mailto" href="#kontakt">meine E-Mail-Adresse</a> schreiben (<button class="link-btn" type="button" data-copy-email>Adresse kopieren</button>).</p>
+
+    <!-- Schritt 3 -->
+    <div class="wiz-step" data-step="3" hidden>
+      <p class="dlg-note" style="margin-top:0"><b>Fotos und Screenshots</b> (zum Beispiel dein Gesicht mit passendem Ausdruck, ein Logo oder Spielszenen) hängst du gleich an die E-Mail an.</p>
+      <label class="recht"><input type="checkbox" name="rechte" id="o-rechte"><span>Ich habe die Rechte an den Bildern, die ich schicke, und bin einverstanden, dass sie für mein Thumbnail benutzt werden.</span></label>
+      <details class="preview">
+        <summary>Vorschau der E-Mail</summary>
+        <pre id="o-preview"></pre>
+      </details>
+      <div class="dlg-actions">
+        <a class="btn btn--accent" id="o-gmail" href="#" target="_blank" rel="noopener">In Gmail öffnen</a>
+        <a class="btn btn--ghost" id="o-mailto" href="#">Mail-Programm öffnen</a>
+        <button class="btn btn--ghost" type="button" id="o-copy">Text kopieren</button>
+      </div>
+      <p class="dlg-note">Du kannst auch direkt an <a data-cfg="email" data-cfg-href="mailto" href="#kontakt">meine E-Mail-Adresse</a> schreiben (<button class="link-btn" type="button" data-copy-email>Adresse kopieren</button>).</p>
+    </div>
+
+    <div class="wiz-nav">
+      <button class="btn btn--ghost" type="button" id="wiz-back" hidden>Zurück</button>
+      <button class="btn btn--accent" type="button" id="wiz-next" style="margin-left:auto">Weiter</button>
+    </div>
     <p class="dlg-status" role="status" aria-live="polite"></p>
   </form>
 </dialog>
@@ -641,6 +856,10 @@ html.js .reveal.in{opacity:1;transform:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="setup-hint" id="setup-hint" hidden><span>Hinweis für dich: Im Impressum fehlen noch Angaben (oben im CONFIG-Block ausfüllen).</span><button type="button">OK</button></div>
 
+<script>
+/* Bewertungen: nur echte, freigegebene Stimmen. Die Thumbnail-Zentrale füllt diese Liste. */
+window.REVIEWS = [];
+</script>
 <script>
 /* ===================== Seite: Inhalte, Regler, Dialoge, Bestellung ===================== */
 (function () {
@@ -665,8 +884,8 @@ html.js .reveal.in{opacity:1;transform:none}
     $$('[data-cfg-href="mailto"]').forEach(function (a) { a.href = "mailto:" + CONFIG.email; });
     $$("[data-show-if]").forEach(function (el) { if (!cfg(el.getAttribute("data-show-if"))) el.hidden = true; });
     var y = $("#year"); if (y) y.textContent = new Date().getFullYear();
-    var badge = $("#abo-badge");
-    if (badge) badge.textContent = "Lohnt sich ab " + (Math.floor(Number(CONFIG.preisAbo) / Number(CONFIG.preisEinzel)) + 1) + " Videos";
+    var st = $("#abo-stueck");
+    if (st) st.textContent = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(CONFIG.preisAbo) / Number(CONFIG.aboLimit || 1));
   }
 
   window.applyImages = function () {
@@ -721,7 +940,7 @@ html.js .reveal.in{opacity:1;transform:none}
 
     function show(i, instant) {
       var pair = PAIRS[i], imgs = window.IMAGES || {};
-      $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(Number(t.getAttribute("data-pair")) === i)); });
+      $$("#vorher-nachher .tab").forEach(function (t) { t.setAttribute("aria-selected", String(Number(t.getAttribute("data-pair")) === i)); });
       cap.innerHTML = pair.cap;
       before.setAttribute("data-img", pair.b);
       after.setAttribute("data-img", pair.a);
@@ -742,7 +961,7 @@ html.js .reveal.in{opacity:1;transform:none}
       box.classList.add("swap");
       setTimeout(swap, 250);
     }
-    $$(".tab").forEach(function (t) {
+    $$("#vorher-nachher .tab").forEach(function (t) {
       t.addEventListener("click", function () {
         var i = Number(t.getAttribute("data-pair"));
         if (scrolly) { scrollToPair(i); return; }
@@ -845,47 +1064,103 @@ html.js .reveal.in{opacity:1;transform:none}
     var dlg = $("#order"), form = $("#order-form");
     if (!dlg || !form) return;
     var preview = $("#o-preview"), gmail = $("#o-gmail"), mailto = $("#o-mailto");
+    var schritt = 1, NAMEN = ["Paket", "Deine Angaben", "Bilder und Abschicken"];
+    var PAKETE = {
+      probe: { titel: "Gratis-Probe", satz: function () { return "eine Gratis-Probe"; } },
+      einzel: { titel: "Einzel-Thumbnail", satz: function () { return "ein Einzel-Thumbnail (" + euro(CONFIG.preisEinzel) + ")"; } },
+      starter: { titel: "Kanal-Starter-Paket", satz: function () { return "das Kanal-Starter-Paket (" + euro(CONFIG.preisStarter) + ")"; } },
+      abo: { titel: "Monats-Abo", satz: function () { return "das Monats-Abo (" + euro(CONFIG.preisAbo) + " pro Monat)"; } }
+    };
     function val(name) { var el = form.elements[name]; return el && el.value ? el.value.trim() : ""; }
     function fill(v, placeholder) { return v || "[" + placeholder + "]"; }
+    function wahl() { return form.elements.paket.value || "einzel"; }
+    function woerter(s) { return s ? s.split(/\s+/).filter(Boolean).length : 0; }
     function build() {
-      var wahl = form.elements.paket.value, abo = wahl === "abo", starter = wahl === "starter";
-      $$("[data-nur]", form).forEach(function (el) { el.hidden = (el.getAttribute("data-nur") === "starter") !== starter; });
+      var w = wahl(), p = PAKETE[w], starter = w === "starter", probe = w === "probe";
       var name = val("name"), kanal = val("kanal");
-      var paket = starter ? "das Kanal-Starter-Paket (" + euro(CONFIG.preisStarter) + ")" : abo ? "das Monats-Abo (" + euro(CONFIG.preisAbo) + " pro Monat)" : "ein Einzel-Thumbnail (" + euro(CONFIG.preisEinzel) + ")";
-      var subject = "Anfrage: " + (starter ? "Kanal-Starter-Paket" : abo ? "Monats-Abo" : "Einzel-Thumbnail") + (kanal ? " für " + kanal : "");
+      var subject = "Anfrage: " + p.titel + (starter && val("kanalname") ? " für " + val("kanalname") : kanal ? " für " + kanal : "");
       var angaben = starter ? [
+        "Kanalname: " + fill(val("kanalname"), "Kanalname"),
         "Plattform: " + val("plattform"),
-        "Stil: " + fill(val("stil"), "Stimmung, Farben, Vorbilder"),
-        "Slogan: " + fill(val("slogan"), "optional"),
-        "Upload-Tage: " + fill(val("tage"), "z. B. Mo und Do")
-      ] : [
-        "Video / Thema: " + fill(val("video"), "Videotitel oder Thema"),
+        "Thema des Kanals: " + fill(val("kthema"), "worum geht's"),
+        "Stimmung: " + fill(val("stimmung"), "z. B. clean und modern"),
+        "Wunschfarben: " + fill(val("kfarben"), "optional"),
+        "Logo-Idee: " + fill(val("logo"), "optional"),
+        "Vorbilder: " + fill(val("vorbilder"), "optional"),
+        "Upload-Tage: " + fill(val("tage"), "z. B. Mo und Do"),
+        "Endcard-Text: " + fill(val("endcard"), "optional")
+      ] : [].concat(probe ? ["Video-Link: " + fill(val("videolink"), "Link zum Video")] : [], [
+        "Videotitel: " + fill(val("video"), "Videotitel"),
+        "Thema: " + fill(val("thema"), "worum geht's, ein Satz"),
+        "Text aufs Bild: " + fill(val("bildtext"), "max. 4 Wörter"),
         "Stil: " + fill(val("stil"), "Gaming, Vlog, Tutorial …"),
-        "Text aufs Bild: " + fill(val("bildtext"), "max. 4 Wörter")
-      ];
+        "Wunschfarben: " + fill(val("farben"), "optional"),
+        "Beispiele: " + fill(val("beispiele"), "optional")
+      ]);
       var body = [
-        "Hi " + CONFIG.marke + ",",
+        "Hi " + (CONFIG.inhaber || CONFIG.marke) + ",",
         "",
-        "ich möchte gerne " + paket + " bestellen.",
+        "ich möchte gerne " + p.satz() + " bestellen.",
         "",
         "Name: " + fill(name, "Dein Name"),
-        "Kanal: " + fill(kanal, "Kanalname oder Link")
+        "Kanal: " + fill(kanal, "Link zu deinem Kanal")
       ].concat(angaben, [
-        "Wünsche: " + fill(val("wunsch"), "Text, Farben, Stimmung, Beispiele"),
         "",
         "Meine Fotos und Screenshots hänge ich an diese Mail an.",
+        form.elements.rechte.checked ? "Ich habe die Rechte an den Bildern und bin einverstanden, dass sie für die Gestaltung benutzt werden." : "",
         "",
         "Viele Grüße",
         name
-      ]).join("\n").replace(/\n+$/, "");
+      ]).join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n+$/, "");
       return { subject: subject, body: body };
     }
+    function zeigen() {
+      var w = wahl(), starter = w === "starter";
+      $$("[data-nur]", form).forEach(function (el) {
+        var n = el.getAttribute("data-nur");
+        el.hidden = n === "starter" ? !starter : n === "probe" ? w !== "probe" : starter;
+      });
+      $$(".wiz-step", form).forEach(function (el) { el.hidden = Number(el.getAttribute("data-step")) !== schritt; });
+      $("#wiz-fill").style.width = (schritt / 3 * 100).toFixed(1) + "%";
+      $("#wiz-lbl").textContent = "Schritt " + schritt + " von 3: " + NAMEN[schritt - 1];
+      $("#wiz-back").hidden = schritt === 1;
+      $("#wiz-next").hidden = schritt === 3;
+      $("#order-title").textContent = PAKETE[w].titel;
+      var n = woerter(val("bildtext")), z = $("#o-zaehler");
+      z.textContent = n + " / 4 Wörter";
+      z.classList.toggle("zu-viel", n > 4);
+      var ok = form.elements.rechte.checked;
+      [gmail, mailto, $("#o-copy")].forEach(function (b) {
+        b.setAttribute("aria-disabled", String(!ok));
+        b.tabIndex = ok ? 0 : -1;
+      });
+    }
     function update() {
+      zeigen();
       var m = build();
       preview.textContent = "Betreff: " + m.subject + "\n\n" + m.body;
       gmail.href = gmailUrl(CONFIG.email, m.subject, m.body);
       mailto.href = mailtoUrl(CONFIG.email, m.subject, m.body);
     }
+    function gehe(s) {
+      schritt = Math.max(1, Math.min(3, s));
+      status("");
+      update();
+      var first = $('.wiz-step:not([hidden]) input:not([type="radio"]):not([type="checkbox"])', form);
+      if (schritt > 1 && first) first.focus({ preventScroll: true });
+      form.scrollTop = 0;
+    }
+    $("#wiz-next").addEventListener("click", function () {
+      if (schritt === 1 && !val("kanal")) { status("Schick mir kurz den Link zu deinem Kanal, dann geht’s weiter."); $("#o-kanal").focus(); return; }
+      if (schritt === 2 && woerter(val("bildtext")) > 4) { status("Höchstens 4 Wörter aufs Bild, sonst liest man es auf dem Handy nicht."); $("#o-bildtext").focus(); return; }
+      gehe(schritt + 1);
+    });
+    $("#wiz-back").addEventListener("click", function () { gehe(schritt - 1); });
+    [gmail, mailto].forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (!form.elements.rechte.checked) { e.preventDefault(); status("Bitte bestätige noch das Häkchen zu den Bildrechten."); }
+      });
+    });
     form.addEventListener("input", update);
     form.addEventListener("change", update);
     form.addEventListener("submit", function (e) { e.preventDefault(); });
@@ -894,17 +1169,69 @@ html.js .reveal.in{opacity:1;transform:none}
       if (!btn) return;
       var choice = btn.getAttribute("data-order");
       $$('input[name="paket"]', form).forEach(function (rb) { rb.checked = rb.value === choice; });
+      schritt = 1;
       update();
       status("");
       openDialog(dlg, btn);
     });
     $("#o-copy").addEventListener("click", function () {
+      if (!form.elements.rechte.checked) { status("Bitte bestätige noch das Häkchen zu den Bildrechten."); return; }
       var m = build();
       copyText("Betreff: " + m.subject + "\n\n" + m.body).then(function (ok) {
-        status(ok ? "E-Mail-Text kopiert. Jetzt in dein Mail-Programm einfügen." : "Kopieren hat nicht geklappt. Bitte den Text in der Vorschau markieren.");
+        status(ok ? "E-Mail-Text kopiert. Jetzt in dein Mail-Programm einfügen und an " + CONFIG.email + " schicken." : "Kopieren hat nicht geklappt. Bitte den Text in der Vorschau markieren.");
       });
     });
     update();
+  }
+
+  /* Kanal-Look: YouTube / Twitch umschalten */
+  function initBundle() {
+    var box = $("#bundle");
+    if (!box) return;
+    $$(".tab", box).forEach(function (t) {
+      t.addEventListener("click", function () {
+        box.setAttribute("data-mode", t.getAttribute("data-mode"));
+        $$(".tab", box).forEach(function (o) { o.setAttribute("aria-selected", String(o === t)); });
+      });
+    });
+  }
+
+  /* Bewertungen: nur echte, freigegebene (kommen aus der Thumbnail-Zentrale) */
+  function initReviews() {
+    var list = window.REVIEWS || [], sec = $("#bewertungen"), box = $("#reviews");
+    if (!sec || !box || !list.length) return;
+    list.forEach(function (r) {
+      var el = document.createElement("figure");
+      el.className = "review glass";
+      var sterne = Math.max(1, Math.min(5, Number(r.sterne) || 5));
+      el.innerHTML = '<div class="sterne" aria-label="' + sterne + ' von 5 Sternen"></div><p></p><b></b> <span></span>';
+      $(".sterne", el).textContent = "★★★★★".slice(0, sterne) + "☆☆☆☆☆".slice(0, 5 - sterne);
+      $("p", el).textContent = "„" + (r.text || "") + "“";
+      $("b", el).textContent = r.name || "";
+      $("span", el).textContent = r.kanal || "";
+      box.appendChild(el);
+    });
+    sec.hidden = false;
+  }
+
+  /* Liquid-Wipe beim Springen über die Navigation */
+  function initWipe() {
+    var w = document.createElement("div");
+    w.className = "wipe"; w.setAttribute("aria-hidden", "true");
+    document.body.appendChild(w);
+    $$('.nav a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var ziel = $(a.getAttribute("href"));
+        if (!ziel || reduceMotion.matches) return;
+        e.preventDefault();
+        w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+        setTimeout(function () {
+          var top = ziel.getBoundingClientRect().top + window.scrollY - 72;
+          window.scrollTo({ top: top, behavior: "instant" });
+          history.replaceState(null, "", a.getAttribute("href"));
+        }, 400);
+      });
+    });
   }
 
   function copyText(text) {
@@ -1011,6 +1338,9 @@ html.js .reveal.in{opacity:1;transform:none}
   initCompare();
   initDialogs();
   initOrder();
+  initBundle();
+  initReviews();
+  initWipe();
   initCopyEmail();
   initGallery();
   initScroll();

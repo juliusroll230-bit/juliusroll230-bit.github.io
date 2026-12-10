@@ -132,7 +132,8 @@ def bilder(inhalt):
 
 
 def lesen(inhalt):
-    return {"config": config_felder(inhalt), "texte": texte(inhalt), "bilder": [b["name"] for b in bilder(inhalt)]}
+    return {"config": config_felder(inhalt), "texte": texte(inhalt), "bilder": [b["name"] for b in bilder(inhalt)],
+            "reviews": reviews(inhalt)}
 
 
 # ======================= Ändern =======================
@@ -193,6 +194,29 @@ def texte_setzen(inhalt, aenderungen):
     if aenderungen:
         raise WebsiteFehler("Text nicht gefunden. Bitte neu laden.")
     return "".join(teile) + inhalt[pos:]
+
+
+REVIEWS_RE = re.compile(r"window\.REVIEWS = \[.*?\];", re.S)
+
+
+def reviews_setzen(inhalt, bewertungen):
+    """Nur Bewertungen mit Erlaubnis kommen auf die Website (Name, Kanal, Sterne, Text)."""
+    if not REVIEWS_RE.search(inhalt):
+        raise WebsiteFehler("Auf der Website fehlt der Platz für Bewertungen (window.REVIEWS).")
+    liste = [{"text": b["text"], "name": b.get("name") or "", "kanal": b.get("kanal") or "", "sterne": int(b.get("sterne") or 5)}
+             for b in bewertungen if b.get("erlaubt") and b.get("text")]
+    js = "window.REVIEWS = " + json.dumps(liste, ensure_ascii=False).replace("</", "<\\/") + ";"
+    return REVIEWS_RE.sub(lambda m: js, inhalt, count=1)
+
+
+def reviews(inhalt):
+    m = REVIEWS_RE.search(inhalt)
+    if not m:
+        return None
+    try:
+        return len(json.loads(m.group(0)[len("window.REVIEWS = "):-1]))
+    except ValueError:
+        return None
 
 
 def bild_setzen(inhalt, name, data_url):

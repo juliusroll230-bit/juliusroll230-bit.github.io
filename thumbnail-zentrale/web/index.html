@@ -485,6 +485,7 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
           <button class="btn primary">Bewertung speichern</button>
         </form>
         <div class="list" id="p-bew-liste" style="margin-top:14px"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn small" type="button" data-reviews-push>Auf der Website zeigen</button><span class="hint" style="margin:0">Nur Bewertungen mit „für Website“ gehen online. Braucht den GitHub-Schlüssel aus den Einstellungen.</span></div>
       </div>
       <div class="card">
         <h2>Wichtig mit 15</h2>
@@ -1941,6 +1942,12 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         if (b.dataset.zaehlen) plan({ nachrichten: 1 }, "Kopiert und als gesendet gezählt.");
         else toast("Kopiert.");
       });
+    }
+    if (b.hasAttribute("data-reviews-push")) {
+      return laden(b, api("/api/website/speichern", { reviews: true }).then(function (d) {
+        if (d.stand) neuerStand(d.stand);
+        toast((d.reviews || 0) + " Bewertung(en) sind jetzt auf der Website. GitHub braucht 1 bis 2 Minuten.");
+      }).catch(fehler));
     }
     if (b.dataset.bewWeg && confirm("Bewertung löschen?")) return plan({ bewertung_loeschen: b.dataset.bewWeg }, "Gelöscht.");
   });
