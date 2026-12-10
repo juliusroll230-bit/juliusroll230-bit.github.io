@@ -546,6 +546,30 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
   .kopfzeile .btn.sonar { width: 100%; margin: -10px 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .caustics { display: none; } }
+
+/* Jetzt dran + Drehbuch */
+.jetzt{padding:18px 18px 12px}
+.jetzt h2{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.jetzt .zahl{font-size:12px;font-weight:700;background:var(--red-soft);color:var(--red);border-radius:99px;padding:2px 9px}
+.jetzt .zahl.ruhig{background:var(--green-soft);color:var(--green)}
+.auf{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.auf:first-of-type{border-top:0}
+.auf .punkt{width:9px;height:9px;border-radius:50%;flex:none;background:var(--orange)}
+.auf .punkt.rot{background:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
+.auf .was{flex:1;min-width:0}.auf .was b{display:block;font-size:14px}.auf .was span{color:var(--muted);font-size:13px}
+.auf-leer{color:var(--muted);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.db-phasen{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.db-phasen button{background:var(--card-2);border:1px solid var(--line);color:var(--text-2);border-radius:99px;padding:7px 13px;font:600 13px inherit;cursor:pointer}
+.db-phasen button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.szene{margin-bottom:12px}
+.szene summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:650}
+.szene summary::-webkit-details-marker{display:none}
+.szene summary .pfeil{margin-left:auto;color:var(--muted);transition:transform .25s var(--ease)}
+.szene[open] summary .pfeil{transform:rotate(90deg)}
+.szene .tun{margin:12px 0 0;padding-left:20px;color:var(--text-2)}.szene .tun li{margin:4px 0}
+.szene .vorlage{white-space:pre-wrap;background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 10px;font-size:14px;line-height:1.5}
+.szene .badge{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--blue);background:var(--blue-soft);border-radius:99px;padding:2px 8px;flex:none}
+.szene .status-tipp{font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body class="laedt">
@@ -561,6 +585,7 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
       <button role="tab" data-tab="auftraege">Aufträge<span id="nav-offen"></span></button>
       <button role="tab" data-tab="radar">Radar<span id="nav-radar"></span></button>
       <button role="tab" data-tab="akquise">Kontakte<span id="nav-akquise"></span></button>
+      <button role="tab" data-tab="drehbuch"><span class="lang">Drehbuch</span><span class="kurz">Antworten</span></button>
       <button role="tab" data-tab="finanzen"><span class="lang">Finanzen</span><span class="kurz">Geld</span><span id="nav-geld"></span></button>
       <button role="tab" data-tab="website"><span class="lang">Website</span><span class="kurz">Web</span></button>
       <button role="tab" data-tab="einstellungen" aria-label="Einstellungen"><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">⚙︎</span></button>
@@ -575,6 +600,10 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
       <div><h1 id="hallo">Hallo</h1>
       <p class="sub" id="hallo-sub">Hier siehst du alles auf einen Blick.</p></div>
       <button class="btn sonar" id="tg-start" title="25 Minuten Fokus (T)">◉ Tauchgang starten</button>
+    </div>
+    <div class="card jetzt" id="jetzt">
+      <h2>Jetzt dran <span class="zahl" id="jetzt-zahl">0</span></h2>
+      <div id="jetzt-liste"></div>
     </div>
     <div class="card logbuch" id="logbuch" hidden>
       <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg></div>
@@ -959,6 +988,12 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
   </section>
 
   <!-- VORLAGEN-WERKSTATT -->
+  <section data-view="drehbuch" hidden>
+    <div class="kopfzeile"><div><h1>Drehbuch</h1><p class="sub">Für jede Situation mit Kunden: was du tust und eine fertige Antwort zum Kopieren. Die Preise kommen aus deinen Einstellungen.</p></div></div>
+    <div class="db-phasen" id="db-phasen"></div>
+    <div id="db-liste"></div>
+  </section>
+
   <section data-view="vorlagen" hidden>
     <h1>Vorlagen-Werkstatt</h1>
     <p class="sub">Alle Texte an einer Stelle. Bei Nachrichten an Creator siehst du die Antwortquote, also wie viele auf genau diese Vorlage geantwortet haben. Ab etwa 20 Kontakten pro Vorlage ist die Zahl aussagekräftig.</p>
@@ -1628,6 +1663,8 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     $("#version").textContent = "Thumbnail-Zentrale " + (D.version.sha || "") + (D.version.built ? " · gebaut " + datum(D.version.built, true) : "");
     if (offenerAuftrag) blattZeichnen();
     if (offenerLead) leadZeichnen();
+    jetztZeichnen();
+    drehbuchZeichnen();
     brueckeZeichnen();
   }
 
@@ -3588,6 +3625,108 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     ersterStand = false;
   }
   window.addEventListener("resize", function () { if (D) { $("#tiefe-striche").dataset.sig = ""; tiefeZeichnen(); sonarMalen(performance.now()); } });
+
+  /* ================= Jetzt dran + Drehbuch ================= */
+  var TAB_NAME = { auftraege: "Aufträge", finanzen: "Finanzen", akquise: "Kontakte", uebersicht: "Übersicht", einstellungen: "Einstellungen", radar: "Radar" };
+  function jetztZeichnen() {
+    var a = (D && D.aufgaben) || [], liste = $("#jetzt-liste"), z = $("#jetzt-zahl");
+    z.textContent = a.length ? a.length : "✓"; z.classList.toggle("ruhig", !a.length);
+    if (!a.length) {
+      var k = D.kennzahlen || {};
+      liste.innerHTML = '<div class="auf-leer">Nichts Dringendes. Gute Zeit für neue Nachrichten an Creator.' +
+        ' <button class="btn small sonar" data-goto="akquise">Kontakte öffnen</button></div>';
+      return;
+    }
+    liste.innerHTML = a.slice(0, 8).map(function (x) {
+      return '<div class="auf"><span class="punkt' + (x.wichtig ? " rot" : "") + '"></span><div class="was"><b>' + esc(x.titel) + "</b><span>" + esc(x.text) +
+        '</span></div><button class="btn small" data-goto="' + esc(x.tab || "uebersicht") + '">' + esc(TAB_NAME[x.tab] || "Öffnen") + "</button></div>";
+    }).join("") + (a.length > 8 ? '<p class="hint" style="margin:8px 0 0">… und ' + (a.length - 8) + " weitere</p>" : "");
+  }
+
+  var DB_PHASEN = ["Erstkontakt", "Gratis-Probe", "Kauf", "Lieferung", "Abo", "Probleme"];
+  var DB = [
+    { p: 0, t: "Creator sagt „Ja, gern!“ zur Gratis-Probe", tun: ["Innerhalb von ein paar Stunden antworten, solange das Interesse frisch ist.", "Video-Link und Wünsche erfragen, dann in der Zentrale einen Auftrag anlegen (Paket: Probe).", "Status beim Kontakt auf „Gratis-Probe“ setzen."],
+      v: "Super, freut mich! 🙌 Schick mir einfach den Link zu dem Video, für das du ein neues Thumbnail willst, und falls du Wünsche hast (Text, Farben, dein Gesicht drauf oder nicht), schreib sie dazu. In {lieferzeit} Stunden hast du es. – {ich}" },
+    { p: 0, t: "Fragt: „Was kostet das?“", tun: ["Ehrlich und kurz antworten, nicht drängeln.", "Gratis-Probe trotzdem anbieten, die überzeugt mehr als jeder Preis."],
+      v: "Gute Frage! Einzeln kostet ein Thumbnail {einzel} €, im Monats-Abo {abo} € für bis zu {limit} Stück. Für neue Kanäle gibt's ein Starter-Paket für {starter} €. Das erste Thumbnail mach ich dir aber gern gratis, dann siehst du direkt, ob's passt. Hier alles im Überblick: {web}" },
+    { p: 0, t: "Will Beispiele sehen / fragt „Wer bist du?“", tun: ["Website-Link schicken, kurz und persönlich bleiben.", "Keine erfundenen Zahlen oder Kunden nennen."],
+      v: "Klar! Ich bin {ich} und mach Thumbnails für kleinere Kanäle. Beispiele und Preise findest du hier: {web} Am besten überzeugt dich aber ein Gratis-Thumbnail für eins deiner Videos. Soll ich?" },
+    { p: 0, t: "Sagt „Nein danke“", tun: ["Freundlich bedanken, nicht nachhaken.", "Kontakt auf „Kein Interesse“ setzen, dann landet er auf der Sperrliste und bekommt nie wieder eine Nachricht."],
+      v: "Alles klar, danke für die schnelle Antwort! Viel Erfolg weiterhin mit deinem Kanal. 🙂" },
+    { p: 0, t: "Keine Antwort", tun: ["Die Zentrale schlägt nach {nachfass} Tagen genau eine Nachfrage vor (Kontakte → Nachfassen).", "Danach ist Schluss. Mehr Nachrichten nerven und schaden deinem Ruf."], v: "" },
+
+    { p: 1, t: "Probe geliefert und gefällt", tun: ["Freuen, dann direkt das passende Angebot machen.", "Nach einer kurzen Bewertung fragen und ob du das Thumbnail als Beispiel zeigen darfst.", "Status auf „Kunde“ setzen, sobald er etwas bestellt."],
+      v: "Freut mich mega, dass es dir gefällt! 😊 Wenn du öfter Thumbnails brauchst: Im Abo bekommst du bis zu {limit} Stück im Monat für {abo} €, das sind {stueck} € pro Thumbnail. Einzeln kostet eins {einzel} €. Und kurze Frage: Darf ich dein Thumbnail als Beispiel auf meiner Website zeigen? Ein Satz als Bewertung wäre auch mega hilfreich." },
+    { p: 1, t: "Probe gefällt nicht ganz / will Änderungen", tun: ["Genau nachfragen, was stört (Text, Farbe, Gesicht, Stimmung).", "Eine Korrekturrunde machen, auch bei der Probe.", "Im Auftrag auf „Änderung“ setzen und die Wünsche eintragen."],
+      v: "Danke für dein ehrliches Feedback, genau das brauche ich! Was genau soll anders sein: der Text, die Farben, das Bild oder die ganze Stimmung? Dann bau ich dir eine neue Version." },
+    { p: 1, t: "Gefällt, aber „gerade kein Budget“ / „später“", tun: ["Nicht drängeln. Bewertung und Beispiel-Erlaubnis erfragen.", "Im Kontakt ein Follow-up in 2 Wochen setzen, mit TODO-Notiz. Die Zentrale erinnert dich."],
+      v: "Total verständlich! Behalt das Thumbnail einfach. Wenn du magst, schreib mir ein, zwei Sätze, wie du es fandest, das hilft mir sehr. Und wenn's später passt, melde dich jederzeit. 🙂" },
+
+    { p: 2, t: "Will ein einzelnes Thumbnail", tun: ["Video-Link, Titel und Wünsche erfragen.", "Bestellung in der Zentrale anlegen. Nach der Lieferung die Rechnung schicken (nur Überweisung)."],
+      v: "Sehr gern! Schick mir den Video-Link oder Titel und deine Wünsche. Du bekommst {varianten} in {lieferzeit} Stunden, {korr_einzel} ist inklusive. Bezahlt wird nach der Lieferung per Überweisung, die Rechnung kommt mit dem Thumbnail." },
+    { p: 2, t: "Will das Abo", tun: ["Kurz erklären, wie es läuft, dann Kunde in der Zentrale auf Abo stellen.", "Die erste Monatsrechnung schickt die Zentrale. Erst nach Zahlungseingang „Bezahlt“ markieren."],
+      v: "Mega, willkommen im Abo! 🎉 So läuft's: Du schickst mir pro Video Link oder Titel plus Wünsche, ich liefer in {lieferzeit} bis 48 Stunden. Bis zu {limit} Thumbnails im Monat, je {korr_abo} inklusive. Die Rechnung über {abo} € kommt monatlich per Mail, bezahlt wird per Überweisung. Kündigen kannst du jeden Monat." },
+    { p: 2, t: "Neuer oder kleiner Kanal ohne Branding", tun: ["Starter-Paket anbieten (Logo, Banner, Thumbnail-Vorlage, Endcard).", "Danach ist der erste Abo-Monat günstiger."],
+      v: "Für einen frischen Kanal lohnt sich mein Starter-Paket: Logo, Banner, Thumbnail-Vorlage und Endcard für {starter} €. Danach kostet dich der erste Abo-Monat nur {abo_starter} € statt {abo} €. Soll ich dir ein paar Ideen schicken?" },
+    { p: 2, t: "Fragt nach Rabatt", tun: ["Preis halten, die Preise sind schon niedrig.", "Stattdessen aufs Abo verweisen, das ist pro Stück günstiger."],
+      v: "Meine Preise sind schon echt knapp kalkuliert, deshalb mach ich keine Rabatte. Günstiger pro Stück wird's aber im Abo: {stueck} € pro Thumbnail statt {einzel} €. Wär das was für dich?" },
+    { p: 2, t: "Will per PayPal oder Karte zahlen", tun: ["Freundlich bei Überweisung bleiben. Die IBAN steht auf der Rechnung, nie öffentlich."],
+      v: "Ich arbeite nur mit Überweisung, das hält alles einfach und für beide sicher. Die Rechnung mit allen Daten bekommst du per Mail, bezahlen kannst du bequem in deiner Banking-App." },
+
+    { p: 3, t: "Korrekturwunsch nach der Lieferung", tun: ["Im Auftrag „Änderung“ wählen und die Wünsche eintragen.", "Inklusive sind {korr_einzel_kurz} (Einzel) bzw. {korr_abo_kurz} (Abo). Danach höflich auf ein neues Thumbnail verweisen."],
+      v: "Danke dir, klar passe ich das an! Ich setze genau das um, was du geschrieben hast, und schick dir die neue Version so schnell wie möglich." },
+    { p: 3, t: "Rechnung nicht bezahlt", tun: ["1. Erinnerung freundlich 2 Tage nach Fälligkeit (die Zentrale meldet sich).", "2. Erinnerung nach einer Woche, weiter freundlich.", "Bis zur Zahlung nichts Neues liefern."],
+      v: "Hey {name}, kurze freundliche Erinnerung: Die Rechnung für dein Thumbnail ist noch offen. Vielleicht ist sie einfach untergegangen. Alle Daten stehen in der Rechnungs-Mail. Danke dir! 🙂" },
+    { p: 3, t: "Kunde ist begeistert", tun: ["Bedanken und nach einer Bewertung fragen, gern mit Kanalnamen.", "Erlaubte Bewertungen unter Plan → Bewertungen eintragen und auf der Website zeigen."],
+      v: "Danke, das freut mich wirklich! 🙌 Würdest du mir in ein, zwei Sätzen schreiben, wie die Zusammenarbeit war? Mit deiner Erlaubnis zeige ich das auf meiner Website, das hilft mir als Neuer sehr." },
+
+    { p: 4, t: "Abo-Kunde bestellt länger nichts", tun: ["Die Zentrale merkt das nach 20 Tagen und legt einen Entwurf bereit (Übersicht → Pflege).", "Locker nachfragen, nicht verkaufen."],
+      v: "Hey {name}, ich hab gemerkt, dass länger nichts von dir kam. Alles gut? Wenn bald ein Video ansteht, schick mir einfach Titel und Idee, dann leg ich los. 🙂" },
+    { p: 4, t: "Abo-Limit erreicht", tun: ["Freundlich sagen, dass das Kontingent voll ist.", "Weitere Thumbnails zum Einzelpreis anbieten oder auf den nächsten Monat verschieben."],
+      v: "Du hast diesen Monat schon alle {limit} Thumbnails aus deinem Abo genutzt, stark! 💪 Weitere mach ich dir gern für {einzel} € pro Stück, oder wir legen es auf den nächsten Monat. Was ist dir lieber?" },
+    { p: 4, t: "Will kündigen", tun: ["Nicht überreden. Fragen, woran es lag, und eine Pause anbieten.", "Im Kunden „kündigt zum“ eintragen, dann kommen keine weiteren Abo-Rechnungen."],
+      v: "Schade, aber natürlich kein Problem! Das Abo läuft zum Monatsende aus. Darf ich fragen, woran es lag? Das hilft mir, besser zu werden. Und falls es nur gerade zu viel ist: Wir können auch einen Monat pausieren." },
+
+    { p: 5, t: "Kunde ist unzufrieden oder beschwert sich", tun: ["Ruhig bleiben, entschuldigen, genau nachfragen.", "Schnell eine bessere Version liefern. Bei echtem Fehler die Rechnung erlassen."],
+      v: "Tut mir echt leid, dass das nicht gepasst hat. Danke, dass du's direkt sagst. Sag mir bitte genau, was dich stört, dann mach ich das zügig richtig. Wenn wir's gar nicht hinbekommen, musst du natürlich nichts zahlen." },
+    { p: 5, t: "Will das Thumbnail sehr schnell (heute noch)", tun: ["Nur zusagen, wenn du es wirklich schaffst (Schule geht vor).", "Sonst ehrlich einen realistischen Termin nennen."],
+      v: "Ich schau, was ich machen kann! Realistisch schaffe ich es bis {zeit}. Passt dir das?" }
+  ];
+  var dbPhase = -1, dbName = "";
+  function dbText(v, e) {
+    var einzel = Number(e.preis_einzel || 5), abo = Number(e.preis_abo || 35), limit = Number(e.abo_limit || 10);
+    var r = { "{einzel}": einzel, "{abo}": abo, "{limit}": limit, "{starter}": e.preis_starter || 19, "{abo_starter}": e.preis_abo_starter || 29,
+      "{stueck}": (abo / limit).toFixed(2).replace(".", ","), "{lieferzeit}": e.lieferzeit_stunden || 24, "{ich}": e.dein_name || "Julius",
+      "{web}": e.website_url || "", "{nachfass}": e.nachfassen_tage || 4, "{varianten}": (e.varianten || 2) + " Varianten",
+      "{korr_einzel}": (e.korrekturen_einzel || 1) + " Korrekturrunde", "{korr_abo}": (e.korrekturen_abo || 2) + " Korrekturrunden",
+      "{korr_einzel_kurz}": (e.korrekturen_einzel || 1) + " Runde", "{korr_abo_kurz}": (e.korrekturen_abo || 2) + " Runden",
+      "{name}": dbName || "du", "{zeit}": "morgen Abend" };
+    return v.replace(/\{[a-z_]+\}/g, function (m) { return m in r ? r[m] : m; });
+  }
+  function drehbuchZeichnen() {
+    var ph = $("#db-phasen"), li = $("#db-liste"), e = (D && D.einstellungen) || {};
+    if (!ph.dataset.fertig) {
+      ph.dataset.fertig = "1";
+      ph.innerHTML = '<button data-db="-1" aria-pressed="true">Alle</button>' + DB_PHASEN.map(function (n, i) { return '<button data-db="' + i + '" aria-pressed="false">' + n + "</button>"; }).join("") +
+        '<input class="in" id="db-name" placeholder="Name des Kunden (optional)" style="max-width:230px;margin-left:auto">';
+      ph.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-db]"); if (!b) return;
+        dbPhase = +b.dataset.db; $$("[data-db]", ph).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); drehbuchZeichnen();
+      });
+      $("#db-name").addEventListener("input", function () { dbName = this.value.trim(); drehbuchZeichnen(); });
+      li.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-db-kopie]"); if (!b) return;
+        kopieren(b.closest(".szene").querySelector(".vorlage").textContent).then(function () { toast("Antwort kopiert"); });
+      });
+    }
+    var offen = {}; $$(".szene[open]", li).forEach(function (d) { offen[d.dataset.i] = 1; });
+    li.innerHTML = DB.map(function (x, i) {
+      if (dbPhase >= 0 && x.p !== dbPhase) return "";
+      return '<details class="card szene" data-i="' + i + '"' + (offen[i] ? " open" : "") + "><summary><span class=\"badge\">" + DB_PHASEN[x.p] + "</span>" + esc(x.t) + '<span class="pfeil">›</span></summary>' +
+        '<ol class="tun">' + x.tun.map(function (t) { return "<li>" + esc(dbText(t, e)) + "</li>"; }).join("") + "</ol>" +
+        (x.v ? '<div class="vorlage">' + esc(dbText(x.v, e)) + '</div><button class="btn small sonar" type="button" data-db-kopie>Antwort kopieren</button>' : "") + "</details>";
+    }).join("");
+  }
 
   /* ---------------- Start ---------------- */
   var start = "uebersicht";

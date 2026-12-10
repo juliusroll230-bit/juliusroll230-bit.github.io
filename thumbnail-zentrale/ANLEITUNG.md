@@ -33,3 +33,8 @@ Einstellungen → „🔔 Benachrichtigungen“. Die Zentrale meldet sich bei: n
 - **Mail:** geht an deine eigene Gmail-Adresse, ist standardmäßig an.
 - **Push aufs Handy:** App „ntfy“ installieren (gratis), auf „+“ tippen, dein Thema aus den Einstellungen eintragen, Push einschalten, „Test schicken“.
 - **Ruhezeit:** Standard 22 bis 8 Uhr. Was nachts anfällt, kommt morgens.
+
+## Jetzt dran + Drehbuch
+
+- **Jetzt dran** (oben in der Übersicht): alles, was dich gerade braucht, Wichtiges (rot) zuerst, mit Knopf direkt zur richtigen Stelle. Dieselbe Liste schickt dir der Melder.
+- **Drehbuch** (eigener Reiter, am Handy „Antworten“): für jede Situation mit Kunden, vom „Ja, gern“ bis zur Kündigung, was du tust und eine fertige Antwort zum Kopieren. Oben den Namen des Kunden eintragen, dann steht er in den Texten. Preise kommen aus den Einstellungen. Die Texte stehen in `web/index.html` im Block `var DB = [`.
