@@ -1,0 +1,27 @@
+# Thumbnail-Updater für ZimaOS / CasaOS
+# Holt jede Stunde automatisch die neueste Version der Thumbnail-Zentrale. Deine Daten bleiben erhalten.
+# Installation: App Store -> "+" (Benutzerdefinierte App) -> Importieren -> diese Datei einfügen.
+name: thumbnail-updater
+services:
+  thumbnail-updater:
+    image: containrrr/watchtower:latest
+    container_name: thumbnail-updater
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      TZ: Europe/Berlin
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_POLL_INTERVAL: "3600"
+    command: thumbnail-zentrale
+x-casaos:
+  architectures:
+    - amd64
+  main: thumbnail-updater
+  author: Julius
+  category: Utilities
+  description:
+    en_us: Aktualisiert die Thumbnail-Zentrale automatisch jede Stunde.
+  title:
+    en_us: Thumbnail-Updater
+  icon: https://raw.githubusercontent.com/juliusroll230-bit/juliusroll230-bit.github.io/main/thumbnail-zentrale/web/icon.png

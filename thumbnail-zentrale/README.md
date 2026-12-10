@@ -53,6 +53,8 @@ Die App braucht dafür einen GitHub-Token, der nur dein Website-Repository ände
 
 ## Automatisch aktuell halten
 
+Automatisch aktualisieren: [`updater-compose.yml`](updater-compose.yml) genauso als benutzerdefinierte App importieren. Dann holt die Zentrale jede Stunde selbst die neueste Version.
+
 Wenn du den Shorts-Updater schon installiert hast: In ZimaOS beim **shorts-updater** die Einstellungen öffnen und beim Befehl `shorts-zentrale` ein Leerzeichen und `thumbnail-zentrale` anhängen. Dann holt er jede Nacht um 4 Uhr auch für diese App die neueste Version.
 
 ## Optional

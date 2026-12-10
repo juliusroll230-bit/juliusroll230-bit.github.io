@@ -1974,43 +1974,81 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
   }
 
   /* Bestellung als Text für den KI-Prompt */
-  /* Fertige Bild-Prompts für die Gemini-App (Nano Banana): Variante A mit Gesicht, Variante B Text/Ergebnis im Fokus */
-  var STIL_LOOK = {
-    gaming: ["deep purple and electric cyan", "neon glow, dark arena background, energetic"],
-    vlog: ["warm orange and white", "bright natural light, friendly, real-life setting"],
-    tutorial: ["clean blue and white", "minimal, tidy desk or screen, very readable"],
-    reaction: ["bold yellow and red", "high energy, shocked mood, strong contrast"],
-    story: ["dark teal and warm amber", "cinematic, moody lighting, mystery"],
-    finanz: ["dark green and gold", "upward chart, money, premium and trustworthy"],
-    fitness: ["black, red and orange", "gym, sweat, before/after energy"]
+  /* Fertige Bild-Prompts für die Gemini-App (Nano Banana). Regeln: Gesicht 30-50 %, 3-5 Wörter, 2 Farben + Akzent,
+     ein Blickfang, unten rechts frei, lesbar bei 320 px. Variante A und B unterscheiden sich in Ausdruck, Aufbau und Farbe. */
+  var STIL_LOOK = {  // [Hauptfarbe, Akzent, Hintergrund, Stimmung]
+    gaming: ["#7C3AED", "#22D3EE", "#12002E", "neon glow, dark gaming room"],
+    vlog: ["#FF7A1A", "#FFFFFF", "#2A1205", "warm natural light, real-life setting"],
+    tutorial: ["#2563EB", "#FACC15", "#0B1730", "clean, minimal, tidy desk or screen"],
+    reaction: ["#EF4444", "#FACC15", "#1A0505", "high energy, dramatic light"],
+    story: ["#0F766E", "#F59E0B", "#04110F", "cinematic, moody lighting"],
+    finanz: ["#16A34A", "#FACC15", "#03140A", "premium, upward chart, money"],
+    fitness: ["#DC2626", "#FF9500", "#140303", "gym, hard light, sweat"],
+    tech: ["#0EA5E9", "#FACC15", "#020B18", "sleek product lighting"]
+  };
+  var TOENE = {
+    schock: ["shocked: wide eyes, open mouth, eyebrows up", "looking directly at the camera"],
+    neugier: ["curious: slight smirk, one eyebrow raised", "looking off-frame towards the text"],
+    sicher: ["confident: calm, small smile, assertive", "direct eye contact with the camera"],
+    frust: ["frustrated: intense gaze, tense face, one hand gesturing", "looking at the supporting element"]
   };
   function stilLook(stil, thema) {
     var t = ((stil || "") + " " + (thema || "")).toLowerCase();
+    if (/iphone|samsung|handy|laptop|\bki\b|\bai\b|tech/.test(t) && !/gaming|minecraft/.test(t)) return STIL_LOOK.tech;
     for (var k in STIL_LOOK) if (t.indexOf(k) >= 0) return STIL_LOOK[k];
-    return ["one bold main color and one strong contrast color", "clean, modern, high contrast"];
+    if (/etf|aktie|geld|spar|invest/.test(t)) return STIL_LOOK.finanz;
+    if (/minecraft|fortnite|zock|game|spiel/.test(t)) return STIL_LOOK.gaming;
+    if (/gym|muskel|abnehm|diät|diaet|training|reis|essen/.test(t)) return STIL_LOOK.fitness;
+    return ["#EF4444", "#FACC15", "#111111", "bold, clean, high contrast"];
+  }
+  var TON_DE = { schock: "geschockt", neugier: "neugierig", sicher: "selbstsicher", frust: "genervt und ernst" };
+  function tonVon(t) {
+    t = (t || "").toLowerCase();
+    if (/fehler|nie |falsch|stop|warnung|schlecht|abzocke/.test(t)) return ["frust", "schock"];
+    if (/\bvs\b|test|vergleich|wer |welche|geheim|warum/.test(t)) return ["neugier", "schock"];
+    if (/tipps|so geht|anleitung|tutorial|guide|lernen/.test(t)) return ["sicher", "neugier"];
+    return ["schock", "sicher"];
+  }
+  function blickfang(a) {
+    var t = (a.thema || "") + " " + (a.bildtext || "");
+    var zahl = t.match(/\d+[\d.,]*\s*(€|%|tage|stunden|kg|jahre)?/i);
+    return zahl ? "a huge bold number \"" + zahl[0].trim().toUpperCase() + "\" or a matching prop" : "one big prop that shows the topic of the video";
   }
   function bildPrompts(a) {
     var fotos = (a.fotos || []).filter(function (f) { return !/-frei\.png$|^original\.jpg$/.test(f); });
-    var text = (a.bildtext || "").trim() || "[MAX 4 WÖRTER]";
+    var text = (a.bildtext || "").trim() || "[3-5 WÖRTER]";
     var look = stilLook(a.stil, a.thema + " " + (a.wuensche || ""));
+    var toene = tonVon(a.thema + " " + (a.bildtext || ""));
     var wunsch = (a.wuensche || "").replace(/^Text: .*$/m, "").trim();
-    var basis = "Create a YouTube thumbnail, 16:9 landscape, 1280x720.\n" +
-      "Video topic: " + (a.thema || "[Videotitel]") + "\n" +
-      "Big headline text on the image, spelled exactly like this (German): \"" + text + "\"\n" +
-      "Colors: " + look[0] + ". Mood: " + look[1] + ".\n" +
-      (wunsch ? "Customer wishes: " + wunsch.replace(/\n/g, "; ") + "\n" : "") +
-      "Rules: maximum 3 visual elements. Text huge, thick bold font with outline or shadow, readable at phone size (160 px wide). " +
-      "Keep the bottom-right corner empty (video length sits there). Strong contrast, text never on a background of the same color. " +
-      "No logos, no brand names, no celebrities, no extra text besides the headline.\n";
-    var A = basis + "\nVARIANT A (face + emotion): " +
-      (fotos.length ? "Use the person from the attached photo. Keep their face and identity exactly the same, do not change who they are. " : "Show a person with a strong, clear facial expression. ") +
-      "Place the person large on the left third with an expressive reaction that fits the topic. Headline on the right side.";
-    var B = basis + "\nVARIANT B (result in focus, no face): Do NOT include any human face. Make the result or main object of the video the hero, large and centered-left. " +
-      "Headline is the focal point on the right. Use a different background color than variant A so the A/B test is meaningful.";
-    return "SO GEHT'S\n1. Gemini-App öffnen, neuer Chat." + (fotos.length ? " Foto vom Kunden anhängen." : "") +
-      "\n2. Prompt A einfügen und senden. Danach neuer Chat, Prompt B.\n3. Passt etwas nicht, im selben Chat den NACHBESSERN-Satz schicken.\n4. Bild speichern, in Canva auf 1280x720 prüfen, Schrift wenn nötig dort sauber nachziehen.\n\n" +
-      "===== PROMPT A =====\n" + A + "\n\n===== PROMPT B =====\n" + B + "\n\n" +
-      "===== NACHBESSERN (anpassen) =====\nKeep everything else exactly the same. Only change: [z. B. make the headline bigger / change the background to dark blue / replace the text with \"...\"]. Output 16:9.";
+    function prompt(nr, seite, ton, bgFarbe, mitGesicht) {
+      var tx = seite === "right" ? "left" : "right";
+      return (mitGesicht ? "Using the attached reference photo of the creator, generate" : "Generate") + " a YouTube thumbnail at 1280 x 720 pixels (16:9).\n\n" +
+        "Video topic: " + (a.thema || "[Videotitel]") + "\n\nComposition:\n" +
+        (mitGesicht
+          ? "- Place the person on the " + seite + ", filling 30 to 50 percent of the frame. Keep their face and identity exactly the same.\n" +
+            "- Expression: " + TOENE[ton][0] + "\n- Gaze: " + TOENE[ton][1] + "\n"
+          : "- No person. The supporting element is the hero, large on the " + seite + " side.\n") +
+        "\nText:\n- Display \"" + text + "\" in large, bold, condensed sans-serif capitals, spelled exactly like this\n" +
+        "- Text colour: #FFFFFF with the key word in " + look[1] + "\n- Text outline: thick black outline plus a soft drop shadow\n" +
+        "- Text placement: " + tx + " side, upper two thirds\n\n" +
+        "Colour palette:\n- Primary: " + look[0] + "\n- Accent: " + look[1] + "\n- Background: " + bgFarbe + ", " + look[3] + ", slightly blurred so face and text pop\n\n" +
+        "Supporting element: " + blickfang(a) + "\n" + (wunsch ? "Customer wishes: " + wunsch.replace(/\n/g, "; ") + "\n" : "") +
+        "\nConstraints:\n- Face must be clear and sharp\n- Text must be readable at 320 px wide (YouTube mobile size)\n" +
+        "- No watermarks, no YouTube UI, nothing in the bottom-right corner (video length sits there)\n" +
+        "- High contrast between face, text and background. Only two main colours plus the accent\n" +
+        "- No logos, brand names or celebrities. No extra text besides the headline";
+    }
+    var mitGesicht = fotos.length > 0;
+    var brief = "BRIEF: " + (a.thema || "") + "\nText: \"" + text + "\" (3 bis 5 Wörter, Haken statt Satz)\n" +
+      "Farben: " + look[0] + " + Akzent " + look[1] + "\nA: Gesicht links, Ausdruck " + toene[0] + ", Hintergrund " + look[2] +
+      "\nB: Gesicht rechts, Ausdruck " + toene[1] + ", Hintergrund in der Hauptfarbe" + (mitGesicht ? "" : "\nKein Kundenfoto da: Prompts ohne Gesicht. Für mehr Klicks den Kunden um ein Foto bitten.");
+    return "SO GEHT'S\n1. Brief kurz prüfen. Passt der Text zum Video? Nichts versprechen, was im Video nicht passiert.\n" +
+      "2. Gemini-App öffnen, neuer Chat, „Bild erstellen“ wählen" + (mitGesicht ? ", Kundenfoto anhängen" : "") + ".\n" +
+      "3. Prompt A einfügen. Danach neuer Chat für Prompt B.\n4. Fertiges Bild auf Handygröße anschauen (ca. 320 px breit): Text lesbar? Gesicht scharf? Unten rechts frei?\n" +
+      "5. Passt etwas nicht: NACHBESSERN-Satz im selben Chat. Danach in Canva auf 1280 x 720 prüfen.\n\n" + brief + "\n\n" +
+      "===== PROMPT A =====\n" + prompt("A", "left", toene[0], look[2], mitGesicht) + "\n\n" +
+      "===== PROMPT B =====\n" + prompt("B", "right", toene[1], look[0], mitGesicht) + "\n\n" +
+      "===== NACHBESSERN (anpassen) =====\nKeep everything else exactly the same. Only change: [z. B. make the headline bigger / change the background to dark blue / replace the text with \"...\"]. Output 1280 x 720.";
   }
 
   function kiText(a) {
