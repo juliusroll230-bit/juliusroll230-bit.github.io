@@ -31,6 +31,8 @@ SPALTEN = {  # Spaltenname in der Excel-/CSV-Liste -> Feld
     "follow-up am": "followup", "notizen": "notiz", "notiz": "notiz", "priorität": "prioritaet", "prioritaet": "prioritaet",
     "ansprechpartner": "ansprechpartner", "name": "ansprechpartner",
 }
+DM_SPALTEN = {"instagram": "instagram", "tiktok": "tiktok", "x": "x", "twitter": "x", "twitch": "twitch",
+              "discord": "discord", "linktree": "linktree", "link-seite": "linktree"}
 STATUS_IMPORT = {"neu": "neu", "kontaktiert": "gesendet", "gesendet": "gesendet", "antwort": "antwort", "kunde": "kunde",
                  "kein interesse": "kein_interesse", "abgelehnt": "kein_interesse"}
 
@@ -82,6 +84,8 @@ def importieren(name, daten):
                     d[feld] = _datum(v) if feld in ("kontaktiert", "followup") else str(v).strip()
             if not d.get("kanal") and not d.get("link"):
                 continue
+            wege = [{"art": art, "url": str(z[k]).strip()} for k, art in DM_SPALTEN.items()
+                    if str(z.get(k) or "").strip().startswith("http")]
             d["email"] = d.get("email", "").lower()
             if "@" not in d["email"]:
                 d["email"] = ""
@@ -94,9 +98,12 @@ def importieren(name, daten):
                         continue  # in der App gepflegten Status nicht überschreiben
                     if v and not vorhanden.get(k):
                         vorhanden[k] = v
+                if wege:
+                    alt = {w["art"] for w in vorhanden.get("kontaktwege") or []}
+                    vorhanden["kontaktwege"] = (vorhanden.get("kontaktwege") or []) + [w for w in wege if w["art"] not in alt]
                 aktualisiert += 1
             else:
-                leads.append(dict(_leer(), **d))
+                leads.append(dict(_leer(), **d, kontaktwege=wege))
                 neu += 1
         store.ereignis(s, f"Lead-Liste importiert: {neu} neu, {aktualisiert} ergänzt")
     return neu, aktualisiert

@@ -217,6 +217,16 @@ def main():
     except ValueError as ex:
         assert "Kontingent" in str(ex)
     assert "Kontingent" in store.lesen()["radar"]["fehler"]
+
+    # 10. Import mit Instagram/TikTok-Spalten -> DM-Ziel
+    csv_text = "Kanal;Link;Instagram;TikTok\nImportKanal;https://www.youtube.com/@importkanal;https://www.instagram.com/importkanal/;\n"
+    akquise.importieren("leads.csv", csv_text.encode())
+    l = next(x for x in store.lesen()["leads"] if x["kanal"] == "ImportKanal")
+    assert kontakt.dm_ziel(l)["art"] == "instagram", l.get("kontaktwege")
+    csv_text = "Kanal;Link;TikTok\nImportKanal;https://www.youtube.com/@importkanal;https://www.tiktok.com/@importkanal\n"
+    akquise.importieren("leads.csv", csv_text.encode())
+    l = next(x for x in store.lesen()["leads"] if x["kanal"] == "ImportKanal")
+    assert {w["art"] for w in l["kontaktwege"]} == {"instagram", "tiktok"}, l["kontaktwege"]
     print("ALLES OK (Radar + Kontakt-Station), Daten in", store.DATA)
 
 
