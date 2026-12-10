@@ -51,49 +51,49 @@ def anlaesse(s, heute=None):
     # 1. Neue Bestellung wartet auf Freigabe
     for a in s.get("auftraege", []):
         if a.get("status") == "freigabe":
-            out.append({"key": f"freigabe-{a['id']}", "wichtig": True, "titel": "Neue Bestellung",
+            out.append({"tab": "auftraege", "key": f"freigabe-{a['id']}", "wichtig": True, "titel": "Neue Bestellung",
                         "text": f"{_name(a)} hat bestellt. Die Entwürfe warten auf dein OK in der Zentrale."})
         if a.get("status") == "aenderung":
-            out.append({"key": f"aenderung-{a['id']}-{len(a.get('aenderungen') or [])}", "wichtig": True, "titel": "Änderungswunsch",
+            out.append({"tab": "auftraege", "key": f"aenderung-{a['id']}-{len(a.get('aenderungen') or [])}", "wichtig": True, "titel": "Änderungswunsch",
                         "text": f"{_name(a)} möchte etwas am Thumbnail geändert haben."})
     # 2. Fristen
     for f in extras.faellige(s):
         if f["stufe"] == "alarm":
-            out.append({"key": f"frist-alarm-{f['id']}", "wichtig": True, "titel": "Lieferung überfällig",
+            out.append({"tab": "auftraege", "key": f"frist-alarm-{f['id']}", "wichtig": True, "titel": "Lieferung überfällig",
                         "text": f"Der Auftrag von {f['kanal']} ist über der Lieferzeit. Bitte heute fertig machen."})
         elif f["stufe"] == "knapp":
-            out.append({"key": f"frist-knapp-{f['id']}", "wichtig": False, "titel": "Lieferung bald fällig",
+            out.append({"tab": "auftraege", "key": f"frist-knapp-{f['id']}", "wichtig": False, "titel": "Lieferung bald fällig",
                         "text": f"Noch etwa {max(1, round(f['stunden']))} Std. für den Auftrag von {f['kanal']}."})
     # 3. Überfällige Rechnungen
     for r in s.get("rechnungen", []):
         if not r.get("bezahlt") and not r.get("storniert") and r.get("faellig") and r["faellig"] < heute.isoformat():
-            out.append({"key": f"rechnung-{r.get('nummer') or r.get('id')}", "wichtig": False, "titel": "Rechnung offen",
+            out.append({"tab": "finanzen", "key": f"rechnung-{r.get('nummer') or r.get('id')}", "wichtig": False, "titel": "Rechnung offen",
                         "text": f"Rechnung {r.get('nummer', '')} ({r.get('email', '')}) ist seit {r['faellig']} fällig. "
                                 f"Schau aufs Konto oder schick eine freundliche Erinnerung."})
     # 4. Leads: Antwort bekommen, Nachfrage oder eigene Erinnerung fällig
     for l in s.get("leads", []):
         if l.get("status") == "antwort":
-            out.append({"key": f"antwort-{l['id']}", "wichtig": True, "titel": "Ein Creator hat geantwortet",
+            out.append({"tab": "akquise", "key": f"antwort-{l['id']}", "wichtig": True, "titel": "Ein Creator hat geantwortet",
                         "text": f"{l.get('kanal', 'Ein Kanal')} hat geantwortet. Schnell zurückschreiben lohnt sich."})
         fu = l.get("followup") or ""
         if fu and fu <= heute.isoformat() and l.get("status") not in ("kunde", "abo", "kein_interesse"):
             notiz = (l.get("notiz") or "").strip().splitlines()
             todo = next((z for z in reversed(notiz) if z.strip().upper().startswith("TODO")), "")
             text = todo.split(":", 1)[-1].strip() if todo else "Heute ist die Nachfrage dran."
-            out.append({"key": f"followup-{l['id']}-{fu}", "wichtig": False, "titel": f"Erinnerung: {l.get('kanal', '')}",
+            out.append({"tab": "akquise", "key": f"followup-{l['id']}-{fu}", "wichtig": False, "titel": f"Erinnerung: {l.get('kanal', '')}",
                         "text": text})
     # 5. Abo-Kunden, die länger nichts bestellt haben
     for p in extras.pflege_faellig(s):
-        out.append({"key": f"pflege-{p.get('email')}-{heute.isoformat()[:7]}", "wichtig": False, "titel": "Abo-Kunde ist still",
+        out.append({"tab": "uebersicht", "key": f"pflege-{p.get('email')}-{heute.isoformat()[:7]}", "wichtig": False, "titel": "Abo-Kunde ist still",
                     "text": f"{p.get('kanal') or p.get('email')} hat seit {p.get('tage')} Tagen nichts bestellt. Ein Entwurf liegt in der Zentrale."})
     # 6. Technik-Probleme
     mf = (s.get("mail") or {}).get("fehler")
     if mf:
-        out.append({"key": "fehler-mail-" + str(abs(hash(mf)) % 10 ** 8), "wichtig": True, "titel": "Gmail klappt nicht",
+        out.append({"tab": "einstellungen", "key": "fehler-mail-" + str(abs(hash(mf)) % 10 ** 8), "wichtig": True, "titel": "Gmail klappt nicht",
                     "text": f"Die Zentrale kommt nicht an dein Postfach: {mf[:160]}"})
     rf = (s.get("radar") or {}).get("fehler")
     if rf:
-        out.append({"key": "fehler-radar-" + str(abs(hash(rf)) % 10 ** 8), "wichtig": False, "titel": "Radar hat ein Problem",
+        out.append({"tab": "radar", "key": "fehler-radar-" + str(abs(hash(rf)) % 10 ** 8), "wichtig": False, "titel": "Radar hat ein Problem",
                     "text": rf[:200]})
     return out
 

@@ -750,6 +750,7 @@ def stand():
         "mail": {"letzte_pruefung": s["mail"]["letzte_pruefung"], "fehler": s["mail"]["fehler"],
                  "laeuft": status["mail_laeuft"]},
         "kennzahlen": k, "version": VERSION, "bruecke": extras.bruecke(s, k),
+        "aufgaben": sorted(melder.anlaesse(s), key=lambda a: not a["wichtig"]),
         "melder": {"fehler": s.get("melder_fehler", ""), "offen": len(melder.anlaesse(s)),
                    "zuletzt": next((v["zeit"] for v in s["verlauf"] if v["text"].startswith("Benachrichtigt")), "")},
         "optionen": {"pakete": planer.PAKETE, "vorlagen": planer.VORLAGEN, "stile": planer.STILE, "schriften": planer.SCHRIFTEN,
