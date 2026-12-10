@@ -21,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import akquise
 import extras
+import melder
 import freisteller
 import ki
 import kontakt
@@ -593,6 +594,7 @@ def zeitplan():
                 threading.Thread(target=radar.im_hintergrund, daemon=True).start()
             extras.im_hintergrund()  # Erfolgs-Beweis: einmal am Tag die Aufrufe gelieferter Videos messen
             mail_pruefen()
+            melder.pruefen()  # schreibt dir, wenn du gebraucht wirst
         except Exception:
             traceback.print_exc()
         minuten = max(2, int(store.lesen()["einstellungen"].get("pruefen_minuten") or 5))
@@ -748,6 +750,8 @@ def stand():
         "mail": {"letzte_pruefung": s["mail"]["letzte_pruefung"], "fehler": s["mail"]["fehler"],
                  "laeuft": status["mail_laeuft"]},
         "kennzahlen": k, "version": VERSION, "bruecke": extras.bruecke(s, k),
+        "melder": {"fehler": s.get("melder_fehler", ""), "offen": len(melder.anlaesse(s)),
+                   "zuletzt": next((v["zeit"] for v in s["verlauf"] if v["text"].startswith("Benachrichtigt")), "")},
         "optionen": {"pakete": planer.PAKETE, "vorlagen": planer.VORLAGEN, "stile": planer.STILE, "schriften": planer.SCHRIFTEN,
                      "kategorien_ausgaben": ["Software & KI", "Werbung", "Technik", "Material", "Gebühren", "Sonstiges"],
                      "kategorien_einnahmen": ["Thumbnails", "Abo", "Extra-Wunsch", "Sonstiges"],
@@ -1113,6 +1117,10 @@ class Handler(BaseHTTPRequestHandler):
             bild = png_pfad(a_id, n)
             extras.fallstudie_anlegen(a_id, n, bool(d.get("erlaubt")), bild if os.path.isfile(bild) else "")
             return self._senden(200, stand())
+        if p == "/api/melder/test":  # Test-Meldung aufs Handy / in die Mail
+            melder.testen()
+            return self._senden(200, dict(stand(), ok="Test geschickt. Schau aufs Handy bzw. in dein Postfach."))
+
         if p == "/api/idee":  # Ideen-Funk
             d = self._json()
             with store.aendern() as s:
@@ -1388,6 +1396,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     store.lesen()
+    melder.thema_sichern()
     threading.Thread(target=zeitplan, daemon=True).start()
     print(f"Thumbnail-Zentrale läuft auf Port {PORT}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
