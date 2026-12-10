@@ -336,6 +336,54 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
 .ki-box { border: 1px dashed var(--line-2); border-radius: 14px; padding: 16px; margin-bottom: 16px; color: var(--text-2); }
 .ki-box ol { margin: 8px 0 0; padding-left: 20px; }
 @media (max-width: 760px) { .kpis.drei-k, .vorlagen { grid-template-columns: 1fr; } }
+/* Radar, Kontakt-Station, Trichter */
+.glas { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); border-color: rgba(255,255,255,.09); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.heute { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.heute .card { display: flex; flex-direction: column; }
+.heute .card .btns { margin-top: auto; padding-top: 14px; }
+.ring { --p: 0; width: 78px; height: 78px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--green) calc(var(--p) * 1%), rgba(255,255,255,.08) 0); transition: background .6s var(--ease); }
+.ring::before { content: ""; grid-area: 1 / 1; width: 62px; height: 62px; border-radius: 50%; background: #18181b; }
+.ring b { grid-area: 1 / 1; position: relative; font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+.funnel { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+nav.tabs .kurz { display: none; }
+.funnel .st { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 14px; padding: 12px; position: relative; overflow: hidden; }
+.funnel .st .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .6s var(--ease); }
+.funnel .st .n { font-size: 24px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.funnel .st .name { font-size: 12.5px; color: var(--muted); }
+.funnel .st .q { font-size: 12px; color: var(--green); font-weight: 600; min-height: 18px; }
+.quota { height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.quota i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .4s var(--ease); }
+.quota.voll i { background: var(--orange); }
+.rk { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+.rk-kopf { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.rk-kopf .title { font-weight: 650; color: var(--text); font-size: 16px; }
+.rk-kopf .meta { color: var(--muted); font-size: 13px; }
+.punkte { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 17px; flex: none; background: var(--grey-soft); color: var(--muted); border: 1px solid var(--line-2); }
+.punkte.hoch { background: var(--green-soft); color: #86efac; border-color: rgba(34,197,94,.35); }
+.punkte.mittel { background: var(--blue-soft); color: #93c5fd; border-color: rgba(59,130,246,.35); }
+.vids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+.vids a { color: var(--text-2); font-size: 12.5px; line-height: 1.35; text-decoration: none; }
+.vids img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; border: 1px solid var(--line); background: var(--card-3); margin-bottom: 6px; }
+.vids small { display: block; color: var(--muted-2); }
+.rk .seite { display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+.kw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.kw a { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--text-2); }
+.fehlerbox { background: var(--red-soft); border: 1px solid rgba(239,68,68,.35); border-radius: 12px; padding: 10px 14px; color: #fecaca; font-size: 13.5px; margin: 0 0 12px; }
+.fehlerbox ul { margin: 4px 0 0; padding-left: 18px; }
+.okbox { background: var(--green-soft); border: 1px solid rgba(34,197,94,.3); border-radius: 12px; padding: 9px 14px; color: #bbf7d0; font-size: 13px; margin: 0 0 12px; }
+.serie { position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow: auto; -webkit-overflow-scrolling: touch; }
+.serie-inner { max-width: 780px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(60px + env(safe-area-inset-bottom)); }
+.serie-kopf { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.serie-kopf .x { margin-left: auto; }
+.serie .card { margin-top: 14px; }
+.wortzahl { font-size: 12px; color: var(--muted-2); text-align: right; margin-top: -8px; margin-bottom: 10px; }
+.wortzahl.zuviel { color: var(--red); }
+.auswertung table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.auswertung th, .auswertung td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.auswertung th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.auswertung td.z { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .heute { grid-template-columns: 1fr; } .funnel { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { nav.tabs { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } nav.tabs::-webkit-scrollbar { display: none; } nav.tabs button { flex: 1 0 auto; padding: 8px 4px; } nav.tabs .lang { display: none; } nav.tabs .kurz { display: inline; } .rk { grid-template-columns: 1fr; } .rk .seite { flex-direction: row; flex-wrap: wrap; } .vids { grid-template-columns: repeat(3, 1fr); gap: 6px; } nav.tabs button { font-size: 10.5px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -344,13 +392,14 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
   <div class="top-inner">
     <div class="brand"><span class="brand-dot">T</span>Thumbnail-Zentrale</div>
     <nav class="tabs" role="tablist" aria-label="Bereiche">
-      <button role="tab" data-tab="uebersicht" aria-selected="true">Übersicht</button>
+      <button role="tab" data-tab="uebersicht" aria-selected="true"><span class="lang">Übersicht</span><span class="kurz">Start</span></button>
       <button role="tab" data-tab="plan">Plan<span id="nav-plan"></span></button>
       <button role="tab" data-tab="auftraege">Aufträge<span id="nav-offen"></span></button>
-      <button role="tab" data-tab="akquise">Akquise<span id="nav-akquise"></span></button>
-      <button role="tab" data-tab="finanzen">Finanzen<span id="nav-geld"></span></button>
-      <button role="tab" data-tab="website">Website</button>
-      <button role="tab" data-tab="einstellungen" aria-label="Einstellungen">Einstellungen</button>
+      <button role="tab" data-tab="radar">Radar<span id="nav-radar"></span></button>
+      <button role="tab" data-tab="akquise">Kontakte<span id="nav-akquise"></span></button>
+      <button role="tab" data-tab="finanzen"><span class="lang">Finanzen</span><span class="kurz">Geld</span><span id="nav-geld"></span></button>
+      <button role="tab" data-tab="website"><span class="lang">Website</span><span class="kurz">Web</span></button>
+      <button role="tab" data-tab="einstellungen" aria-label="Einstellungen"><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">⚙︎</span></button>
     </nav>
   </div>
 </header>
@@ -366,6 +415,28 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
       <div class="card kpi warn"><div class="label">Offene Beträge</div><div class="value" data-count="offen_betrag" data-euro>0 €</div><div class="hint" id="kpi-offen-betrag-hint"></div></div>
       <div class="card kpi blue"><div class="label">Aktive Abos</div><div class="value" data-count="abos_aktiv">0</div><div class="hint" id="kpi-abo-hint"></div></div>
       <div class="card kpi"><div class="label">Offene Aufträge</div><div class="value" data-count="offen">0</div><div class="hint" id="kpi-offen-hint"></div></div>
+    </div>
+    <div class="heute">
+      <div class="card glas">
+        <h2>Kontakte heute</h2>
+        <div style="display:flex;gap:16px;align-items:center"><div class="ring" id="ring"><b id="ring-zahl">0/50</b></div><div class="hint" id="ring-hint"></div></div>
+        <div class="btns"><button class="btn small primary" data-serie>Serie starten</button></div>
+      </div>
+      <div class="card glas">
+        <h2>Fällig</h2>
+        <div class="hint" id="ueb-faellig"></div>
+        <div class="btns"><button class="btn small" data-goto="auftraege">Aufträge</button><button class="btn small" data-goto="akquise">Kontakte</button></div>
+      </div>
+      <div class="card glas">
+        <h2>Radar-Funde</h2>
+        <div class="hint" id="ueb-radar"></div>
+        <div class="btns"><button class="btn small" data-goto="radar">Radar öffnen</button></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Verkaufs-Trichter</h2>
+      <div class="funnel" id="funnel"></div>
+      <p class="hint" id="woche-hint" style="margin:12px 0 0"></p>
     </div>
     <div class="card" id="freigabe-card" style="margin-bottom:16px" hidden>
       <h2><span class="pill violet">Freigabe</span> Wartet auf dein OK</h2>
@@ -392,7 +463,7 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
           <div class="btns" style="margin-top:12px"><button class="btn small primary" data-goto="plan">Öffnen</button></div>
         </div>
         <div class="card">
-          <h2>Akquise</h2>
+          <h2>Kontakte</h2>
           <div id="ueb-akquise" class="hint"></div>
           <div class="btns" style="margin-top:12px"><button class="btn small" data-goto="akquise">Öffnen</button></div>
         </div>
@@ -572,11 +643,12 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
 
   <!-- AKQUISE -->
   <section data-view="akquise" hidden>
-    <h1>Akquise</h1>
-    <p class="sub">Neue Kunden gewinnen: Die App holt das neueste Video eines Creators, baut ein besseres Thumbnail dazu und schreibt eine kurze, persönliche Mail. Alles landet nur als Entwurf in Gmail. Senden tust du selbst.</p>
+    <h1>Kontakte</h1>
+    <p class="sub">Deine Kontakt-Station: Für jeden Creator liegt eine kurze, persönliche Nachricht bereit (DM oder, wo erlaubt, E-Mail). Du gehst sie in der Serie durch, schickst selbst ab und hakst ab. Gesendet wird von der App nie etwas.</p>
+    <div class="banner-box gruen" id="serie-box"><span class="t" id="serie-box-text">Serie: Nachricht für Nachricht durchgehen, selbst senden, abhaken.</span><button class="btn green" data-serie>Serie starten</button></div>
     <div class="toolbar">
-      <button class="btn primary" id="akq-stapel">Nächste 5 vorbereiten</button>
-      <span class="hint">baut Redesign und Mail für die nächsten 5 neuen Creator und legt die Entwürfe in Gmail ab</span>
+      <button class="btn" id="akq-stapel">Nächste 5 mit Redesign vorbereiten</button>
+      <span class="hint">baut Vorher/Nachher-Bilder für die nächsten 5 (zum Zeigen, wenn jemand Ja sagt)</span>
       <span class="grow"></span>
       <label class="btn">Liste importieren<input type="file" id="lead-import" accept=".xlsx,.csv" hidden></label>
       <button class="btn" id="lead-neu-btn">+ Creator</button>
@@ -607,7 +679,38 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
       <input class="in" id="lead-suche" type="search" placeholder="Suchen" style="max-width:200px">
     </div>
     <div class="card"><div class="list" id="lead-liste"></div></div>
-    <p class="hint" style="margin-top:14px">Warum nur Entwürfe? Ungefragte Werbe-Mails automatisch zu verschicken ist in Deutschland abmahnfähig. So liest du jede Mail kurz gegen und schickst sie selbst ab. Schreib höchstens ein paar am Tag und immer mit konkretem Bezug zum Video.</p>
+    <div class="card auswertung" style="margin-top:16px"><h2>Auswertung</h2><div id="auswertung"></div></div>
+    <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;color:var(--text)">Sperrliste <span class="hint" id="sperr-anzahl"></span></summary><div class="list" id="sperrliste" style="margin-top:10px"></div><p class="hint">Wer „nein“ sagt oder „Will keinen Kontakt“ bekommt, landet hier. Das Radar schlägt diese Kanäle nie wieder vor.</p></details>
+    <p class="hint" style="margin-top:14px">Die App sendet nie selbst. DACH-Kanäle bekommen nur Direktnachrichten (E-Mail-Werbung ohne Einwilligung ist dort verboten). E-Mails gibt es nur für Kanäle aus USA, Kanada und Australien mit öffentlicher Geschäftsadresse, immer mit Abmelde-Zeile und deiner Anschrift. Genau eine Nachfrage nach ein paar Tagen, danach ist Schluss.</p>
+  </section>
+
+  <!-- RADAR -->
+  <section data-view="radar" hidden>
+    <h1>YouTuber-Radar</h1>
+    <p class="sub">Findet jede Stunde aktive Kanäle mit wenigen Tausend Abos, die gerade hochladen. Kontaktwege kommen nur aus der öffentlichen Kanalbeschreibung, nichts wird geraten. Du entscheidest bei jedem: Kontaktieren oder Ignorieren.</p>
+    <div class="banner-box blau" id="radar-setup" hidden><span class="t"><b>Noch kein YouTube-Schlüssel.</b> Ohne ihn kann das Radar nicht suchen. Der Schlüssel ist kostenlos (Google Cloud), die Anleitung steht in den Einstellungen.</span><button class="btn small primary" data-goto="einstellungen">Einrichten</button></div>
+    <div class="toolbar">
+      <button class="btn primary" id="radar-los">Jetzt suchen</button>
+      <input class="in" id="radar-begriff" placeholder="Eigener Suchbegriff (optional)" style="max-width:240px">
+      <span class="grow"></span>
+      <div style="min-width:240px"><div class="hint" id="radar-quota-text"></div><div class="quota" id="radar-quota-box"><i id="radar-quota" style="width:0"></i></div></div>
+    </div>
+    <div class="card" id="radar-lauf" style="margin-bottom:16px" hidden><div style="display:flex;gap:10px;align-items:center"><span class="spinner"></span><span id="radar-lauf-text"></span></div></div>
+    <div class="banner-box" id="radar-fehler" hidden><span class="t" id="radar-fehler-text"></span></div>
+    <div class="toolbar">
+      <div class="seg" id="radar-filter">
+        <button aria-pressed="true" data-rf="alle">Alle</button>
+        <button aria-pressed="false" data-rf="top">7+ Punkte</button>
+        <button aria-pressed="false" data-rf="de">Deutsch</button>
+        <button aria-pressed="false" data-rf="en">Englisch</button>
+        <button aria-pressed="false" data-rf="mail">E-Mail erlaubt</button>
+        <button aria-pressed="false" data-rf="dm">Mit DM-Weg</button>
+      </div>
+      <span class="grow"></span>
+      <button class="btn small" id="radar-aufraeumen">Alle unter 5 Punkten ignorieren</button>
+    </div>
+    <div class="grid" id="radar-liste"></div>
+    <p class="hint" style="margin-top:14px">Punkte (1 bis 10): kleiner, aktiver Kanal mit wenig Aufrufen pro Abo = am meisten Luft nach oben bei den Thumbnails. Gezählt wird nur über die offizielle YouTube-Schnittstelle, jede Suche kostet 100 von 10.000 Einheiten am Tag. Die App bleibt automatisch darunter.</p>
   </section>
 
   <!-- WEBSITE -->
@@ -716,10 +819,46 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
           <label class="check"><input class="switch" type="checkbox" name="freisteller"> Personen auf Fotos automatisch freistellen <span class="hint" id="freisteller-hint"></span></label>
         </div>
         <div class="card">
+          <h2>YouTuber-Radar</h2>
+          <label class="f"><span>YouTube-API-Schlüssel</span><input class="in" name="youtube_schluessel" type="password" autocomplete="off" placeholder="AIza…" data-ph="AIza…"></label>
+          <div class="btns" style="margin:-4px 0 12px"><button class="btn small" type="button" id="yt-test">Schlüssel testen</button></div>
+          <p class="hint">So bekommst du ihn (5 Minuten, kostenlos): <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">console.cloud.google.com</a> öffnen, Projekt anlegen, „YouTube Data API v3“ aktivieren, dann unter „Anmeldedaten“ einen API-Schlüssel erstellen und hier einfügen. Google Cloud verlangt dafür ein Konto ab 18 Jahren: Lass das am besten eine erwachsene Person (z. B. Mama oder Papa) mit ihrem Google-Konto machen, ohne Zahlungsdaten. Der Schlüssel bleibt nur auf deinem Server.</p>
+          <label class="check"><input class="switch" type="checkbox" name="radar_aktiv"> Stündlich automatisch suchen</label>
+          <label class="f"><span>Suchbegriffe (einer pro Zeile, werden reihum benutzt)</span><textarea class="in" name="radar_begriffe" rows="6"></textarea></label>
+          <div class="row-fields">
+            <label class="f"><span>Mindestens Abos</span><input class="in" name="radar_min_abos" type="number" min="0"></label>
+            <label class="f"><span>Höchstens Abos</span><input class="in" name="radar_max_abos" type="number" min="0"></label>
+          </div>
+          <div class="row-fields">
+            <label class="f"><span>Letztes Video höchstens … Tage alt</span><input class="in" name="radar_max_tage" type="number" min="1" max="60"></label>
+            <label class="f"><span>Mindestens Uploads in 30 Tagen</span><input class="in" name="radar_min_uploads" type="number" min="0" max="30"></label>
+          </div>
+          <div class="row-fields">
+            <label class="f"><span>Sprachen (de, en)</span><input class="in" name="radar_sprachen"></label>
+            <label class="f"><span>Suchen pro Stunde (1–6)</span><input class="in" name="radar_suchen_pro_lauf" type="number" min="1" max="6"></label>
+          </div>
+          <p class="hint" style="margin:0">2 Suchen pro Stunde verbrauchen höchstens etwa 4.800 von 10.000 Einheiten am Tag. Ist das Kontingent fast leer, pausiert das Radar bis zum nächsten Tag.</p>
+        </div>
+        <div class="card">
+          <h2>Kontakt-Station</h2>
+          <div class="row-fields">
+            <label class="f"><span>Höchstens Kontakte pro Tag (bis 80)</span><input class="in" name="kontakt_tageslimit" type="number" min="1" max="80"></label>
+            <label class="f"><span>Tagesziel</span><input class="in" name="kontakt_ziel_tag" type="number" min="1" max="80"></label>
+          </div>
+          <label class="f"><span>Nachfrage nach … Tagen (genau eine)</span><input class="in" name="nachfassen_tage" type="number" min="2" max="30"></label>
+          <label class="f"><span>Betreffzeilen für E-Mails (einer pro Zeile, reihum; die Auswertung zeigt später den besten)</span><textarea class="in" name="kontakt_betreffe" rows="3"></textarea></label>
+          <label class="f"><span>E-Mail (Englisch, nur USA/Kanada/Australien, max. 90 Wörter)</span><textarea class="in" name="kontakt_email_en" rows="9"></textarea></label>
+          <label class="f"><span>Direktnachricht Deutsch (max. 60 Wörter)</span><textarea class="in" name="kontakt_dm_de" rows="4"></textarea></label>
+          <label class="f"><span>Direktnachricht Englisch (max. 60 Wörter)</span><textarea class="in" name="kontakt_dm_en" rows="4"></textarea></label>
+          <label class="f"><span>Nachfrage per E-Mail</span><textarea class="in" name="kontakt_nachfass_email" rows="6"></textarea></label>
+          <label class="f"><span>Nachfrage per DM (Deutsch)</span><textarea class="in" name="kontakt_nachfass_dm_de" rows="3"></textarea></label>
+          <label class="f"><span>Nachfrage per DM (Englisch)</span><textarea class="in" name="kontakt_nachfass_dm_en" rows="3"></textarea></label>
+          <p class="hint" style="margin:0">Platzhalter: {name}, {kanal}, {video}, {idee} (konkrete Verbesserung passend zum Titel), {dein_name}, {website}, {opt_out} (Abmelde-Zeile), {adresse} (deine Anschrift aus „Bankverbindung &amp; Rechnung“, Pflicht in US-Mails). Keine Preise und keine Versprechen zu Views: Die Prüfung hält solche Nachrichten an.</p>
+        </div>
+        <div class="card">
           <h2>Akquise-Mails</h2>
           <label class="f"><span>Erste Mail an einen Creator (ohne KI)</span><textarea class="in" name="akquise_text" rows="8"></textarea></label>
           <label class="f"><span>Nachfassen</span><textarea class="in" name="nachfass_text" rows="5"></textarea></label>
-          <label class="f"><span>Nachfassen nach … Tagen</span><input class="in" name="nachfassen_tage" type="number" min="2" max="30"></label>
           <p class="hint" style="margin:0">Platzhalter: {anrede}, {kanal}, {videotitel}, {preis_einzel}, {preis_abo}, {website}, {dein_name}.</p>
         </div>
       </div>
@@ -730,6 +869,19 @@ footer.ver { text-align: center; color: var(--muted-2); font-size: 12px; margin-
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Serie: Kontakte nacheinander -->
+<section class="serie" id="serie" hidden role="dialog" aria-modal="true" aria-labelledby="serie-title">
+  <div class="serie-inner">
+    <div class="serie-kopf">
+      <div class="ring" id="serie-ring"><b id="serie-zahl">0/50</b></div>
+      <div><h1 id="serie-title" style="margin:0;font-size:26px">Serie</h1><div class="hint" id="serie-info"></div></div>
+      <button class="x" id="serie-zu" aria-label="Serie beenden">×</button>
+    </div>
+    <div class="fortschritt"><div id="serie-balken" style="width:0"></div></div>
+    <div id="serie-karte"></div>
+  </div>
+</section>
 
 <!-- Auftrag-Blatt -->
 <div class="sheet-bg" id="sheet-bg" hidden></div>
@@ -942,7 +1094,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
   var VORLAGE_NAME = { person: "Person", strahlen: "Strahlen", split: "Split", spot: "Spot", vergleich: "Vergleich" };
   var LEAD_STATUS = {
     neu: ["Neu", "grey"], redesign: ["Redesign fertig", "blue"], entwurf: ["Entwurf in Gmail", "violet"], gesendet: ["Angeschrieben", "orange"],
-    nachgefasst: ["Nachgefasst", "orange"], antwort: ["Hat geantwortet", "green"], kunde: ["Kunde", "green"], kein_interesse: ["Kein Interesse", "grey"]
+    nachgefasst: ["Nachgefragt", "orange"], antwort: ["Hat geantwortet", "green"], probe: ["Gratis-Probe", "blue"], kunde: ["Kunde", "green"], abo: ["Abo", "green"], kein_interesse: ["Abgelehnt", "grey"]
   };
   function leadBild(l, datei) { return l.redesign && l.redesign.stand ? "/leads/" + l.id + "/" + (datei || "pitch.png") + "?v=" + l.redesign.stand : ""; }
   function faellig(l) { return (l.status === "gesendet" || l.status === "nachgefasst") && l.followup && l.followup <= heuteIso(); }
@@ -1092,7 +1244,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     $("#mail-status").textContent = !eingerichtet ? "Noch nicht verbunden." : m.fehler ? m.fehler : m.laeuft ? "Prüft gerade …" : "Verbunden mit " + e.gmail + (m.letzte_pruefung ? ", zuletzt geprüft " + datum(m.letzte_pruefung, true) : "");
     $("#mail-einrichten").hidden = eingerichtet;
     $("#mail-jetzt").hidden = !eingerichtet;
-    $("#feed").innerHTML = D.verlauf.slice(0, 12).map(function (v) {
+    $("#feed").innerHTML = D.verlauf.slice(0, 20).map(function (v) {
       return "<div><time>" + datum(v.zeit, true) + "</time><span" + (v.auftrag ? ' style="cursor:pointer" data-auftrag="' + v.auftrag + '"' : "") + ">" + esc(v.text) + "</span></div>";
     }).join("") || '<div class="empty">Noch nichts passiert.</div>';
 
@@ -1146,6 +1298,8 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     }).join("") || '<div class="empty">Abos erscheinen hier, sobald jemand das Monats-Abo bestellt.</div>';
     finanzenZeichnen();
     akquiseZeichnen();
+    radarZeichnen();
+    uebersichtKontakte();
     planZeichnen();
     var tz = Number(e.tagesziel_nachrichten) || 5;
     $("#ueb-plan").innerHTML = "<b>" + k.nachrichten_heute + " / " + tz + "</b> Nachrichten heute · " + k.abos_aktiv + " / " + (Number(e.ziel_abos) || 3) + " Abo-Kunden" +
@@ -1245,19 +1399,19 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     var q = ($("#lead-suche").value || "").toLowerCase();
     var liste = D.leads.filter(function (l) {
       var st = l.status;
-      if (leadFilter === "aktiv" && ["kunde", "kein_interesse"].indexOf(st) >= 0) return false;
+      if (leadFilter === "aktiv" && ["kunde", "abo", "kein_interesse"].indexOf(st) >= 0) return false;
       if (leadFilter === "neu" && st !== "neu") return false;
       if (leadFilter === "bereit" && st !== "redesign" && st !== "entwurf") return false;
       if (leadFilter === "gesendet" && st !== "gesendet" && st !== "nachgefasst") return false;
       if (leadFilter === "nachfassen" && !faellig(l)) return false;
-      if (leadFilter === "antwort" && st !== "antwort") return false;
-      if (leadFilter === "ende" && st !== "kunde" && st !== "kein_interesse") return false;
+      if (leadFilter === "antwort" && st !== "antwort" && st !== "probe") return false;
+      if (leadFilter === "ende" && st !== "kunde" && st !== "abo" && st !== "kein_interesse") return false;
       return !q || [l.kanal, l.nische, l.email, l.videotitel].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     $("#lead-liste").innerHTML = liste.slice(0, 150).map(function (l) {
       var bild = leadBild(l, "redesign.png");
       return '<div class="row fade-in" data-lead="' + l.id + '">' + (bild ? '<img class="thumb" loading="lazy" alt="" src="' + bild + '">' : '<div class="thumb"></div>') +
-        '<div class="main"><div class="title">' + esc(l.kanal) + (l.email ? "" : ' <span class="hint">· E-Mail fehlt</span>') + '</div><div class="meta">' + esc(l.videotitel || l.nische || l.link || "–") + "</div></div>" +
+        '<div class="main"><div class="title">' + esc(l.kanal) + ' <span class="hint">· ' + (l.weg === "email" ? "E-Mail" : "DM") + (l.land ? " · " + esc(l.land) : "") + '</span></div><div class="meta">' + esc(l.videotitel || l.nische || l.link || "–") + "</div></div>" +
         '<div class="right">' + (faellig(l) ? pill(["Nachfassen", "orange"]) : pill(LEAD_STATUS[l.status] || [l.status, "grey"])) +
         '<div class="meta">' + esc(l.nische || "") + (l.kontaktiert ? " · " + tag(l.kontaktiert) : "") + "</div></div></div>";
     }).join("") || '<div class="empty">' + (D.leads.length ? "Keine Creator in dieser Ansicht." : "Noch keine Creator. Importier deine Liste (Excel oder CSV) oder füg einen Kanal-Link hinzu.") + "</div>";
@@ -1300,20 +1454,23 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
   function leadZu() { offenerLead = null; blattZu($("#lead"), $("#lead-bg")); }
   $("[data-lead-close]").addEventListener("click", leadZu);
   $("#lead-bg").addEventListener("click", leadZu);
-  var LEAD_FELDER = [["kanal", "Kanal"], ["email", "E-Mail"], ["ansprechpartner", "Ansprechperson"], ["nische", "Nische"], ["link", "Kanal-Link"], ["video_link", "Video-Link"], ["videotitel", "Videotitel"]];
+  var LEAD_FELDER = [["kanal", "Kanal"], ["email", "E-Mail"], ["ansprechpartner", "Ansprechperson"], ["nische", "Nische"], ["land", "Land (z. B. DE, US)"], ["sprache", "Sprache (de oder en)"], ["link", "Kanal-Link"], ["video_link", "Video-Link"], ["videotitel", "Videotitel"]];
   function leadZeichnen() {
     var l = leadAktuell(), body = $("#lead-body");
     if (!l) return leadZu();
     $("#lead-title").textContent = l.kanal || "Creator";
     $("#lead-pill").innerHTML = '<select class="in" id="l-status" style="width:auto;padding:5px 30px 5px 10px;font-size:13px" aria-label="Status">' +
       Object.keys(LEAD_STATUS).map(function (s) { return '<option value="' + s + '"' + (l.status === s ? " selected" : "") + ">" + LEAD_STATUS[s][0] + "</option>"; }).join("") + "</select>";
-    if (body.dataset.lead === l.id + ":" + ((l.redesign || {}).stand || 0) + ":" + l.status + ":" + ((l.mail || {}).text || "").length) return;  // nichts Neues, Eingaben nicht überschreiben
-    body.dataset.lead = l.id + ":" + ((l.redesign || {}).stand || 0) + ":" + l.status + ":" + ((l.mail || {}).text || "").length;
+    var sig = l.id + ":" + ((l.redesign || {}).stand || 0) + ":" + l.status + ":" + ((l.mail || {}).text || "").length + ":" + kontaktSig(l);
+    if (body.dataset.lead === sig) return;  // nichts Neues, Eingaben nicht überschreiben
+    body.dataset.lead = sig;
+    var kontaktDran = ["neu", "redesign", "entwurf"].indexOf(l.status) >= 0 || faellig(l);
     var pitch = leadBild(l), m = l.mail || {}, kiDa = !!D.einstellungen.ki_schluessel, rd = l.redesign || {};
     var gesendet = ["gesendet", "nachgefasst", "antwort", "kunde", "kein_interesse"].indexOf(l.status) >= 0;
     body.innerHTML =
       (l.status === "antwort" ? '<div class="banner-box"><span class="t"><b>Hat geantwortet.</b> Schau in Gmail. Wird es ein Auftrag, kommt er automatisch, sobald die Person bestellt.</span><button class="btn small" data-l-status="kunde">Ist Kunde geworden</button><button class="btn small" data-l-status="kein_interesse">Kein Interesse</button></div>' : "") +
-      (faellig(l) ? '<div class="banner-box blau"><span class="t">Seit ' + tag(l.kontaktiert) + " keine Antwort. Zeit für eine kurze Nachfrage.</span><button class=\"btn small primary\" id=\"l-nachfassen\">Nachfass-Entwurf in Gmail</button></div>" : "") +
+      (faellig(l) ? '<div class="banner-box blau"><span class="t">Seit ' + tag(l.kontaktiert) + " keine Antwort. Zeit für genau eine kurze Nachfrage (unten).</span></div>" : "") +
+      (kontaktDran && !l.gesperrt ? '<div class="card" style="margin-bottom:16px"><h3>' + (faellig(l) ? "Nachfrage" : "Persönliche Nachricht") + "</h3>" + kontaktHtml(l, faellig(l)) + "</div>" : "") +
       '<div class="grid two">' +
         "<div>" + (pitch ? '<img class="lead-bild" alt="Vorher und Nachher" src="' + pitch + '" data-zoom-bild>' +
           '<p class="hint" style="margin:8px 0 0">' + esc(rd.entwurf && rd.entwurf.idee || "") + (rd.quelle === "ki" ? " · von der KI geplant" : "") + (rd.person ? " · Person freigestellt" : "") + (rd.original ? "" : " · ohne Original (YouTube nicht erreichbar)") + "</p>"
@@ -1371,6 +1528,272 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     }
   });
   $("#lead-pill").addEventListener("change", function (ev) { if (ev.target.id === "l-status") leadAktion("speichern", { status: ev.target.value }, null, "Status geändert."); });
+
+  /* ---------------- Kontakt-Station ---------------- */
+  function kontaktSig(l) { var k = l.kontakt || {}, n = l.nachfass || {}; return (k.text || "").length + "-" + (k.fehler || []).length + "-" + (n.text || "").length + "-" + (n.fehler || []).length + "-" + l.weg; }
+  function flagge(land) { return /^[A-Z]{2}$/.test(land || "") ? String.fromCodePoint.apply(null, land.split("").map(function (c) { return 127397 + c.charCodeAt(0); })) + " " : ""; }
+  function zahl(n) { return (Number(n) || 0).toLocaleString("de-DE"); }
+  function worte(t, ohne) {
+    return (t || "").split("\n").filter(function (z) { return z.trim() && !(ohne || []).some(function (o) { return o && z.indexOf(o) >= 0; }); }).join(" ").split(/\s+/).filter(Boolean).length;
+  }
+  function wortInfo(art, t) {
+    var max = art === "email" ? 90 : 60, n = art === "email" ? worte(t, [D.kontakt.opt_out, D.kontakt.adresse, D.einstellungen.absender_strasse]) : worte(t);
+    return '<div class="wortzahl' + (n > max ? " zuviel" : "") + '" data-k-wz>' + n + " / " + max + " Wörter</div>";
+  }
+  function gmailLink(email, betreff, text) {
+    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email || "") + "&su=" + encodeURIComponent(betreff || "") + "&body=" + encodeURIComponent(text || "");
+  }
+  function kontaktHtml(l, nach) {
+    var k = nach ? l.nachfass : l.kontakt;
+    var kopf = '<div class="btns" style="margin-bottom:10px">' + (l.weg === "email" ? pill(["E-Mail an " + (l.email || "?"), "blue"]) : pill(["Direktnachricht über " + (l.dm || {}).name, "violet"])) +
+      (l.land ? '<span class="hint">' + flagge(l.land) + esc(l.land) + "</span>" : "") + "</div>" + '<p class="hint" style="margin:0 0 12px">' + esc(l.weg_grund || "") + "</p>";
+    if (!k) return kopf + '<div class="btns"><button class="btn primary" data-k-vorbereiten="' + l.id + '"' + (nach ? ' data-nach="1"' : "") + ">Nachricht vorbereiten</button></div>";
+    var fehler = k.fehler || [];
+    return '<div data-k-box="' + l.id + '" data-art="' + k.art + '"' + (nach ? ' data-nach="1"' : "") + ">" + kopf +
+      (k.art === "email" ? '<label class="f"><span>Betreff</span><input class="in" data-k-betreff value="' + esc(k.betreff || "") + '"></label>' : "") +
+      '<label class="f" style="margin-bottom:12px"><span>Text</span><textarea class="in" data-k-text rows="' + (k.art === "email" ? 10 : 5) + '">' + esc(k.text || "") + "</textarea></label>" + wortInfo(k.art, k.text) +
+      (fehler.length ? '<div class="fehlerbox"><b>Bitte erst beheben:</b><ul>' + fehler.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>"
+        : '<div class="okbox">✓ Geprüft: Name drin, keine Platzhalter, keine Preise, keine Versprechen' + (k.art === "email" ? ", Abmelde-Zeile und Anschrift da" : "") + ".</div>") +
+      ((l.dm || {}).hinweis && k.art !== "email" ? '<p class="hint" style="margin:-4px 0 12px">' + esc(l.dm.hinweis) + "</p>" : "") +
+      '<div class="btns">' + (k.art === "email"
+        ? '<a class="btn primary" data-k-gmail href="#" target="_blank" rel="noopener">In Gmail öffnen ↗</a>'
+        : '<a class="btn primary" data-k-dm href="' + esc((l.dm || {}).url || "#") + '" target="_blank" rel="noopener">Text kopieren &amp; ' + esc((l.dm || {}).name || "Profil") + " öffnen ↗</a>") +
+      '<button class="btn green" data-k-gesendet' + (fehler.length ? " disabled" : "") + ">Gesendet ✓</button>" +
+      '<span class="grow" style="flex:1"></span><button class="btn small ghost" data-k-neu>Neu schreiben</button><button class="btn small danger" data-k-nein>Will keinen Kontakt</button></div>' +
+      '<p class="hint" style="margin:10px 0 0">Die App sendet nichts. ' + (k.art === "email" ? "Gmail öffnet sich mit fertigem Text, du klickst dort auf Senden" : "Der Text wird kopiert und das Profil geöffnet, du fügst ihn dort ein und schickst ihn ab") + ", dann hier „Gesendet ✓“.</p></div>";
+  }
+  function kBox(el) { return el.closest("[data-k-box]"); }
+  function kWerte(box) {
+    var b = $("[data-k-betreff]", box), t = $("[data-k-text]", box);
+    var d = { text: t ? t.value : "", nachfassen: !!box.dataset.nach };
+    if (b) d.betreff = b.value;
+    return d;
+  }
+  document.addEventListener("input", function (ev) {
+    var t = ev.target; if (!t.matches || !t.matches("[data-k-text]")) return;
+    var box = kBox(t), wz = $("[data-k-wz]", box);
+    if (wz) wz.outerHTML = wortInfo(box.dataset.art, t.value);
+  });
+  document.addEventListener("change", function (ev) {
+    var t = ev.target; if (!t.matches || !t.matches("[data-k-text], [data-k-betreff]")) return;
+    var box = kBox(t);
+    api("/api/kontakt/" + box.dataset.kBox + "/speichern", kWerte(box)).then(function (d) { D = d; zeichnen(); if (!$("#serie").hidden) serieKarte(true); }).catch(fehler);
+  });
+  document.addEventListener("click", function (ev) {
+    var v = ev.target.closest("[data-k-vorbereiten]");
+    if (v) { ev.preventDefault(); return laden(v, api("/api/kontakt/" + v.dataset.kVorbereiten + "/vorbereiten", { nachfassen: !!v.dataset.nach }).then(neuerStand)).then(function () { if (!$("#serie").hidden) serieKarte(true); }).catch(fehler); }
+    var a = ev.target.closest("[data-k-gmail], [data-k-dm], [data-k-gesendet], [data-k-nein], [data-k-neu]");
+    if (!a) return;
+    var box = kBox(a), id = box.dataset.kBox, l = D.leads.filter(function (x) { return x.id === id; })[0], w = kWerte(box);
+    if (a.matches("[data-k-gmail]")) { a.href = gmailLink(l.email, w.betreff, w.text); return; }  // Link öffnet Gmail, Senden klickst du dort
+    if (a.matches("[data-k-dm]")) { kopieren(w.text).then(function () { toast("Text kopiert. Im Profil auf „Nachricht“ und einfügen."); }).catch(fehler); return; }
+    ev.preventDefault();
+    if (a.matches("[data-k-neu]")) return laden(a, api("/api/kontakt/" + id + "/vorbereiten", { nachfassen: w.nachfassen }).then(neuerStand)).then(function () { if (!$("#serie").hidden) serieKarte(true); }).catch(fehler);
+    if (a.matches("[data-k-nein]")) {
+      if (!confirm((l.kanal || "Dieser Kanal") + " auf die Sperrliste setzen? Die App schlägt ihn dann nie wieder vor.")) return;
+      return laden(a, api("/api/kontakt/" + id + "/kein_kontakt", {}).then(neuerStand)).then(function () { toast("Gesperrt. Wird nie wieder kontaktiert."); if (!$("#serie").hidden) serieWeiter(); }).catch(fehler);
+    }
+    laden(a, api("/api/kontakt/" + id + "/gesendet", w).then(neuerStand)).then(function () {
+      toast("Abgehakt ✓ " + D.kennzahlen.kontakte_heute + " von " + D.kennzahlen.kontakt_ziel + " heute.");
+      if (!$("#serie").hidden) serieWeiter();
+    }).catch(fehler);
+  });
+
+  /* ---------------- Serie ---------------- */
+  var serie = { liste: [], pos: 0, uebersprungen: 0 };
+  function serieListe() {
+    var heute = heuteIso();
+    var nach = D.leads.filter(function (l) { return l.status === "gesendet" && l.followup && l.followup <= heute && !l.gesperrt; })
+      .map(function (l) { return { id: l.id, nach: true }; });
+    var neu = D.leads.filter(function (l) { return ["neu", "redesign", "entwurf"].indexOf(l.status) >= 0 && !l.gesperrt; })
+      .sort(function (a, b) { return (b.punkte || 0) - (a.punkte || 0) || ({ "A+": 0, A: 1, B: 2, C: 3 }[a.prioritaet] || 9) - ({ "A+": 0, A: 1, B: 2, C: 3 }[b.prioritaet] || 9); })
+      .map(function (l) { return { id: l.id, nach: false }; });
+    return nach.concat(neu);
+  }
+  function serieStart() {
+    if (!D) return;
+    serie = { liste: serieListe(), pos: 0, uebersprungen: 0 };
+    $("#serie").hidden = false; document.body.style.overflow = "hidden";
+    serieKarte(true);
+  }
+  function serieZu() { $("#serie").hidden = true; document.body.style.overflow = ""; zeichnen(); }
+  function serieWeiter() { serie.pos++; serieKarte(true); }
+  function serieKopf() {
+    var k = D.kennzahlen, ziel = k.kontakt_ziel || 50;
+    $("#serie-zahl").textContent = k.kontakte_heute + "/" + ziel;
+    $("#serie-ring").style.setProperty("--p", Math.min(100, Math.round(100 * k.kontakte_heute / ziel)));
+    var rest = Math.max(0, serie.liste.length - serie.pos);
+    $("#serie-info").textContent = rest + (rest === 1 ? " Creator" : " Creator") + " in der Schlange · Limit heute " + k.kontakt_limit;
+    $("#serie-balken").style.width = (serie.liste.length ? Math.round(100 * serie.pos / serie.liste.length) : 100) + "%";
+  }
+  function serieKarte(neuZeichnen) {
+    serieKopf();
+    var k = D.kennzahlen, ziel = $("#serie-karte");
+    if (k.kontakte_heute >= k.kontakt_limit) {
+      ziel.innerHTML = '<div class="card" style="text-align:center;padding:40px 20px"><h2 style="justify-content:center">Tageslimit erreicht 🎉</h2><p class="hint">' + k.kontakte_heute + " Kontakte heute. Mehr wirkt schnell wie Spam. Morgen geht es weiter.</p><button class=\"btn primary\" id=\"serie-ende\">Fertig</button></div>";
+      return;
+    }
+    var eintrag = serie.liste[serie.pos];
+    while (eintrag && !D.leads.some(function (l) { return l.id === eintrag.id; })) { serie.pos++; eintrag = serie.liste[serie.pos]; }
+    if (!eintrag) {
+      ziel.innerHTML = '<div class="card" style="text-align:center;padding:40px 20px"><h2 style="justify-content:center">Schlange leer</h2><p class="hint">Alle vorbereiteten Creator sind durch. Neue kommen über das Radar oder den Import.</p><div class="btns" style="justify-content:center"><button class="btn primary" data-goto="radar" id="serie-radar">Zum Radar</button><button class="btn" id="serie-ende">Fertig</button></div></div>';
+      return;
+    }
+    var l = D.leads.filter(function (x) { return x.id === eintrag.id; })[0];
+    var k2 = eintrag.nach ? l.nachfass : l.kontakt;
+    if (!k2 && !eintrag.vorbereitet) {
+      eintrag.vorbereitet = true;
+      ziel.innerHTML = '<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="spinner"></span>Schreibe die Nachricht für ' + esc(l.kanal) + " …</div></div>";
+      return api("/api/kontakt/" + l.id + "/vorbereiten", { nachfassen: eintrag.nach }).then(function (d) { D = d; serieKarte(true); }).catch(fehler);
+    }
+    if (!neuZeichnen && ziel.dataset.id === l.id) return;
+    ziel.dataset.id = l.id;
+    var pitch = leadBild(l);
+    ziel.innerHTML = '<div class="card fade-in">' +
+      '<div class="rk-kopf"><span class="punkte ' + ((l.punkte || 0) >= 7 ? "hoch" : (l.punkte || 0) >= 5 ? "mittel" : "") + '">' + (l.punkte || "–") + "</span><div style=\"min-width:0\">" +
+      '<div class="title">' + esc(l.kanal) + (eintrag.nach ? " " + pill(["Nachfrage", "orange"]) : "") + "</div>" +
+      '<div class="meta">' + [l.abos ? zahl(l.abos) + " Abos" : "", l.land ? flagge(l.land) + l.land : "", l.nische].filter(Boolean).map(esc).join(" · ") + "</div></div></div>" +
+      (l.videotitel ? '<p style="margin:0 0 12px">Video: ' + (l.video_link ? '<a href="' + esc(l.video_link) + '" target="_blank" rel="noopener">' + esc(l.videotitel) + " ↗</a>" : esc(l.videotitel)) + "</p>" : "") +
+      (pitch ? '<img class="lead-bild" style="max-width:420px;margin-bottom:12px" alt="Vorher und Nachher" src="' + pitch + '" data-zoom-bild>' : "") +
+      kontaktHtml(l, eintrag.nach) +
+      '<div class="btns" style="margin-top:14px;justify-content:space-between"><button class="btn small ghost" id="serie-zurueck"' + (serie.pos ? "" : " disabled") + '>← Zurück</button><button class="btn small" id="serie-skip">Überspringen →</button></div></div>';
+  }
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-serie]")) return serieStart();
+    if (ev.target.closest("#serie-zu, #serie-ende")) return serieZu();
+    if (ev.target.closest("#serie-radar")) { serieZu(); return; }
+    if (ev.target.closest("#serie-skip")) { serie.uebersprungen++; return serieWeiter(); }
+    if (ev.target.closest("#serie-zurueck")) { serie.pos = Math.max(0, serie.pos - 1); return serieKarte(true); }
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !$("#serie").hidden) serieZu(); });
+
+  /* ---------------- Übersicht: Kontakte, Trichter ---------------- */
+  function uebersichtKontakte() {
+    var k = D.kennzahlen, ziel = k.kontakt_ziel || 50, p = Math.min(100, Math.round(100 * k.kontakte_heute / ziel));
+    $("#ring").style.setProperty("--p", p);
+    $("#ring-zahl").textContent = k.kontakte_heute + "/" + ziel;
+    var bereit = D.leads.filter(function (l) { return ["neu", "redesign", "entwurf"].indexOf(l.status) >= 0 && !l.gesperrt; }).length;
+    $("#ring-hint").innerHTML = (k.kontakte_heute >= ziel ? '<span style="color:var(--green)">Tagesziel geschafft ✓</span>' : "Noch <b>" + (ziel - k.kontakte_heute) + "</b> bis zum Tagesziel.") +
+      "<br>" + bereit + " Creator warten in der Schlange" + (k.leads_nachfassen ? ", " + k.leads_nachfassen + " Nachfragen fällig" : "") + ".";
+    var faell = [];
+    if (k.freigabe) faell.push("<b>" + k.freigabe + "</b> " + (k.freigabe === 1 ? "Auftrag wartet" : "Aufträge warten") + " auf Freigabe");
+    if (k.aenderungen) faell.push("<b>" + k.aenderungen + "</b> mit Änderungswunsch");
+    if (k.leads_nachfassen) faell.push("<b>" + k.leads_nachfassen + "</b> " + (k.leads_nachfassen === 1 ? "Nachfrage" : "Nachfragen") + " fällig");
+    if (k.leads_antwort) faell.push('<b style="color:var(--green)">' + k.leads_antwort + "</b> " + (k.leads_antwort === 1 ? "Antwort" : "Antworten") + " offen");
+    if (k.ueberfaellig) faell.push("<b>" + k.ueberfaellig + "</b> " + (k.ueberfaellig === 1 ? "Rechnung" : "Rechnungen") + " überfällig");
+    $("#ueb-faellig").innerHTML = faell.length ? faell.join("<br>") : "Nichts fällig. Alles im grünen Bereich.";
+    var funde = (D.radar.funde || []).slice().sort(function (a, b) { return b.punkte - a.punkte; });
+    $("#ueb-radar").innerHTML = !D.einstellungen.youtube_schluessel ? "Noch nicht eingerichtet. Mit einem kostenlosen YouTube-Schlüssel sucht das Radar jede Stunde neue Kanäle."
+      : funde.length ? "<b>" + funde.length + "</b> neue Kanäle warten.<br>" + funde.slice(0, 3).map(function (f) { return esc(f.kanal) + ' <span style="color:var(--green)">' + f.punkte + "/10</span>"; }).join("<br>")
+      : "Gerade keine neuen Funde." + (D.radar.letzter_lauf ? " Letzte Suche " + datum(D.radar.letzter_lauf, true) + "." : "");
+    $("#funnel").innerHTML = D.kontakt.trichter.map(function (st, i) {
+      var max = D.kontakt.trichter[0].n || 1;
+      return '<div class="st"><div class="n">' + zahl(st.n) + '</div><div class="name">' + esc(st.name) + '</div><div class="q">' + (i ? st.quote + " %" : "") + '</div><div class="bar" style="width:' + Math.max(3, Math.round(100 * st.n / max)) + '%"></div></div>';
+    }).join("");
+    var w = D.kontakt.auswertung.woche, montag = new Date().getDay() === 1;
+    $("#woche-hint").innerHTML = (montag ? "<b>Wochenrückblick:</b> " : "Letzte 7 Tage: ") + w.kontaktiert + " kontaktiert · " + w.antworten + " Antworten · " + w.proben + " Gratis-Proben · " + w.kunden + " Kunden.";
+    $("#nav-radar").innerHTML = k.radar_neu ? '<span class="badge-dot">' + k.radar_neu + "</span>" : "";
+    var bereitText = bereit + (bereit === 1 ? " Creator wartet" : " Creator warten") + (k.leads_nachfassen ? ", " + k.leads_nachfassen + " Nachfragen fällig" : "") + ". Heute " + k.kontakte_heute + " von " + ziel + ".";
+    $("#serie-box-text").innerHTML = "<b>Serie:</b> " + bereitText + " Eine Nachricht nach der anderen, du schickst selbst ab und hakst ab.";
+    auswertungZeichnen();
+    var sp = D.sperrliste || [];
+    $("#sperr-anzahl").textContent = sp.length ? "(" + sp.length + ")" : "(leer)";
+    $("#sperrliste").innerHTML = sp.slice().reverse().map(function (x) {
+      return '<div class="row static"><div class="main"><div class="title">' + esc(x.kanal || x.email || x.kanal_id) + '</div><div class="meta">' + esc(x.grund || "") + " · " + datum(x.zeit, true) + '</div></div><div class="right"><button class="btn small ghost" data-sperr-weg=\'' + esc(JSON.stringify({ kanal_id: x.kanal_id, email: x.email, kanal: x.kanal })) + "'>Entsperren</button></div></div>";
+    }).join("") || '<div class="empty">Niemand gesperrt.</div>';
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-sperr-weg]"); if (!b) return;
+    if (!confirm("Wirklich entsperren? Nur machen, wenn die Person sich selbst wieder gemeldet hat.")) return;
+    laden(b, api("/api/sperrliste/entfernen", JSON.parse(b.dataset.sperrWeg)).then(neuerStand)).catch(fehler);
+  });
+  function tabelle(titel, zeilen) {
+    if (!zeilen || !zeilen.length) return "";
+    return "<h3 style=\"margin-top:16px\">" + esc(titel) + "</h3><table><tr><th></th><th class=\"z\">Kontakte</th><th class=\"z\">Antworten</th><th class=\"z\">Kunden</th></tr>" + zeilen.slice(0, 8).map(function (z) {
+      return "<tr><td>" + esc(z.name) + '</td><td class="z">' + z.n + '</td><td class="z">' + z.quote_antwort + ' %</td><td class="z">' + z.quote_kunde + " %</td></tr>";
+    }).join("") + "</table>";
+  }
+  function auswertungZeichnen() {
+    var a = D.kontakt.auswertung;
+    if (!a.genug) {
+      $("#auswertung").innerHTML = '<p class="hint" style="margin:0">Die Auswertung startet ab ' + a.mindestens + " Kontakten, vorher sagen die Zahlen nichts. Bisher: <b>" + a.n + "</b>.</p>" +
+        '<div class="fortschritt" style="margin-top:10px"><div style="width:' + Math.round(100 * a.n / a.mindestens) + '%"></div></div>';
+      return;
+    }
+    $("#auswertung").innerHTML = '<div class="btns">' + (a.bester_tag ? pill(["Bester Tag: " + a.bester_tag.name + " (" + a.bester_tag.quote_antwort + " % Antworten)", "green"]) : "") +
+      (a.bester_betreff ? pill(["Bester Betreff: " + a.bester_betreff.name.slice(0, 50) + " (" + a.bester_betreff.quote_antwort + " %)", "blue"]) : "") + "</div>" +
+      tabelle("Nach Nische", a.nischen) + tabelle("Nach Land", a.laender) + tabelle("Nach Weg", a.wege);
+  }
+
+  /* ---------------- Radar ---------------- */
+  var radarFilter = "alle";
+  function radarZeichnen() {
+    var r = D.radar, e = D.einstellungen;
+    $("#radar-setup").hidden = !!e.youtube_schluessel;
+    var frei = r.kontingent - r.puffer, pz = Math.min(100, Math.round(100 * r.verbraucht / frei));
+    $("#radar-quota").style.width = pz + "%";
+    $("#radar-quota-box").classList.toggle("voll", pz >= 85);
+    $("#radar-quota-text").textContent = "YouTube heute: " + zahl(r.verbraucht) + " von " + zahl(frei) + " Einheiten" + (r.letzter_lauf ? " · zuletzt " + datum(r.letzter_lauf, true) : "");
+    $("#radar-lauf").hidden = !r.lauf.aktiv;
+    $("#radar-lauf-text").textContent = "Radar " + (r.lauf.text || "sucht") + " …";
+    $("#radar-los").disabled = !!r.lauf.aktiv || !e.youtube_schluessel;
+    $("#radar-fehler").hidden = !r.fehler;
+    $("#radar-fehler-text").textContent = r.fehler || "";
+    var liste = (r.funde || []).filter(function (f) {
+      if (radarFilter === "top") return f.punkte >= 7;
+      if (radarFilter === "de") return f.sprache === "de";
+      if (radarFilter === "en") return f.sprache === "en";
+      if (radarFilter === "mail") return f.weg === "email";
+      if (radarFilter === "dm") return (f.kontakte.links || []).length > 0;
+      return true;
+    }).sort(function (a, b) { return b.punkte - a.punkte || (a.gefunden < b.gefunden ? 1 : -1); });
+    var sig = liste.map(function (f) { return f.id; }).join(",");
+    if ($("#radar-liste").dataset.sig === sig) return;
+    $("#radar-liste").dataset.sig = sig;
+    $("#radar-liste").innerHTML = liste.slice(0, 60).map(function (f) {
+      var kontakte = (f.kontakte.emails || []).map(function (m) { return '<a href="mailto:' + esc(m) + '">✉ ' + esc(m) + "</a>"; })
+        .concat((f.kontakte.links || []).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc((DM_NAMEN[x.art] || x.art)) + " ↗</a>"; }));
+      return '<div class="card rk fade-in"><div style="min-width:0">' +
+        '<div class="rk-kopf"><span class="punkte ' + (f.punkte >= 7 ? "hoch" : f.punkte >= 5 ? "mittel" : "") + '" title="Punkte von 10">' + f.punkte + '</span><div style="min-width:0">' +
+        '<a class="title" href="' + esc(f.link) + '" target="_blank" rel="noopener">' + esc(f.kanal) + " ↗</a>" +
+        '<div class="meta">' + [zahl(f.abos) + " Abos", f.land ? flagge(f.land) + f.land : "Land unbekannt", f.sprache === "de" ? "Deutsch" : f.sprache === "en" ? "Englisch" : "", f.uploads_30 + " Uploads in 30 Tagen", "zuletzt " + tag(f.letzter_upload)].filter(Boolean).map(esc).join(" · ") + "</div></div></div>" +
+        '<div class="vids">' + (f.videos || []).map(function (v) {
+          return '<a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg">' + esc(v.titel) + "<small>" + zahl(v.aufrufe) + " Aufrufe · " + tag(v.datum) + "</small></a>";
+        }).join("") + "</div>" +
+        '<div class="btns">' + (f.gruende || []).map(function (g) { return pill([g, "grey"]); }).join("") + "</div>" +
+        '<div class="kw">' + (kontakte.join("") || '<span class="hint">Kein Kontaktweg in der Beschreibung. Auf der Kanalseite unter „Mehr“ nachsehen.</span>') + "</div>" +
+        '<p class="hint" style="margin:8px 0 0">' + (f.weg === "email" ? "✉ E-Mail-Entwurf erlaubt" : "💬 Nur Direktnachricht") + ": " + esc(f.weg_grund || "") + "</p>" +
+        '</div><div class="seite"><button class="btn primary" data-rk="kontaktieren" data-id="' + f.id + '">Kontaktieren</button><button class="btn" data-rk="ignorieren" data-id="' + f.id + '">Ignorieren</button><button class="btn small ghost" data-rk="sperren" data-id="' + f.id + '">Nie wieder zeigen</button></div></div>';
+    }).join("") || '<div class="card"><div class="empty">' + (!e.youtube_schluessel ? "Trag zuerst den YouTube-Schlüssel ein." : (r.funde || []).length ? "Keine Funde in dieser Ansicht." : "Noch keine Funde. Klick auf „Jetzt suchen“ oder schalte die stündliche Suche in den Einstellungen ein.") + "</div></div>";
+  }
+  var DM_NAMEN = { instagram: "Instagram", tiktok: "TikTok", x: "X", discord: "Discord", twitch: "Twitch", linktree: "Link-Seite" };
+  $("#radar-filter").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    radarFilter = b.dataset.rf;
+    $$("#radar-filter button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    radarZeichnen();
+  });
+  $("#radar-los").addEventListener("click", function () {
+    var b = this;
+    laden(b, api("/api/radar/suchen", { begriff: $("#radar-begriff").value }).then(neuerStand)).then(function () { toast("Radar sucht. Das dauert etwa eine Minute."); bald(); }).catch(fehler);
+  });
+  $("#radar-aufraeumen").addEventListener("click", function () {
+    if (!confirm("Alle Funde mit weniger als 5 Punkten ignorieren?")) return;
+    laden(this, api("/api/radar/alle_ignorieren", { bis_punkte: 4 }).then(neuerStand)).catch(fehler);
+  });
+  $("#radar-liste").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-rk]"); if (!b) return;
+    var aktion = b.dataset.rk;
+    laden(b, api("/api/radar/" + b.dataset.id + "/" + aktion, {}).then(neuerStand)).then(function (d) {
+      if (aktion === "kontaktieren") { toast("Übernommen. Nachricht ist vorbereitet."); oeffneLead(d.id); }
+    }).catch(fehler);
+  });
+  $("#yt-test").addEventListener("click", function () {
+    var b = this, f = $("#einst-form"), d = {};
+    $$("[name]", f).forEach(function (el) { d[el.name] = el.type === "checkbox" ? el.checked : el.value; });
+    laden(b, api("/api/einstellungen", d).then(neuerStand).then(function () { return api("/api/radar/test", {}); }))
+      .then(function (r) { neuerStand(r); toast(r.ergebnis); }).catch(function (e) { toast("Klappt nicht: " + e.message); });
+  });
 
   /* ---------------- Freigabe ---------------- */
   document.addEventListener("click", function (ev) {
@@ -2148,7 +2571,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     var fokus = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     var p = document.visibilityState === "visible" && $("#ed").hidden && !fokus ? holen() : Promise.resolve();
     p.then(function () {
-      var schnell = D && (D.kennzahlen.wird_gebaut > 0 || (D.akquise && D.akquise.aktiv));
+      var schnell = D && (D.kennzahlen.wird_gebaut > 0 || (D.akquise && D.akquise.aktiv) || (D.radar && D.radar.lauf.aktiv));
       pollTimer = setTimeout(takt, schnell ? 3000 : 15000);
     });
   }

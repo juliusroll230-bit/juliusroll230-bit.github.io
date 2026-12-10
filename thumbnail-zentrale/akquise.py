@@ -20,7 +20,7 @@ import render
 import store
 import youtube
 
-STATUS = ["neu", "redesign", "entwurf", "gesendet", "nachgefasst", "antwort", "kunde", "kein_interesse"]
+STATUS = ["neu", "redesign", "entwurf", "gesendet", "nachgefasst", "antwort", "probe", "kunde", "abo", "kein_interesse"]
 _warteschlange_lock = threading.Lock()
 lauf = {"aktiv": False, "fertig": 0, "gesamt": 0, "aktuell": ""}
 
@@ -329,7 +329,7 @@ def status_setzen(lead_id, status, notiz=None):
                 x["followup"] = (heute + dt.timedelta(days=int(s["einstellungen"].get("nachfassen_tage") or 6))).isoformat()
             if status == "nachgefasst":
                 x["followup"] = ""
-            if status in ("antwort", "kunde", "kein_interesse"):
+            if status in ("antwort", "probe", "kunde", "abo", "kein_interesse"):
                 x["followup"] = ""
             x["verlauf"].append({"zeit": store.jetzt(), "text": "Status: " + status})
         if notiz is not None:
@@ -341,12 +341,24 @@ def antwort_gekommen(s, von_mail, text, betreff):
     x = next((l for l in s.get("leads", []) if l.get("email") and l["email"] == von_mail), None)
     if not x:
         return False
-    if x["status"] not in ("kunde", "kein_interesse"):
-        x["status"] = "antwort"
+    inhalt = (mail.ohne_zitat(text) or "").strip()
     x["followup"] = ""
-    x["verlauf"].append({"zeit": store.jetzt(), "text": "Antwort: " + (mail.ohne_zitat(text) or betreff)[:300]})
+    x["verlauf"].append({"zeit": store.jetzt(), "text": "Antwort: " + (inhalt or betreff)[:300]})
+    if ABSAGE.search(inhalt[:200]):
+        # "no" / "nein danke": sofort respektieren, Sperrliste, nie wieder anschreiben
+        import radar
+        x["status"] = "kein_interesse"
+        radar.sperren(s, x.get("kanal_id", ""), x.get("email", ""), x.get("kanal", ""), grund="Hat abgesagt")
+        store.ereignis(s, f"{x['kanal']} hat abgesagt und steht jetzt auf der Sperrliste")
+        return True
+    if x["status"] not in ("kunde", "abo", "probe", "kein_interesse"):
+        x["status"] = "antwort"
     store.ereignis(s, f"Antwort von {x['kanal']} auf deine Akquise-Mail")
     return True
+
+
+ABSAGE = re.compile(r"^\W*(no|nope|nein|stop|unsubscribe|remove me)\b|not interested|no thanks|no thank you|kein interesse|nein danke|"
+                    r"keine (mails|nachrichten|werbung)|nicht mehr (schreiben|kontaktieren|anschreiben)|don'?t (contact|email|message) me", re.I)
 
 
 def faellig(s):

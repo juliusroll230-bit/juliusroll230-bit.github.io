@@ -1,11 +1,11 @@
-# Thumbnail-Updater für ZimaOS / CasaOS
-# Holt jede Stunde automatisch die neueste Version der Thumbnail-Zentrale. Deine Daten bleiben erhalten.
+# Zentralen-Updater für ZimaOS / CasaOS
+# Holt jede Stunde automatisch die neueste Version der Shorts-Zentrale und der Thumbnail-Zentrale. Deine Daten bleiben erhalten.
 # Installation: App Store -> "+" (Benutzerdefinierte App) -> Importieren -> diese Datei einfügen.
-name: thumbnail-updater
+name: zentralen-updater
 services:
-  thumbnail-updater:
+  zentralen-updater:
     image: containrrr/watchtower:latest
-    container_name: thumbnail-updater
+    container_name: zentralen-updater
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -13,15 +13,15 @@ services:
       TZ: Europe/Berlin
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_POLL_INTERVAL: "3600"
-    command: thumbnail-zentrale
+    command: shorts-zentrale thumbnail-zentrale
 x-casaos:
   architectures:
     - amd64
-  main: thumbnail-updater
+  main: zentralen-updater
   author: Julius
   category: Utilities
   description:
-    en_us: Aktualisiert die Thumbnail-Zentrale automatisch jede Stunde.
+    en_us: Aktualisiert Shorts-Zentrale und Thumbnail-Zentrale automatisch jede Stunde.
   title:
-    en_us: Thumbnail-Updater
+    en_us: Zentralen-Updater
   icon: https://raw.githubusercontent.com/juliusroll230-bit/juliusroll230-bit.github.io/main/thumbnail-zentrale/web/icon.png
