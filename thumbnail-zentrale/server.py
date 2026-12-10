@@ -20,6 +20,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import akquise
+import extras
 import freisteller
 import ki
 import kontakt
@@ -46,7 +47,8 @@ status = {"mail_laeuft": False}
 GEHEIM = ("app_passwort", "ki_schluessel", "github_token", "youtube_schluessel")
 TEXT_EINSTELLUNGEN = ("antwort_text", "liefer_text", "abo_rechnung_text", "korrektur_text", "akquise_text", "nachfass_text",
                       "starter_text", "probe_text", "radar_begriffe", "kontakt_betreffe", "kontakt_email_en", "kontakt_dm_de",
-                      "kontakt_dm_en", "kontakt_nachfass_email", "kontakt_nachfass_dm_de", "kontakt_nachfass_dm_en")
+                      "kontakt_dm_en", "kontakt_nachfass_email", "kontakt_nachfass_dm_de", "kontakt_nachfass_dm_en",
+                      "kunden_pflege_text")
 
 
 # ======================= Aufträge =======================
@@ -589,6 +591,7 @@ def zeitplan():
             abos_aufraeumen()
             if not radar.lauf["aktiv"]:  # Radar läuft nebenher, damit der Mail-Abruf nicht wartet
                 threading.Thread(target=radar.im_hintergrund, daemon=True).start()
+            extras.im_hintergrund()  # Erfolgs-Beweis: einmal am Tag die Aufrufe gelieferter Videos messen
             mail_pruefen()
         except Exception:
             traceback.print_exc()
@@ -721,6 +724,7 @@ def _fund_mit_weg(f):
 
 def stand():
     s = store.lesen()
+    k = kennzahlen(s)
     e = dict(s["einstellungen"])
     for g in GEHEIM:
         e[g] = "••••" if e.get(g) else ""
@@ -743,7 +747,7 @@ def stand():
         "plan": s.get("plan") or {},
         "mail": {"letzte_pruefung": s["mail"]["letzte_pruefung"], "fehler": s["mail"]["fehler"],
                  "laeuft": status["mail_laeuft"]},
-        "kennzahlen": kennzahlen(s), "version": VERSION,
+        "kennzahlen": k, "version": VERSION, "bruecke": extras.bruecke(s, k),
         "optionen": {"pakete": planer.PAKETE, "vorlagen": planer.VORLAGEN, "stile": planer.STILE, "schriften": planer.SCHRIFTEN,
                      "kategorien_ausgaben": ["Software & KI", "Werbung", "Technik", "Material", "Gebühren", "Sonstiges"],
                      "kategorien_einnahmen": ["Thumbnails", "Abo", "Extra-Wunsch", "Sonstiges"],
@@ -773,10 +777,12 @@ def website_speichern(d):
     token, repo, branch, datei = _gh_einstellungen()
     config, texte, bilder = d.get("config") or {}, d.get("texte") or {}, d.get("bilder") or {}
     bewertungen = (store.lesen().get("plan") or {}).get("bewertungen") or [] if d.get("reviews") else None
-    if not (config or texte or bilder or bewertungen is not None):
+    cases = extras.cases_fuer_website(store.lesen()) if d.get("cases") else None
+    if not (config or texte or bilder or bewertungen is not None or cases is not None):
         raise ValueError("Keine Änderungen.")
     teile = ([f"{len(config)} Einstellung(en)"] if config else []) + ([f"{len(texte)} Text(e)"] if texte else []) + \
-            ([f"{len(bilder)} Bild(er)"] if bilder else []) + (["Bewertungen"] if bewertungen is not None else [])
+            ([f"{len(bilder)} Bild(er)"] if bilder else []) + (["Bewertungen"] if bewertungen is not None else []) + \
+            (["Ergebnisse"] if cases is not None else [])
     for versuch in range(2):
         inhalt, sha = website.laden(token, repo, branch, datei)
         neu = website.config_setzen(inhalt, config) if config else inhalt
@@ -785,6 +791,8 @@ def website_speichern(d):
             neu = website.bild_setzen(neu, name, data_url)
         if bewertungen is not None:
             neu = website.reviews_setzen(neu, bewertungen)
+        if cases is not None:
+            neu = website.cases_setzen(neu, cases)
         try:
             commit = website.speichern(token, repo, branch, datei, neu, sha, "Website-Editor: " + ", ".join(teile) + " geändert")
             break
@@ -797,6 +805,9 @@ def website_speichern(d):
                                  ("preisAboStarter", "preis_abo_starter"), ("aboLimit", "abo_limit")):
             if web_key in config:
                 s["einstellungen"][app_key] = float(str(config[web_key]).replace(",", "."))
+        if cases is not None:
+            for f in s.get("fallstudien", []):
+                f["online"] = bool(f.get("erlaubt"))
         store.ereignis(s, "Website geändert: " + ", ".join(teile))
     return dict(website.lesen(neu), sha=commit, url=store.lesen()["einstellungen"]["website_url"], stand=stand())
 
@@ -876,6 +887,24 @@ class Handler(BaseHTTPRequestHandler):
                                 {"Content-Disposition": f'attachment; filename="finanzen-{dt.date.today().isoformat()}.csv"'})
         if p == "/api/stand":
             return self._senden(200, stand())
+        if p in ("/api/einnahmen.csv", "/einnahmen/druck", "/api/einnahmen.pdf"):
+            jahr = (q.get("jahr") or [""])[0] or str(dt.date.today().year)
+            monat = (q.get("monat") or [""])[0]
+            if not re.fullmatch(r"\d{4}", jahr) or (monat and not re.fullmatch(r"\d{1,2}", monat)):
+                return self._senden(400, {"fehler": "Zeitraum stimmt nicht"})
+            name = f"einnahmen-{jahr}" + (f"-{int(monat):02d}" if monat else "")
+            s = store.lesen()
+            if p.endswith(".csv"):
+                return self._senden(200, extras.einnahmen_csv(s, jahr, monat), "text/csv; charset=utf-8",
+                                    {"Content-Disposition": f'attachment; filename="{name}.csv"'})
+            if p.endswith(".pdf"):
+                ziel = os.path.join(store.DATA, name + ".pdf")
+                try:
+                    render.als_pdf(extras.einnahmen_html(s, jahr, monat), ziel)
+                    return self._datei(ziel, download=True)
+                except Exception:
+                    traceback.print_exc()  # ohne Chromium: druckbare Seite, im Browser „Als PDF speichern“
+            return self._senden(200, extras.einnahmen_html(s, jahr, monat, drucken=True), "text/html; charset=utf-8")
         m = re.match(r"^/api/website/bild/([\w\-]+)$", p)
         if m:
             src = website.bild_daten(website_cache.get("inhalt", ""), m.group(1))
@@ -922,7 +951,7 @@ class Handler(BaseHTTPRequestHandler):
             d = self._json()
             with store.aendern() as s:
                 k = store.kunde_fuer(s, d.get("email"), anlegen={})
-                for feld in ("name", "kanal", "paket", "abo_status", "abo_seit", "bezahlt_bis", "notiz", "kuendigt_zum", "abo_betrag"):
+                for feld in ("name", "kanal", "paket", "abo_status", "abo_seit", "bezahlt_bis", "notiz", "kuendigt_zum", "abo_betrag", "gepflegt"):
                     if feld in d:
                         k[feld] = str(d[feld])
                 if d.get("loeschen"):
@@ -1065,6 +1094,38 @@ class Handler(BaseHTTPRequestHandler):
                 kontakt.als_gesendet(l_id, nach)
             else:
                 kontakt.kein_kontakt(l_id)
+            return self._senden(200, stand())
+
+        if p == "/api/erfolg/messen":
+            n = extras.erfolge_messen()
+            return self._senden(200, dict(stand(), ergebnis=f"{n} Video(s) gemessen" if n else "Heute schon gemessen, nichts Neues."))
+        if p == "/api/fallstudie":
+            d = self._json()
+            if d.get("loeschen"):
+                with store.aendern() as s:
+                    s["fallstudien"] = [f for f in s.get("fallstudien", []) if f["id"] != d["loeschen"]]
+                return self._senden(200, stand())
+            a_id = str(d.get("auftrag") or "")
+            a = store.auftrag(store.lesen(), a_id)
+            if not a:
+                raise ValueError("Auftrag nicht gefunden.")
+            n = max(0, min(2, int(d.get("variante") or 0)))
+            bild = png_pfad(a_id, n)
+            extras.fallstudie_anlegen(a_id, n, bool(d.get("erlaubt")), bild if os.path.isfile(bild) else "")
+            return self._senden(200, stand())
+        if p == "/api/idee":  # Ideen-Funk
+            d = self._json()
+            with store.aendern() as s:
+                ideen = s.setdefault("ideen", [])
+                if d.get("text"):
+                    text = str(d["text"]).strip()[:1000]
+                    ideen.insert(0, {"id": store.neue_id(), "zeit": store.jetzt(), "text": text, "kategorie": extras.kategorie(text)})
+                if d.get("loeschen"):
+                    ideen[:] = [i for i in ideen if i["id"] != d["loeschen"]]
+                if d.get("sortieren"):
+                    for i in ideen:
+                        i["kategorie"] = extras.kategorie(i["text"])
+                del ideen[500:]
             return self._senden(200, stand())
 
         if p == "/api/sperrliste/entfernen":
@@ -1315,6 +1376,8 @@ class Handler(BaseHTTPRequestHandler):
             name = foto_speichern(a_id, (q.get("name") or ["foto.jpg"])[0], self.rfile.read(n_bytes))
             with store.aendern() as s:
                 store.auftrag(s, a_id)["fotos"].append(name)
+        elif aktion == "video":  # Erfolgs-Beweis: Video-Link zum gelieferten Thumbnail
+            extras.video_setzen(a_id, str(self._json().get("url") or "").strip())
         elif aktion == "loeschen":
             with store.aendern() as s:
                 s["auftraege"] = [x for x in s["auftraege"] if x["id"] != a_id]

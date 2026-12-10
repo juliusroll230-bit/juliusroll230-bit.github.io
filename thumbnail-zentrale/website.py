@@ -209,6 +209,17 @@ def reviews_setzen(inhalt, bewertungen):
     return REVIEWS_RE.sub(lambda m: js, inhalt, count=1)
 
 
+CASES_RE = re.compile(r"window\.CASES = \[.*?\];", re.S)
+
+
+def cases_setzen(inhalt, cases):
+    """Fallstudien (nur mit Erlaubnis des Kunden, echte Aufrufe aus der YouTube-API)."""
+    if not CASES_RE.search(inhalt):
+        raise WebsiteFehler("Auf der Website fehlt der Platz für Ergebnisse (window.CASES). Bitte die neueste Website-Version mergen.")
+    js = "window.CASES = " + json.dumps(cases, ensure_ascii=False).replace("</", "<\\/") + ";"
+    return CASES_RE.sub(lambda m: js, inhalt, count=1)
+
+
 def reviews(inhalt):
     m = REVIEWS_RE.search(inhalt)
     if not m:
