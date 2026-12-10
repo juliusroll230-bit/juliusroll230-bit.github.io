@@ -227,6 +227,8 @@ def main():
     akquise.importieren("leads.csv", csv_text.encode())
     l = next(x for x in store.lesen()["leads"] if x["kanal"] == "ImportKanal")
     assert {w["art"] for w in l["kontaktwege"]} == {"instagram", "tiktok"}, l["kontaktwege"]
+    k = kontakt.text_bauen(store.lesen(), l)  # ohne Videotitel: kein leeres „“
+    assert "„“" not in k["text"] and "Kanal" in k["text"] and not kontakt.pruefen(store.lesen(), l, k), k
     print("ALLES OK (Radar + Kontakt-Station), Daten in", store.DATA)
 
 
