@@ -392,6 +392,15 @@ html.scrolly .ba-progress span{background:var(--grad)}
 .review p{color:var(--text-2);margin:10px 0 14px}
 .review b{color:var(--text);font-weight:600}
 .review span{color:var(--muted);font-size:14px}
+.cases{display:grid;gap:16px}
+@media (min-width:820px){.cases{grid-template-columns:repeat(3,1fr)}}
+.case{border-radius:var(--radius);overflow:hidden;margin:0}
+.case img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.case figcaption{padding:16px 18px 18px}
+.case .plus{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.case .plus small{font-size:14px;font-weight:500;color:var(--muted);margin-left:6px}
+.case b{display:block;color:var(--text-2);font-weight:600;margin-top:6px}
+.case span{color:var(--muted);font-size:14px}
 
 /* Bestell-Schritte */
 .wiz-bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 18px}
@@ -675,6 +684,14 @@ html.scrolly .ba-progress span{background:var(--grad)}
     </div>
   </section>
 
+  <section class="sec" id="ergebnisse" aria-labelledby="erg-title" style="padding-top:0" hidden>
+    <div class="wrap">
+      <div class="sec-head"><h2 class="reveal" id="erg-title">Echte Ergebnisse</h2></div>
+      <div class="cases" id="cases"></div>
+      <p class="case-note" style="color:var(--muted);font-size:13px;margin-top:14px">Öffentliche Aufrufe der Videos, gemessen über die YouTube-Schnittstelle. Gezeigt mit Erlaubnis der Creator.</p>
+    </div>
+  </section>
+
   <!-- ============ FRAGEN ============ -->
   <section class="sec" id="faq" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
@@ -896,6 +913,8 @@ html.scrolly .ba-progress span{background:var(--grad)}
 <script>
 /* Bewertungen: nur echte, freigegebene Stimmen. Die Thumbnail-Zentrale füllt diese Liste. */
 window.REVIEWS = [];
+/* Ergebnisse: echte Aufrufe aus der YouTube-API, nur mit Erlaubnis. Die Thumbnail-Zentrale füllt diese Liste. */
+window.CASES = [];
 </script>
 <script>
 /* ===================== Seite: Inhalte, Regler, Dialoge, Bestellung ===================== */
@@ -1251,6 +1270,23 @@ window.REVIEWS = [];
     sec.hidden = false;
   }
 
+  /* Ergebnisse (Fallstudien) aus der Thumbnail-Zentrale */
+  function initCases() {
+    var list = window.CASES || [], sec = $("#ergebnisse"), box = $("#cases");
+    if (!sec || !box || !list.length) return;
+    list.forEach(function (c) {
+      var el = document.createElement("figure");
+      el.className = "case glass";
+      el.innerHTML = (c.bild && /^data:image\//.test(c.bild) ? '<img alt="" loading="lazy">' : "") + '<figcaption><div class="plus"></div><b></b><span></span></figcaption>';
+      if (c.bild && /^data:image\//.test(c.bild)) { $("img", el).src = c.bild; $("img", el).alt = "Thumbnail für " + (c.kanal || "einen Creator"); }
+      $(".plus", el).innerHTML = "+" + Number(c.plus || 0).toLocaleString("de-DE") + "<small>Aufrufe in " + (Number(c.tage) || 7) + " Tagen</small>";
+      $("b", el).textContent = c.kanal || "";
+      $("span", el).textContent = c.thema || "";
+      box.appendChild(el);
+    });
+    sec.hidden = false;
+  }
+
   /* Liquid-Wipe beim Springen über die Navigation */
   function initWipe() {
     var w = document.createElement("div");
@@ -1377,6 +1413,7 @@ window.REVIEWS = [];
   initOrder();
   initBundle();
   initReviews();
+  initCases();
   initWipe();
   initCopyEmail();
   initGallery();

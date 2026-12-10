@@ -385,9 +385,173 @@ nav.tabs .kurz { display: none; }
 @media (max-width: 900px) { .heute { grid-template-columns: 1fr; } .funnel { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 700px) { nav.tabs { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } nav.tabs::-webkit-scrollbar { display: none; } nav.tabs button { flex: 1 0 auto; padding: 8px 4px; } nav.tabs .lang { display: none; } nav.tabs .kurz { display: inline; } .rk { grid-template-columns: 1fr; } .rk .seite { flex-direction: row; flex-wrap: wrap; } .vids { grid-template-columns: repeat(3, 1fr); gap: 6px; } nav.tabs button { font-size: 10.5px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* ================= Kommandobrücke (U-Boot) ================= */
+:root { --sonar: #2dd4bf; --sonar-soft: rgba(45,212,191,.13); --sonar-glow: 0 0 24px rgba(45,212,191,.25); --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace; --feder: cubic-bezier(.34,1.56,.64,1); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.brand-dot { background: linear-gradient(135deg, #0a84ff, var(--sonar)); box-shadow: var(--sonar-glow); }
+.card.glas { box-shadow: var(--shadow), 0 0 0 1px rgba(45,212,191,.06) inset; }
+.kopfzeile { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.kopfzeile > div:first-child { flex: 1; min-width: 220px; }
+.btn.sonar { background: var(--sonar-soft); border-color: rgba(45,212,191,.4); color: #99f6e4; box-shadow: var(--sonar-glow); }
+.btn.sonar:hover { background: rgba(45,212,191,.22); }
+.sonar-text { color: var(--sonar); }
+/* Tiefsee-Hintergrund */
+#tiefsee { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.caustics { position: fixed; left: -20%; right: -20%; top: -40vh; height: 90vh; z-index: -1; pointer-events: none; opacity: .05;
+  background: radial-gradient(ellipse 22% 9% at 20% 60%, var(--sonar), transparent 70%), radial-gradient(ellipse 18% 7% at 55% 45%, #7dd3fc, transparent 70%), radial-gradient(ellipse 25% 8% at 80% 65%, var(--sonar), transparent 70%), radial-gradient(ellipse 15% 6% at 38% 72%, #a5f3fc, transparent 70%);
+  filter: blur(18px); animation: wellen 26s ease-in-out infinite alternate; will-change: transform; }
+.caustics.zwei { animation-duration: 34s; animation-direction: alternate-reverse; opacity: .035; top: -30vh; }
+@keyframes wellen { from { transform: translate3d(-4%, 0, 0) scale(1); } to { transform: translate3d(4%, 3vh, 0) scale(1.08); } }
+/* Boot-Start */
+#boot { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .4s ease; }
+#boot.weg { opacity: 0; pointer-events: none; }
+#boot .linie { position: absolute; left: 10%; right: 10%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, var(--sonar), transparent); box-shadow: 0 0 18px var(--sonar); transform: scaleX(0); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+#boot.an .linie { transform: scaleX(1); }
+#boot .tipp { position: relative; top: 26px; font: 600 13px/1 var(--mono); letter-spacing: .18em; color: #99f6e4; text-shadow: 0 0 12px rgba(45,212,191,.6); min-height: 14px; padding: 0 16px; text-align: center; }
+#boot button { position: absolute; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); background: transparent; border: 1px solid rgba(255,255,255,.2); color: #a1a1aa; border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+.einfahren { animation: einfahren .6s var(--feder) both; }
+@keyframes einfahren { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+/* Seitenwechsel: Tauch-Wipe */
+#tauchwipe { position: fixed; inset: -10% 0; z-index: 70; pointer-events: none; transform: translate3d(0, 110%, 0); opacity: 0;
+  background: linear-gradient(180deg, rgba(45,212,191,0), rgba(45,212,191,.28) 18%, rgba(14,116,144,.34) 50%, rgba(45,212,191,.28) 82%, rgba(45,212,191,0)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#tauchwipe.los { animation: wipe .45s cubic-bezier(.6,.05,.3,1) both; }
+@keyframes wipe { 0% { transform: translate3d(0, 110%, 0); opacity: 1; } 100% { transform: translate3d(0, -110%, 0); opacity: 1; } }
+/* Logbuch */
+.logbuch { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; margin-bottom: 16px; border-color: rgba(45,212,191,.3); background: linear-gradient(135deg, rgba(45,212,191,.09), rgba(45,212,191,0) 60%), var(--card); }
+.logbuch .icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--sonar-soft); color: var(--sonar); flex: none; box-shadow: var(--sonar-glow); }
+.logbuch .lb-kopf { font: 600 11px/1 var(--mono); letter-spacing: .14em; color: var(--sonar); margin-bottom: 6px; }
+.logbuch p { margin: 0; color: var(--text-2); }
+.logbuch .x { margin-left: auto; width: 28px; height: 28px; font-size: 16px; }
+/* Instrumente */
+.tacho { display: block; width: 100%; max-width: 190px; margin: 4px 0 -4px; overflow: visible; }
+.tacho .nadel { transform-origin: 100px 100px; transform: rotate(-90deg); transition: transform 1.3s var(--feder); }
+.tacho text { fill: var(--muted-2); font: 10px var(--mono); }
+.kpi .value.klein { font-size: 24px; margin-top: 0; }
+.lampen { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; min-height: 12px; }
+.lampen i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid var(--line-2); }
+.lampen i.an { background: var(--sonar); border-color: transparent; box-shadow: 0 0 10px rgba(45,212,191,.7); animation: lampe .5s ease both; }
+@keyframes lampe { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+/* Tiefenmesser */
+.tiefe { display: flex; gap: 16px; align-items: stretch; }
+.tiefe-skala { position: relative; width: 96px; height: 216px; flex: none; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, rgba(45,212,191,.04), rgba(8,47,73,.35)); border: 1px solid rgba(45,212,191,.18); }
+.tiefe-skala svg.striche { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tiefe-skala svg.striche text { fill: var(--muted-2); font: 9px var(--mono); }
+.tiefe-wasser { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(45,212,191,.45), rgba(45,212,191,.12)); opacity: 0; transition: opacity .8s ease; }
+.tiefe.ziel .tiefe-wasser { opacity: 1; }
+.uboot { position: absolute; left: 30px; top: 0; width: 44px; height: 22px; transform: translate3d(0, 4px, 0); transition: transform 1s var(--feder); color: var(--sonar); filter: drop-shadow(0 0 6px rgba(45,212,191,.6)); }
+.tiefe-skala canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tiefe-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tiefe-zahl { font: 700 34px/1 var(--mono); color: var(--text); letter-spacing: -.02em; }
+.tiefe-zahl small { font-size: 14px; color: var(--muted-2); font-weight: 500; margin-left: 4px; }
+.tiefe-meldung { font: 600 11px/1 var(--mono); letter-spacing: .16em; color: var(--sonar); margin: 8px 0 4px; min-height: 11px; }
+.tiefe.ziel .tiefe-meldung { text-shadow: 0 0 14px rgba(45,212,191,.9); animation: leuchten 1.6s ease 2; }
+@keyframes leuchten { 50% { opacity: .55; } }
+.streak { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--text-2); flex-wrap: wrap; }
+.wochen-kreise { display: flex; gap: 5px; }
+.wochen-kreise span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 600 9px/1 var(--mono); color: var(--muted-2); border: 1px solid var(--line-2); }
+.wochen-kreise .ziel { background: var(--sonar); color: #042f2e; border-color: transparent; box-shadow: 0 0 8px rgba(45,212,191,.6); }
+.wochen-kreise .frei { border-style: dashed; color: var(--muted); }
+.wochen-kreise .verpasst { background: rgba(255,69,58,.12); border-color: rgba(255,69,58,.35); color: #fca5a5; }
+.wochen-kreise .heute { border-color: var(--sonar); color: var(--sonar); }
+/* Sonar */
+.sonar-wrap { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 2px auto 8px; }
+.sonar-wrap canvas { width: 100%; height: 100%; display: block; border-radius: 50%; cursor: crosshair; touch-action: manipulation; }
+.sonar-info { font: 11.5px/1.5 var(--mono); color: var(--muted); text-align: center; }
+.sonar-pop { position: absolute; z-index: 5; width: 210px; padding: 10px; border-radius: 14px; background: rgba(24,24,27,.78); border: 1px solid rgba(45,212,191,.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(0,0,0,.6), var(--sonar-glow); animation: rein .2s var(--ease) both; }
+.sonar-pop img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--card-3); margin-bottom: 8px; }
+.sonar-pop b { display: block; color: var(--text); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sonar-pop .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.sonar-pop .x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; font-size: 14px; }
+/* Periskop */
+.periskop { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.peri { position: relative; width: 148px; height: 148px; flex: none; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, #16181a, #0b0b0c 70%); border: 2px solid rgba(45,212,191,.35); cursor: pointer; touch-action: pan-y; }
+.peri::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(255,69,58,.85), 0 0 22px rgba(255,69,58,.6); opacity: 0; }
+.peri.knapp::after { animation: randpuls 2.4s ease-in-out infinite; }
+.peri.alarm { border-color: rgba(255,69,58,.9); }
+.peri.alarm::after { opacity: .9; }
+@keyframes randpuls { 50% { opacity: .75; } }
+.peri .periring { position: absolute; inset: 0; pointer-events: none; transition: transform .5s var(--feder); }
+.peri .periring svg { width: 100%; height: 100%; }
+.peri .inhalt { position: absolute; inset: 14px; border-radius: 50%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; }
+.peri .inhalt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+.peri .inhalt b, .peri .inhalt span, .peri .inhalt em { position: relative; }
+.peri .inhalt b { color: var(--text); font-size: 13px; line-height: 1.25; max-height: 34px; overflow: hidden; }
+.peri .inhalt span { font: 11px var(--mono); color: var(--muted); margin-top: 4px; }
+.peri .inhalt em { font: 700 10px/1 var(--mono); font-style: normal; letter-spacing: .12em; margin-top: 6px; padding: 3px 6px; border-radius: 5px; background: rgba(255,69,58,.85); color: #fff; }
+.peri .inhalt.neu { animation: iris .45s var(--feder) both; }
+@keyframes iris { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+.peri-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.peri-nav .btns { gap: 6px; }
+/* Funkspruch-Feed */
+.funk > div { padding: 8px 6px; border-radius: 10px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; transition: background-color .6s ease; }
+.funk > div:last-child { border-bottom: 0; }
+.funk time { font: 11.5px var(--mono); color: var(--muted-2); white-space: nowrap; min-width: 92px; }
+.funk .ico { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); background: var(--muted-2); }
+.funk .ico.sonar { background: var(--sonar); box-shadow: 0 0 8px var(--sonar); } .funk .ico.geld { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+.funk .ico.gruen { background: var(--green); } .funk .ico.blau { background: var(--blue); } .funk .ico.rot { background: var(--red); }
+.funk .blitz-sonar { background: rgba(45,212,191,.14); } .funk .blitz-geld { background: rgba(255,159,10,.14); }
+.funk .cursor::after { content: "▍"; color: var(--sonar); margin-left: 1px; animation: blink .8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* Erfolgs-Ring */
+.erfolg-ring { position: fixed; z-index: 90; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid var(--sonar); pointer-events: none; animation: erfolg .6s ease-out forwards; }
+@keyframes erfolg { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(5); } }
+/* Tauchgang (Fokus) */
+#tauchgang { position: fixed; inset: 0; z-index: 35; background: radial-gradient(ellipse at 50% 20%, rgba(8,47,73,.55), rgba(11,11,12,0) 70%) #0b0b0c; overflow: auto; }
+.tg-inner { max-width: 620px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom)); text-align: center; }
+.tg-uhr { position: relative; width: min(300px, 76vw); aspect-ratio: 1; margin: 14px auto 20px; }
+.tg-uhr svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tg-uhr circle { fill: none; stroke-width: 10; }
+.tg-uhr .bahn { stroke: rgba(255,255,255,.07); }
+.tg-uhr .rest { stroke: var(--sonar); stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(45,212,191,.5)); transition: stroke-dashoffset 1s linear; }
+.tg-uhr .mitte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tg-uhr .zeit { font: 700 54px/1 var(--mono); color: var(--text); }
+.tg-uhr .tief { font: 600 13px/1 var(--mono); color: var(--sonar); letter-spacing: .12em; margin-top: 10px; }
+.tg-phase { font: 600 12px/1 var(--mono); letter-spacing: .2em; color: var(--sonar); }
+.tg-box { text-align: left; margin-top: 8px; }
+/* Ideen-Funk */
+.fab { position: fixed; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 25; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(45,212,191,.45); background: rgba(24,24,27,.82); color: var(--sonar); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 14px 34px rgba(0,0,0,.6), var(--sonar-glow); cursor: pointer; display: grid; place-items: center; transition: transform .15s var(--ease); }
+.fab:active { transform: scale(.92); }
+.fab svg { width: 22px; height: 22px; }
+.mic.an { background: var(--red-soft); border-color: rgba(255,69,58,.5); color: #fca5a5; animation: leuchten 1.2s ease infinite; }
+.idee-gruppe { margin-top: 14px; }
+.idee-gruppe h3 { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sonar); }
+/* Einnahmen-Buch, Erfolgs-Kurve, Werkstatt */
+.grenze { margin-top: 12px; }
+.grenze .mini span { color: var(--muted); }
+.kurve { width: 100%; height: 90px; display: block; }
+.kurve text { fill: var(--muted-2); font: 10px var(--mono); }
+.quote { font: 600 12px/1 var(--mono); padding: 4px 8px; border-radius: 999px; background: var(--sonar-soft); color: #99f6e4; border: 1px solid rgba(45,212,191,.3); white-space: nowrap; }
+.quote.leer { background: var(--grey-soft); color: var(--muted-2); border-color: var(--line); }
+.werkstatt .f > span { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wetter { font-size: 18px; line-height: 1; }
+/* Tastenkürzel */
+.kuerzel { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; }
+kbd { font: 600 12px/1 var(--mono); padding: 5px 8px; border-radius: 6px; background: var(--card-3); border: 1px solid var(--line-2); border-bottom-width: 2px; color: var(--text); text-align: center; min-width: 28px; }
+/* Ladezustand: Sonar-Skelett */
+body.laedt .kpi .value, body.laedt .heute .hint, body.laedt .tiefe-zahl { color: transparent !important; position: relative; }
+body.laedt .kpi .value::after, body.laedt .tiefe-zahl::after { content: ""; position: absolute; left: 0; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; border: 1.5px solid rgba(45,212,191,.5); animation: skelett 1.4s ease-out infinite; }
+@keyframes skelett { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+/* Leere Zustände mit kleinem U-Boot */
+.empty::before { content: ""; display: block; width: 56px; height: 30px; margin: 0 auto 10px; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 30' fill='none' stroke='%232dd4bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 19c0-4 4-7 11-7h20c7 0 13 3 13 7s-6 7-13 7H17C10 26 6 23 6 19z'/%3E%3Cpath d='M22 12V7h8l2 5M26 7V3h3'/%3E%3Ccircle cx='24' cy='19' r='1.6'/%3E%3Ccircle cx='31' cy='19' r='1.6'/%3E%3Ccircle cx='38' cy='19' r='1.6'/%3E%3Cpath d='M2 16v6M50 19h4'/%3E%3C/svg%3E") center/contain no-repeat; }
+/* Animationsstufen */
+body.ruhig *, body.ruhig *::before, body.ruhig *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-property: opacity, background-color, border-color, color !important; }
+body.ruhig .caustics, body.aus .caustics { display: none; }
+body.aus *, body.aus *::before, body.aus *::after { animation: none !important; transition: none !important; }
+@media (hover: hover) and (pointer: fine) { .kippt { transition: transform .25s var(--ease), border-color .25s; will-change: transform; } }
+@media (max-width: 700px) {
+  .fab { bottom: calc(86px + env(safe-area-inset-bottom)); right: 14px; width: 46px; height: 46px; }
+  .tiefe-skala { width: 80px; height: 196px; } .uboot { left: 22px; }
+  .periskop { flex-direction: column; align-items: stretch; } .peri { margin: 0 auto; }
+  .kopfzeile .btn.sonar { width: 100%; margin: -10px 0 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .caustics { display: none; } }
 </style>
 </head>
-<body>
+<body class="laedt">
+<canvas id="tiefsee" aria-hidden="true"></canvas><div class="caustics" aria-hidden="true"></div><div class="caustics zwei" aria-hidden="true"></div>
+<div id="boot" hidden><div class="linie"></div><div class="tipp" id="boot-text"></div><button type="button" id="boot-weg">Überspringen</button></div>
+<div id="tauchwipe" aria-hidden="true"></div>
 <header class="top">
   <div class="top-inner">
     <div class="brand"><span class="brand-dot">T</span>Thumbnail-Zentrale</div>
@@ -407,31 +571,74 @@ nav.tabs .kurz { display: none; }
 <main>
   <!-- ÜBERSICHT -->
   <section data-view="uebersicht">
-    <h1 id="hallo">Hallo</h1>
-    <p class="sub" id="hallo-sub">Hier siehst du alles auf einen Blick.</p>
+    <div class="kopfzeile">
+      <div><h1 id="hallo">Hallo</h1>
+      <p class="sub" id="hallo-sub">Hier siehst du alles auf einen Blick.</p></div>
+      <button class="btn sonar" id="tg-start" title="25 Minuten Fokus (T)">◉ Tauchgang starten</button>
+    </div>
+    <div class="card logbuch" id="logbuch" hidden>
+      <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg></div>
+      <div style="flex:1;min-width:0"><div class="lb-kopf" id="lb-kopf">LOGBUCH</div><p id="lb-text"></p></div>
+      <button class="x" id="lb-zu" aria-label="Logbuch für heute ausblenden">×</button>
+    </div>
     <div class="grid kpis">
-      <div class="card kpi money"><div class="label"><span class="live"></span>Gesamtumsatz</div><div class="value" data-count="einnahmen_gesamt" data-euro>0 €</div><div class="hint">alle bezahlten Beträge</div></div>
-      <div class="card kpi money"><div class="label">Monatsumsatz</div><div class="value" data-count="einnahmen_monat" data-euro>0 €</div><div class="hint" id="kpi-monat-hint">diesen Monat eingegangen</div></div>
-      <div class="card kpi warn"><div class="label">Offene Beträge</div><div class="value" data-count="offen_betrag" data-euro>0 €</div><div class="hint" id="kpi-offen-betrag-hint"></div></div>
-      <div class="card kpi blue"><div class="label">Aktive Abos</div><div class="value" data-count="abos_aktiv">0</div><div class="hint" id="kpi-abo-hint"></div></div>
-      <div class="card kpi"><div class="label">Offene Aufträge</div><div class="value" data-count="offen">0</div><div class="hint" id="kpi-offen-hint"></div></div>
+      <div class="card kpi money kippt"><div class="label"><span class="live"></span>Gesamtumsatz</div><div class="value" data-count="einnahmen_gesamt" data-euro>0 €</div><div class="hint">alle bezahlten Beträge</div></div>
+      <div class="card kpi money kippt"><div class="label">Monatsumsatz <span class="hint" style="margin-left:auto" id="tacho-ziel"></span></div>
+        <svg class="tacho" viewBox="0 0 200 112" aria-hidden="true">
+          <defs><linearGradient id="tacho-v" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#30d158"/></linearGradient></defs>
+          <path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10" stroke-linecap="round"/>
+          <path id="tacho-bogen" d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="url(#tacho-v)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray 1.2s var(--ease)"/>
+          <g id="tacho-striche"></g>
+          <g class="nadel" id="tacho-nadel"><path d="M100 100 L100 28" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#fff"/></g>
+          <text x="16" y="111" text-anchor="middle">0</text><text x="184" y="111" text-anchor="middle" id="tacho-max">100</text>
+        </svg>
+        <div class="value klein" data-count="einnahmen_monat" data-euro>0 €</div><div class="hint" id="kpi-monat-hint">diesen Monat eingegangen</div></div>
+      <div class="card kpi warn kippt"><div class="label">Offene Beträge</div><div class="value" data-count="offen_betrag" data-euro>0 €</div><div class="hint" id="kpi-offen-betrag-hint"></div></div>
+      <div class="card kpi blue kippt"><div class="label">Aktive Abos</div><div class="value" data-count="abos_aktiv">0</div><div class="lampen" id="lampen"></div><div class="hint" id="kpi-abo-hint"></div></div>
+      <div class="card kpi kippt"><div class="label">Offene Aufträge</div><div class="value" data-count="offen">0</div><div class="hint" id="kpi-offen-hint"></div></div>
     </div>
     <div class="heute">
-      <div class="card glas">
-        <h2>Kontakte heute</h2>
-        <div style="display:flex;gap:16px;align-items:center"><div class="ring" id="ring"><b id="ring-zahl">0/50</b></div><div class="hint" id="ring-hint"></div></div>
-        <div class="btns"><button class="btn small primary" data-serie>Serie starten</button></div>
+      <div class="card glas kippt">
+        <h2>Tauchtiefe heute</h2>
+        <div class="tiefe" id="tiefe">
+          <div class="tiefe-skala"><div class="tiefe-wasser"></div><svg class="striche" id="tiefe-striche" aria-hidden="true"></svg><canvas id="blasen" aria-hidden="true"></canvas>
+            <svg class="uboot" id="uboot" viewBox="0 0 56 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19c0-4 4-7 11-7h20c7 0 13 3 13 7s-6 7-13 7H17C10 26 6 23 6 19z"/><path d="M22 12V7h8l2 5M26 7V3h3"/><circle cx="24" cy="19" r="1.6"/><circle cx="31" cy="19" r="1.6"/><circle cx="38" cy="19" r="1.6"/><path d="M2 16v6M50 19h4"/></svg></div>
+          <div class="tiefe-info">
+            <div class="tiefe-zahl" id="tiefe-zahl">0 m<small>/ 50 m</small></div>
+            <div class="tiefe-meldung" id="tiefe-meldung"></div>
+            <div class="hint" id="ring-hint"></div>
+            <div class="streak"><span id="streak-text">🔥 0 Tage in Folge</span><div class="wochen-kreise" id="wochen-kreise" aria-label="Diese Woche"></div></div>
+            <div class="btns" style="margin-top:auto;padding-top:12px"><button class="btn small primary" data-serie>Serie starten</button></div>
+          </div>
+        </div>
       </div>
-      <div class="card glas">
-        <h2>Fällig</h2>
+      <div class="card glas kippt">
+        <h2>Fällig <span class="hint" style="margin-left:auto;font-weight:400" id="peri-zaehler"></span></h2>
+        <div class="periskop" id="periskop-box">
+          <div class="peri" id="peri" role="button" tabindex="0" aria-label="Dringendster Auftrag">
+            <div class="inhalt" id="peri-inhalt"></div>
+            <div class="periring" id="peri-ring"><svg viewBox="0 0 148 148" fill="none" stroke="rgba(45,212,191,.55)" stroke-width="1"><circle cx="74" cy="74" r="66"/><path d="M74 4v22M74 122v22M4 74h22M122 74h22"/><path d="M74 60v-6M74 88v6M60 74h-6M88 74h6" stroke-width="1.5"/></svg></div>
+          </div>
+          <div class="peri-nav">
+            <div class="hint" id="peri-text"></div>
+            <div class="btns"><button class="btn small" id="peri-zurueck" aria-label="Vorheriger Auftrag">‹</button><button class="btn small" id="peri-weiter" aria-label="Nächster Auftrag">›</button></div>
+          </div>
+        </div>
         <div class="hint" id="ueb-faellig"></div>
         <div class="btns"><button class="btn small" data-goto="auftraege">Aufträge</button><button class="btn small" data-goto="akquise">Kontakte</button></div>
       </div>
-      <div class="card glas">
-        <h2>Radar-Funde</h2>
-        <div class="hint" id="ueb-radar"></div>
+      <div class="card glas kippt">
+        <h2>Sonar <span class="live" style="margin-left:4px;background:var(--sonar)"></span></h2>
+        <div class="sonar-wrap" id="sonar-wrap"><canvas id="sonar" aria-label="Sonar mit den Radar-Funden der letzten 24 Stunden" role="img"></canvas></div>
+        <div class="sonar-info" id="sonar-info"></div>
+        <div class="hint" id="ueb-radar" style="margin-top:6px"></div>
         <div class="btns"><button class="btn small" data-goto="radar">Radar öffnen</button></div>
       </div>
+    </div>
+    <div class="card" id="pflege-card" style="margin-bottom:16px" hidden>
+      <h2><span class="pill violet">Freigabe</span> Kunden-Pflege</h2>
+      <p class="hint" style="margin:-6px 0 14px">Abo-Kunden, die seit 20 Tagen nichts bestellt haben. Der Entwurf geht erst raus, wenn du ihn in Gmail selbst sendest.</p>
+      <div class="list" id="pflege-liste"></div>
     </div>
     <div class="card" style="margin-bottom:16px">
       <h2>Verkaufs-Trichter</h2>
@@ -468,8 +675,8 @@ nav.tabs .kurz { display: none; }
           <div class="btns" style="margin-top:12px"><button class="btn small" data-goto="akquise">Öffnen</button></div>
         </div>
         <div class="card">
-          <h2>Verlauf</h2>
-          <div class="feed" id="feed"></div>
+          <h2>Funkspruch <span class="hint mono" style="margin-left:auto;font-weight:400" id="funk-status">EMPFANG</span></h2>
+          <div class="feed funk" id="feed"></div>
         </div>
       </div>
     </div>
@@ -569,6 +776,12 @@ nav.tabs .kurz { display: none; }
         </ul>
       </div>
     </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Ergebnisse (Erfolgs-Beweis)</h2>
+      <p class="hint" style="margin:-6px 0 12px">Trag im Auftrag den Link zum Video ein, dann misst die Zentrale 7 Tage lang einmal am Tag die echten Aufrufe über die YouTube-API. Mit Erlaubnis des Kunden wird daraus eine Karte für deine Website.</p>
+      <div class="list" id="erfolge-liste"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn small" type="button" id="erfolg-messen">Jetzt messen</button><button class="btn small sonar" type="button" data-cases-push>Auf der Website zeigen</button><span class="hint" style="margin:0">Nur Fallstudien mit Erlaubnis gehen online. Braucht den GitHub-Schlüssel.</span></div>
+    </div>
   </section>
 
   <!-- AUFTRÄGE -->
@@ -624,6 +837,17 @@ nav.tabs .kurz { display: none; }
       <div class="seg" id="buchung-filter" style="margin:16px 0 6px"><button type="button" aria-pressed="true" data-bf="alle">Alle</button><button type="button" aria-pressed="false" data-bf="einnahme">Einnahmen</button><button type="button" aria-pressed="false" data-bf="ausgabe">Ausgaben</button></div>
       <div class="feed" id="buchungen"></div>
       <div id="kategorien" class="hint" style="margin-top:12px"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px" id="einnahmen-buch">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0;flex:1">Einnahmen-Buch</h2>
+        <select class="in" id="eb-jahr" style="width:auto"></select><select class="in" id="eb-monat" style="width:auto"></select></div>
+      <p class="hint" style="margin:-4px 0 12px">Alle bezahlten Aufträge mit Datum, Kunde, Betrag und Zahlungsart. Gut für deine Eltern und später fürs Finanzamt.</p>
+      <div class="feed" id="eb-liste"></div>
+      <div class="mini" style="margin-top:10px"><span>Summe</span><b id="eb-summe">0 €</b></div>
+      <div class="btns" style="margin-top:12px"><a class="btn small" id="eb-csv" download>Als Excel-Datei (CSV)</a><a class="btn small" id="eb-pdf">Als PDF</a><a class="btn small ghost" id="eb-druck" target="_blank" rel="noopener">Druckansicht ↗</a></div>
+      <div class="grenze"><div class="mini"><span id="eb-vj-text">Umsatz Vorjahr</span><b id="eb-vj">0 €</b></div><div class="bar"><i id="eb-vj-bar"></i></div></div>
+      <div class="grenze"><div class="mini"><span id="eb-lj-text">Umsatz dieses Jahr</span><b id="eb-lj">0 €</b></div><div class="bar gruen"><i id="eb-lj-bar"></i></div></div>
+      <p class="hint" style="margin:10px 0 0">Kleinunternehmer-Grenze: 25.000 € im Vorjahr und 100.000 € im laufenden Jahr. Nur eine Übersicht, keine Steuerberatung.</p>
     </div>
     <div class="grid halb">
       <div class="card">
@@ -734,6 +958,47 @@ nav.tabs .kurz { display: none; }
     </div>
   </section>
 
+  <!-- VORLAGEN-WERKSTATT -->
+  <section data-view="vorlagen" hidden>
+    <h1>Vorlagen-Werkstatt</h1>
+    <p class="sub">Alle Texte an einer Stelle. Bei Nachrichten an Creator siehst du die Antwortquote, also wie viele auf genau diese Vorlage geantwortet haben. Ab etwa 20 Kontakten pro Vorlage ist die Zahl aussagekräftig.</p>
+    <form id="vorlagen-form" class="grid halb werkstatt">
+      <div class="card">
+        <h2>Nachrichten an Creator</h2>
+        <label class="f"><span>Betreffzeilen für E-Mails (einer pro Zeile, reihum; die Auswertung zeigt später den besten)</span><textarea class="in" name="kontakt_betreffe" rows="3"></textarea></label>
+        <label class="f"><span>E-Mail (Englisch, nur USA/Kanada/Australien, max. 90 Wörter)</span><textarea class="in" name="kontakt_email_en" rows="9"></textarea></label>
+        <label class="f"><span>Direktnachricht Deutsch (max. 60 Wörter)</span><textarea class="in" name="kontakt_dm_de" rows="4"></textarea></label>
+        <label class="f"><span>Direktnachricht Englisch (max. 60 Wörter)</span><textarea class="in" name="kontakt_dm_en" rows="4"></textarea></label>
+        <label class="f"><span>Nachfrage per E-Mail</span><textarea class="in" name="kontakt_nachfass_email" rows="6"></textarea></label>
+        <label class="f"><span>Nachfrage per DM (Deutsch)</span><textarea class="in" name="kontakt_nachfass_dm_de" rows="3"></textarea></label>
+        <label class="f"><span>Nachfrage per DM (Englisch)</span><textarea class="in" name="kontakt_nachfass_dm_en" rows="3"></textarea></label>
+        <p class="hint" style="margin:0">Platzhalter: {name}, {kanal}, {video}, {idee} (konkrete Verbesserung passend zum Titel), {dein_name}, {website}, {opt_out} (Abmelde-Zeile), {adresse} (deine Anschrift aus „Bankverbindung &amp; Rechnung“, Pflicht in US-Mails). Keine Preise und keine Versprechen zu Views: Die Prüfung hält solche Nachrichten an.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2>Mails an Kunden</h2>
+
+        <label class="f"><span>Erste Antwort mit den Varianten</span><textarea class="in" name="antwort_text" rows="7"></textarea></label>
+        <label class="f"><span>Lieferung des fertigen Thumbnails</span><textarea class="in" name="liefer_text" rows="7"></textarea></label>
+        <label class="f"><span>Korrektur nach Änderungswunsch</span><textarea class="in" name="korrektur_text" rows="6"></textarea></label>
+        <label class="f"><span>Monatsrechnung fürs Abo</span><textarea class="in" name="abo_rechnung_text" rows="5"></textarea></label>
+        <label class="f"><span>Lieferung Kanal-Starter-Paket (mit Abo-Angebot)</span><textarea class="in" name="starter_text" rows="7"></textarea></label>
+        <label class="f"><span>Lieferung Gratis-Probe</span><textarea class="in" name="probe_text" rows="6"></textarea></label>
+        <label class="f"><span>Kunden-Pflege (Abo-Kunde hat 20 Tage nichts bestellt)</span><textarea class="in" name="kunden_pflege_text" rows="6"></textarea></label>
+        <p class="hint">Platzhalter: {vorname}, {name}, {kanal}, {thema_satz}, {varianten_satz}, {varianten_wort}, {preis_einzel}, {preis_abo}, {preis_starter}, {preis_abo_starter}, {abo_limit}, {dein_name}, {monat}. {zahlung} wird zu Betrag, Frist, IBAN und Rechnungsnummer.</p>
+        </div>
+        <div class="card">
+          <h2>Ältere Akquise-Mails (Gmail-Entwürfe)</h2>
+
+          <label class="f"><span>Erste Mail an einen Creator (ohne KI)</span><textarea class="in" name="akquise_text" rows="8"></textarea></label>
+          <label class="f"><span>Nachfassen</span><textarea class="in" name="nachfass_text" rows="5"></textarea></label>
+          <p class="hint" style="margin:0">Platzhalter: {anrede}, {kanal}, {videotitel}, {preis_einzel}, {preis_abo}, {website}, {dein_name}.</p>
+        </div>
+      </div>
+      <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary">Vorlagen speichern</button><button class="btn ghost" type="button" data-goto="einstellungen">Zu den Einstellungen</button></div>
+    </form>
+  </section>
+
   <!-- EINSTELLUNGEN -->
   <section data-view="einstellungen" hidden>
     <h1>Einstellungen</h1>
@@ -767,16 +1032,22 @@ nav.tabs .kurz { display: none; }
         <label class="check"><input class="switch" type="checkbox" name="kleinunternehmer"> Kleinunternehmer (§ 19 UStG, keine Umsatzsteuer)</label>
         <p class="hint">Die IBAN steht nur auf Rechnungen und in Mails an Kunden, nie auf der Website.</p>
       </div>
-      <div class="card">
-        <h2>Mail-Vorlagen</h2>
-        <label class="f"><span>Dein Name (unter den Mails)</span><input class="in" name="dein_name"></label>
-        <label class="f"><span>Erste Antwort mit den Varianten</span><textarea class="in" name="antwort_text" rows="7"></textarea></label>
-        <label class="f"><span>Lieferung des fertigen Thumbnails</span><textarea class="in" name="liefer_text" rows="7"></textarea></label>
-        <label class="f"><span>Korrektur nach Änderungswunsch</span><textarea class="in" name="korrektur_text" rows="6"></textarea></label>
-        <label class="f"><span>Monatsrechnung fürs Abo</span><textarea class="in" name="abo_rechnung_text" rows="5"></textarea></label>
-        <label class="f"><span>Lieferung Kanal-Starter-Paket (mit Abo-Angebot)</span><textarea class="in" name="starter_text" rows="7"></textarea></label>
-        <label class="f"><span>Lieferung Gratis-Probe</span><textarea class="in" name="probe_text" rows="6"></textarea></label>
-        <p class="hint">Platzhalter: {vorname}, {name}, {kanal}, {thema_satz}, {varianten_satz}, {varianten_wort}, {preis_einzel}, {preis_abo}, {preis_starter}, {preis_abo_starter}, {abo_limit}, {dein_name}, {monat}. {zahlung} wird zu Betrag, Frist, IBAN und Rechnungsnummer.</p>
+      <div class="grid">
+        <div class="card">
+          <h2>Kommandobrücke</h2>
+          <div class="row-fields">
+            <label class="f"><span>Animationen</span><select class="in" name="animationen"><option value="voll">Voll</option><option value="reduziert">Reduziert (nur Überblenden)</option><option value="aus">Aus</option></select></label>
+            <label class="f"><span>Monatsziel (€)</span><input class="in" name="monatsziel" type="number" min="1" step="1"></label>
+          </div>
+          <label class="check"><input class="switch" type="checkbox" name="sounds"> Sounds: leiser Sonar-Ping bei neuen Radar-Funden</label>
+          <p class="hint" style="margin:0">Das Tagesziel (Tauchtiefe) stellst du unten bei „Kontakt-Station“ ein. „Weniger Bewegung“ im System schaltet die Animationen automatisch auf reduziert.</p>
+        </div>
+        <div class="card">
+          <h2>Mail- und Nachrichten-Vorlagen</h2>
+          <label class="f"><span>Dein Name (unter den Mails)</span><input class="in" name="dein_name"></label>
+          <p class="hint">Alle Vorlagen (Kunden-Mails, DMs, Nachfragen, Erinnerungen) bearbeitest du jetzt an einer Stelle, mit Antwortquote pro Vorlage.</p>
+          <button class="btn small sonar" type="button" data-goto="vorlagen">Vorlagen-Werkstatt öffnen</button>
+        </div>
       </div>
       <div class="grid">
         <div class="card">
@@ -846,20 +1117,7 @@ nav.tabs .kurz { display: none; }
             <label class="f"><span>Tagesziel</span><input class="in" name="kontakt_ziel_tag" type="number" min="1" max="80"></label>
           </div>
           <label class="f"><span>Nachfrage nach … Tagen (genau eine)</span><input class="in" name="nachfassen_tage" type="number" min="2" max="30"></label>
-          <label class="f"><span>Betreffzeilen für E-Mails (einer pro Zeile, reihum; die Auswertung zeigt später den besten)</span><textarea class="in" name="kontakt_betreffe" rows="3"></textarea></label>
-          <label class="f"><span>E-Mail (Englisch, nur USA/Kanada/Australien, max. 90 Wörter)</span><textarea class="in" name="kontakt_email_en" rows="9"></textarea></label>
-          <label class="f"><span>Direktnachricht Deutsch (max. 60 Wörter)</span><textarea class="in" name="kontakt_dm_de" rows="4"></textarea></label>
-          <label class="f"><span>Direktnachricht Englisch (max. 60 Wörter)</span><textarea class="in" name="kontakt_dm_en" rows="4"></textarea></label>
-          <label class="f"><span>Nachfrage per E-Mail</span><textarea class="in" name="kontakt_nachfass_email" rows="6"></textarea></label>
-          <label class="f"><span>Nachfrage per DM (Deutsch)</span><textarea class="in" name="kontakt_nachfass_dm_de" rows="3"></textarea></label>
-          <label class="f"><span>Nachfrage per DM (Englisch)</span><textarea class="in" name="kontakt_nachfass_dm_en" rows="3"></textarea></label>
-          <p class="hint" style="margin:0">Platzhalter: {name}, {kanal}, {video}, {idee} (konkrete Verbesserung passend zum Titel), {dein_name}, {website}, {opt_out} (Abmelde-Zeile), {adresse} (deine Anschrift aus „Bankverbindung &amp; Rechnung“, Pflicht in US-Mails). Keine Preise und keine Versprechen zu Views: Die Prüfung hält solche Nachrichten an.</p>
-        </div>
-        <div class="card">
-          <h2>Akquise-Mails</h2>
-          <label class="f"><span>Erste Mail an einen Creator (ohne KI)</span><textarea class="in" name="akquise_text" rows="8"></textarea></label>
-          <label class="f"><span>Nachfassen</span><textarea class="in" name="nachfass_text" rows="5"></textarea></label>
-          <p class="hint" style="margin:0">Platzhalter: {anrede}, {kanal}, {videotitel}, {preis_einzel}, {preis_abo}, {website}, {dein_name}.</p>
+          <p class="hint" style="margin:0">Die Texte für DMs, E-Mails und Nachfragen stehen in der <a href="#" data-goto="vorlagen">Vorlagen-Werkstatt</a>.</p>
         </div>
       </div>
       <div style="grid-column:1/-1"><button class="btn primary">Speichern</button></div>
@@ -867,6 +1125,43 @@ nav.tabs .kurz { display: none; }
   </section>
   <footer class="ver" id="version"></footer>
 </main>
+
+<!-- Tauchgang: 25 Minuten Fokus -->
+<section id="tauchgang" hidden role="dialog" aria-modal="true" aria-labelledby="tg-titel">
+  <div class="tg-inner">
+    <div class="tg-phase" id="tg-phase">TAUCHGANG</div>
+    <h1 id="tg-titel" style="margin:8px 0 0">Fokus</h1>
+    <div class="tg-uhr"><svg viewBox="0 0 120 120"><circle class="bahn" cx="60" cy="60" r="52"/><circle class="rest" id="tg-rest" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <div class="mitte"><div class="zeit" id="tg-zeit">25:00</div><div class="tief" id="tg-tief">TIEFE 0 m</div></div></div>
+    <div class="card glas tg-box" id="tg-box"></div>
+    <div class="btns" style="justify-content:center;margin-top:16px" id="tg-knoepfe"></div>
+  </div>
+</section>
+
+<!-- Ideen-Funk -->
+<button class="fab" id="fab" aria-label="Idee notieren (I)" title="Idee notieren (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
+<div class="sheet-bg" id="ideen-bg" hidden></div>
+<section class="sheet" id="ideen" hidden role="dialog" aria-modal="true" aria-labelledby="ideen-titel" style="width:min(560px,calc(100vw - 32px))">
+  <div class="sheet-head"><h2 id="ideen-titel">Ideen-Funk</h2><button class="x" data-ideen-zu aria-label="Schließen">×</button></div>
+  <div class="sheet-body">
+    <form id="ideen-form">
+      <label class="f"><span>Was ist dir eingefallen?</span><textarea class="in" id="ideen-text" rows="3" placeholder="Tippen oder aufs Mikrofon drücken"></textarea></label>
+      <div class="btns"><button class="btn primary">Speichern</button><button class="btn mic" type="button" id="ideen-mic" hidden>🎙 Sprechen</button><span class="grow" style="flex:1"></span><button class="btn small ghost" type="button" id="ideen-sortieren">Neu sortieren</button></div>
+    </form>
+    <div id="ideen-liste"></div>
+    <p class="hint" style="margin-top:14px">Sortiert wird nach Stichworten (Thumbnails, Kunden, Website, Zentrale, YouTube-Kanal, Geld). Ohne KI, deshalb kostenlos.</p>
+  </div>
+</section>
+
+<!-- Tastenkürzel -->
+<div class="sheet-bg" id="kuerzel-bg" hidden></div>
+<section class="sheet" id="kuerzel" hidden role="dialog" aria-modal="true" aria-labelledby="kuerzel-titel" style="width:min(420px,calc(100vw - 32px))">
+  <div class="sheet-head"><h2 id="kuerzel-titel">Tastenkürzel</h2><button class="x" data-kuerzel-zu aria-label="Schließen">×</button></div>
+  <div class="sheet-body"><div class="kuerzel">
+    <kbd>G</kbd><span>Zentrale (Übersicht)</span><kbd>R</kbd><span>Radar</span><kbd>F</kbd><span>Freigaben</span><kbd>K</kbd><span>Kontakte</span>
+    <kbd>T</kbd><span>Tauchgang starten</span><kbd>I</kbd><span>Idee notieren</span><kbd>V</kbd><span>Vorlagen-Werkstatt</span><kbd>?</kbd><span>diese Liste</span><kbd>Esc</kbd><span>schließen</span>
+  </div></div>
+</section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1244,9 +1539,6 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     $("#mail-status").textContent = !eingerichtet ? "Noch nicht verbunden." : m.fehler ? m.fehler : m.laeuft ? "Prüft gerade …" : "Verbunden mit " + e.gmail + (m.letzte_pruefung ? ", zuletzt geprüft " + datum(m.letzte_pruefung, true) : "");
     $("#mail-einrichten").hidden = eingerichtet;
     $("#mail-jetzt").hidden = !eingerichtet;
-    $("#feed").innerHTML = D.verlauf.slice(0, 20).map(function (v) {
-      return "<div><time>" + datum(v.zeit, true) + "</time><span" + (v.auftrag ? ' style="cursor:pointer" data-auftrag="' + v.auftrag + '"' : "") + ">" + esc(v.text) + "</span></div>";
-    }).join("") || '<div class="empty">Noch nichts passiert.</div>';
 
     // Aufträge
     var q = ($("#suche").value || "").toLowerCase();
@@ -1319,6 +1611,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     $("#version").textContent = "Thumbnail-Zentrale " + (D.version.sha || "") + (D.version.built ? " · gebaut " + datum(D.version.built, true) : "");
     if (offenerAuftrag) blattZeichnen();
     if (offenerLead) leadZeichnen();
+    brueckeZeichnen();
   }
 
   /* ---------------- Finanzen ---------------- */
@@ -1670,8 +1963,6 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
   /* ---------------- Übersicht: Kontakte, Trichter ---------------- */
   function uebersichtKontakte() {
     var k = D.kennzahlen, ziel = k.kontakt_ziel || 50, p = Math.min(100, Math.round(100 * k.kontakte_heute / ziel));
-    $("#ring").style.setProperty("--p", p);
-    $("#ring-zahl").textContent = k.kontakte_heute + "/" + ziel;
     var bereit = D.leads.filter(function (l) { return ["neu", "redesign", "entwurf"].indexOf(l.status) >= 0 && !l.gesperrt; }).length;
     $("#ring-hint").innerHTML = (k.kontakte_heute >= ziel ? '<span style="color:var(--green)">Tagesziel geschafft ✓</span>' : "Noch <b>" + (ziel - k.kontakte_heute) + "</b> bis zum Tagesziel.") +
       "<br>" + bereit + " Creator warten in der Schlange" + (k.leads_nachfassen ? ", " + k.leads_nachfassen + " Nachfragen fällig" : "") + ".";
@@ -1862,6 +2153,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     var auswahl = body.dataset.auftrag === a.id ? $$("[data-mit]", body).filter(function (c) { return c.checked; }).map(function (c) { return +c.dataset.mit; }) : [0, 1, 2];
     var bundle = a.paket === "Kanal-Starter-Paket", ohneGeld = a.paket === "Monats-Abo" || a.paket === "Gratis-Probe";
     var notiz = body.dataset.auftrag === a.id && $("#notiz-text") ? $("#notiz-text").value : "";
+    var video = body.dataset.auftrag === a.id && $("#a-video") && document.activeElement === $("#a-video") ? $("#a-video").value : null;
     body.dataset.auftrag = a.id;
     var varianten = a.entwuerfe.map(function (en, n) {
       var bild = vorschauBild(a, n);
@@ -1915,8 +2207,9 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         (bundle ? "" : '<button class="btn small" id="a-neu">' + (D.einstellungen.ki_schluessel ? "Neue Ideen (KI)" : "Entwürfe neu planen") + "</button>") +
         (a.status !== "archiv" ? '<button class="btn small" id="a-archiv">Archivieren</button>' : "") +
         '<button class="btn small danger" id="a-weg">Löschen</button></div></div>' +
-      "</div>";
+      "</div>" + erfolgHtml(a);
     if (notiz) $("#notiz-text").value = notiz;
+    if (video !== null && $("#a-video")) $("#a-video").value = video;
   }
 
   function aktion(pfad, daten, btn, meldung) {
@@ -2558,6 +2851,720 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
   $("#mail-jetzt").addEventListener("click", function () {
     laden(this, api("/api/mail/pruefen", {})).then(function (d) { neuerStand(d); toast("Postfach geprüft: " + d.ergebnis); }).catch(fehler);
   });
+
+  /* ================= Kommandobrücke (U-Boot) ================= */
+  var RM = matchMedia("(prefers-reduced-motion: reduce)");
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function bewegung() {
+    var m = (D && D.bruecke && D.bruecke.animationen) || lsGet("tz-anim") || "voll";
+    if (m === "voll" && RM.matches) m = "reduziert";
+    return m;
+  }
+  function voll() { return bewegung() === "voll"; }
+  function modusAnwenden() {
+    var m = bewegung();
+    document.body.classList.toggle("ruhig", m === "reduziert");
+    document.body.classList.toggle("aus", m === "aus");
+    if (D && D.bruecke) lsSet("tz-anim", D.bruecke.animationen || "voll");
+    los();
+  }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+  function klemmen(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function minutenText(min) { min = Math.max(0, Math.round(min)); return min < 60 ? min + " Min." : Math.floor(min / 60) + " Std. " + (min % 60 ? (min % 60) + " Min." : ""); }
+
+  // Eine gemeinsame Animations-Schleife. Pausiert, wenn der Tab unsichtbar ist oder die Karte nicht im Bild.
+  var schleifen = [], rafId = 0;
+  function schleife(el, fn, immer) {
+    var s = { el: el, fn: fn, sichtbar: !!immer || !("IntersectionObserver" in window), immer: !!immer };
+    if (!s.sichtbar) new IntersectionObserver(function (e) { s.sichtbar = e[e.length - 1].isIntersecting; if (s.sichtbar) los(); }).observe(el);
+    schleifen.push(s);
+    return s;
+  }
+  function los() { if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick); }
+  function tick(t) {
+    rafId = 0;
+    if (document.hidden) return;
+    var weiter = false;
+    schleifen.forEach(function (s) {
+      if (!s.sichtbar || (!s.immer && s.el.offsetParent === null)) return;
+      if (s.fn(t) === true) weiter = true;
+    });
+    if (weiter) rafId = requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) los(); });
+  function leinwand(c) {
+    var r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return { ctx: c.getContext("2d"), w: w, h: h, dpr: dpr };
+  }
+
+  /* ---- Tiefsee-Hintergrund: kaum sichtbare, aufsteigende Partikel ---- */
+  var tiefseeEl = $("#tiefsee"), partikel = [], tiefseeZuletzt = 0;
+  schleife(tiefseeEl, function (t) {
+    var L = leinwand(tiefseeEl);
+    if (bewegung() !== "voll") { L.ctx.clearRect(0, 0, L.w, L.h); return false; }
+    if (t - tiefseeZuletzt < 33) return true;  // 30 Bilder pro Sekunde reichen für den Hintergrund
+    tiefseeZuletzt = t;
+    if (!partikel.length) for (var i = 0; i < 34; i++) partikel.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, v: .00025 + Math.random() * .0006, a: .02 + Math.random() * .04, ph: Math.random() * 6 });
+    L.ctx.clearRect(0, 0, L.w, L.h);
+    partikel.forEach(function (p) {
+      p.y -= p.v;
+      if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); }
+      var x = (p.x + Math.sin(t / 4000 + p.ph) * .006) * L.w;
+      L.ctx.fillStyle = "rgba(153,246,228," + p.a + ")";
+      L.ctx.beginPath(); L.ctx.arc(x, p.y * L.h, p.r * L.dpr, 0, 6.283); L.ctx.fill();
+    });
+    return true;
+  }, true);
+
+  /* ---- Boot-Start (einmal pro Sitzung, max. 1,5 s) ---- */
+  function einfahren() {
+    if (!voll()) return;
+    $$('[data-view="uebersicht"] .card').filter(function (c) { return !c.hidden && c.offsetParent !== null; }).forEach(function (c, i) {
+      c.style.animationDelay = Math.min(i, 14) * 60 + "ms";
+      c.classList.add("einfahren");
+      c.addEventListener("animationend", function () { c.classList.remove("einfahren"); c.style.animationDelay = ""; }, { once: true });
+    });
+  }
+  function bootStart() {
+    var el = $("#boot");
+    var schon = false; try { schon = sessionStorage.getItem("tz-boot"); sessionStorage.setItem("tz-boot", "1"); } catch (e) { schon = true; }
+    if (schon || !voll() || lsGet("tz-tab") && lsGet("tz-tab") !== "uebersicht") return;
+    var text = "SYSTEME BEREIT · TIEFE 0 m · KURS: " + (lsGet("tz-ziel") || 50) + " KONTAKTE", fertig = false, timer = [];
+    el.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("an"); }); });
+    function ende() {
+      if (fertig) return; fertig = true;
+      timer.forEach(clearTimeout);
+      el.classList.add("weg");
+      einfahren();
+      setTimeout(function () { el.hidden = true; }, 420);
+    }
+    timer.push(setTimeout(function () {
+      var i = 0, schritt = Math.max(8, Math.floor(650 / text.length));
+      (function tippen() { if (fertig) return; $("#boot-text").textContent = text.slice(0, ++i); if (i < text.length) timer.push(setTimeout(tippen, schritt)); })();
+    }, 330));
+    timer.push(setTimeout(ende, 1100));
+    $("#boot-weg").addEventListener("click", ende);
+    document.addEventListener("keydown", function weg(ev) { if (ev.key === "Escape") { ende(); document.removeEventListener("keydown", weg); } });
+  }
+  bootStart();
+
+  /* ---- Seitenwechsel: kurzer Tauch-Wipe ---- */
+  var zeigeTabRoh = zeigeTab, aktuellerTab = null;
+  zeigeTab = function (name) {
+    if (!$('[data-view="' + name + '"]')) name = "uebersicht";
+    var w = $("#tauchwipe");
+    if (!voll() || !D || name === aktuellerTab) { aktuellerTab = name; zeigeTabRoh(name); return nachTab(name); }
+    aktuellerTab = name;
+    w.classList.remove("los"); void w.offsetWidth; w.classList.add("los");
+    setTimeout(function () { zeigeTabRoh(name); nachTab(name); }, 200);
+  };
+  function nachTab(name) {
+    if (name === "uebersicht" && D) { tachoZeichnen(true); los(); }
+    if (name === "vorlagen" && D) werkstattZeichnen();
+  }
+
+  /* ---- Sonar ---- */
+  var sonar = { punkte: [], ids: null, t0: performance.now(), aktiv: null, fest: false, sektoren: [] };
+  var sonarEl = $("#sonar");
+  var audioCtx = null, interagiert = false;
+  document.addEventListener("pointerdown", function () { interagiert = true; }, { once: true, capture: true });
+  function sonarTon(verzoegerung, lautstaerke) {
+    if (!D || !D.bruecke.sounds || !interagiert) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var t = audioCtx.currentTime + (verzoegerung || 0), o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(1320, t); o.frequency.exponentialRampToValueAtTime(860, t + .45);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(lautstaerke || .07, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 1.2);
+    } catch (e) {}
+  }
+  function sonarDaten() {
+    var e = D.einstellungen, jetzt = Date.now();
+    var funde = (D.radar.funde || []).filter(function (f) { return jetzt - new Date(f.gefunden).getTime() < 864e5; });
+    var sek = [];
+    funde.forEach(function (f) { var b = f.begriff || "?"; if (sek.indexOf(b) < 0) sek.push(b); });
+    if (!sek.length) sek = String(e.radar_begriffe || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
+    sonar.sektoren = sek.slice(0, 12);
+    var lmin = Math.log(Math.max(100, Number(e.radar_min_abos) || 1000)), lmax = Math.log(Math.max(1000, Number(e.radar_max_abos) || 50000));
+    var n = Math.max(1, sonar.sektoren.length), alt = {};
+    sonar.punkte.forEach(function (p) { alt[p.f.id] = p; });
+    sonar.punkte = funde.map(function (f) {
+      var si = Math.max(0, sonar.sektoren.indexOf(f.begriff)), h = hash(f.id);
+      var r = .16 + .78 * klemmen((Math.log(Math.max(1, f.abos || 1)) - lmin) / ((lmax - lmin) || 1), 0, 1);
+      return { f: f, a: (si + .15 + .7 * h) / n * Math.PI * 2 - Math.PI / 2, r: r, g: 2.2 + (Number(f.punkte) || 1) * .38, ping: alt[f.id] ? alt[f.id].ping : -1e9, neu: alt[f.id] ? alt[f.id].neu : 0 };
+    });
+    var ids = funde.map(function (f) { return f.id; });
+    if (sonar.ids) {
+      var neu = sonar.punkte.filter(function (p) { return sonar.ids.indexOf(p.f.id) < 0; });
+      if (neu.length) { var t = performance.now(); neu.forEach(function (p) { p.neu = t; }); sonarTon(0, .07); sonarTon(.3, .04); }
+    }
+    sonar.ids = ids;
+    var r = D.radar, info = [];
+    if (r.letzter_lauf) info.push("Letzter Scan vor " + minutenText((jetzt - new Date(r.letzter_lauf)) / 6e4));
+    if (D.bruecke.radar_naechster) info.push("Nächster in " + minutenText((new Date(D.bruecke.radar_naechster) - jetzt) / 6e4));
+    info.push("API-Verbrauch " + Math.round(100 * (r.verbraucht || 0) / (r.kontingent || 10000)) + " %");
+    $("#sonar-info").textContent = !e.youtube_schluessel ? "Sonar aus · YouTube-Schlüssel fehlt" : !e.radar_aktiv ? "Automatischer Scan aus · " + info.slice(-1)[0] : info.join(" · ");
+    sonarMalen(performance.now());
+    los();
+  }
+  function sonarPos(p, L) { var R = L.w / 2 - 6 * L.dpr; return { x: L.w / 2 + Math.cos(p.a) * p.r * R, y: L.h / 2 + Math.sin(p.a) * p.r * R }; }
+  function sonarMalen(t) {
+    if (!D) return false;
+    var L = leinwand(sonarEl), c = L.ctx, w = L.w, cx = w / 2, cy = L.h / 2, R = w / 2 - 6 * L.dpr, dpr = L.dpr, bew = bewegung();
+    c.clearRect(0, 0, w, L.h);
+    var bg = c.createRadialGradient(cx, cy, 0, cx, cy, R);
+    bg.addColorStop(0, "rgba(13,74,84,.38)"); bg.addColorStop(1, "rgba(11,11,12,.2)");
+    c.fillStyle = bg; c.beginPath(); c.arc(cx, cy, R, 0, 6.283); c.fill();
+    c.lineWidth = dpr; c.strokeStyle = "rgba(45,212,191,.22)";
+    for (var i = 1; i <= 3; i++) { c.beginPath(); c.arc(cx, cy, R * i / 3, 0, 6.283); c.stroke(); }
+    c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.stroke();
+    var n = Math.max(1, sonar.sektoren.length);
+    c.font = (9 * dpr) + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
+    c.textAlign = "center"; c.textBaseline = "middle";
+    sonar.sektoren.forEach(function (s, k) {
+      var a0 = k / n * 6.283 - Math.PI / 2, am = (k + .5) / n * 6.283 - Math.PI / 2;
+      c.strokeStyle = "rgba(45,212,191,.08)"; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R); c.stroke();
+      c.fillStyle = "rgba(161,161,170,.75)";
+      c.fillText(s.length > 11 ? s.slice(0, 10) + "…" : s, cx + Math.cos(am) * R * .86, cy + Math.sin(am) * R * .86);
+    });
+    var ang = bew === "voll" ? ((t - sonar.t0) / 4000 * 6.283) % 6.283 - Math.PI / 2 : -Math.PI / 4;
+    if (bew === "voll") {
+      for (var k = 0; k < 24; k++) {
+        var a1 = ang - k * (Math.PI / 2 / 24), a2 = a1 - Math.PI / 2 / 24;
+        c.fillStyle = "rgba(45,212,191," + (.2 * (1 - k / 24)).toFixed(3) + ")";
+        c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, a2, a1); c.closePath(); c.fill();
+      }
+      c.strokeStyle = "rgba(45,212,191,.85)"; c.lineWidth = 1.5 * dpr;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); c.stroke();
+    }
+    sonar.punkte.forEach(function (p) {
+      var pos = sonarPos(p, L), g = p.g * dpr;
+      if (bew === "voll") {
+        var d = ((ang - p.a) % 6.283 + 6.283) % 6.283;
+        if (d < .08 && t - p.ping > 1200) p.ping = t;
+      }
+      c.fillStyle = "rgba(45,212,191,.18)"; c.beginPath(); c.arc(pos.x, pos.y, g * 2.2, 0, 6.283); c.fill();
+      c.fillStyle = sonar.aktiv === p.f.id ? "#fff" : p.f.punkte >= 7 ? "#5eead4" : "#2dd4bf";
+      c.beginPath(); c.arc(pos.x, pos.y, g, 0, 6.283); c.fill();
+      var ringe = [];
+      if (bew === "voll" && t - p.ping < 1000) ringe.push(t - p.ping);
+      if (bew === "voll" && p.neu) { [0, 320].forEach(function (v) { var x = t - p.neu - v; if (x >= 0 && x < 1400) ringe.push(x * 1000 / 1400); }); }
+      ringe.forEach(function (x) {
+        c.strokeStyle = "rgba(94,234,212," + (1 - x / 1000).toFixed(3) + ")"; c.lineWidth = 1.5 * dpr;
+        c.beginPath(); c.arc(pos.x, pos.y, g + x / 1000 * 16 * dpr, 0, 6.283); c.stroke();
+      });
+      if (sonar.aktiv === p.f.id) { c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = dpr; c.beginPath(); c.arc(pos.x, pos.y, g + 5 * dpr, 0, 6.283); c.stroke(); }
+    });
+    if (!sonar.punkte.length) {
+      c.fillStyle = "rgba(161,161,170,.8)"; c.font = (11 * dpr) + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      c.fillText("KEINE KONTAKTE", cx, cy + R * .5);
+    }
+    return bew === "voll";
+  }
+  schleife(sonarEl, sonarMalen);
+  function sonarTreffer(ev) {
+    var L = leinwand(sonarEl), r = sonarEl.getBoundingClientRect(), x = (ev.clientX - r.left) * L.dpr, y = (ev.clientY - r.top) * L.dpr, best = null, bd = 1e9;
+    sonar.punkte.forEach(function (p) { var pos = sonarPos(p, L), d = Math.hypot(pos.x - x, pos.y - y); if (d < bd) { bd = d; best = p; } });
+    return bd < 16 * L.dpr ? best : null;
+  }
+  function sonarPopup(p) {
+    var alt = $(".sonar-pop"); if (alt) alt.remove();
+    sonar.aktiv = p ? p.f.id : null;
+    sonarMalen(performance.now());
+    if (!p) return;
+    var L = leinwand(sonarEl), pos = sonarPos(p, L), wrap = $("#sonar-wrap"), el = document.createElement("div");
+    var f = p.f, v = (f.videos || [])[0];
+    el.className = "sonar-pop";
+    el.innerHTML = '<button class="x" data-sonar-zu aria-label="Schließen">×</button>' + (v && v.id ? '<img alt="" src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg">' : "") +
+      "<b>" + esc(f.kanal) + '</b><div class="meta">' + zahl(f.abos) + " Abos · " + esc(f.punkte) + "/10 Punkte" + (f.land ? " · " + flagge(f.land) + esc(f.land) : "") + "</div>" +
+      '<div class="btns"><button class="btn small primary" data-sonar-kontakt="' + esc(f.id) + '">Kontaktieren</button><a class="btn small ghost" href="' + esc(f.link) + '" target="_blank" rel="noopener">Kanal ↗</a></div>';
+    wrap.appendChild(el);
+    var bx = pos.x / L.dpr, by = pos.y / L.dpr, ww = wrap.clientWidth;
+    el.style.left = klemmen(bx - 105, -10, ww - 200) + "px";
+    el.style.top = (by > wrap.clientHeight / 2 ? Math.max(-40, by - el.offsetHeight - 14) : by + 14) + "px";
+  }
+  sonarEl.addEventListener("click", function (ev) { var p = sonarTreffer(ev); sonar.fest = !!p; sonarPopup(p); });
+  sonarEl.addEventListener("pointermove", function (ev) {
+    if (ev.pointerType !== "mouse" || sonar.fest) return;
+    var p = sonarTreffer(ev);
+    sonarEl.style.cursor = p ? "pointer" : "crosshair";
+    if ((p && p.f.id) !== sonar.aktiv) sonarPopup(p);
+  });
+  sonarEl.addEventListener("pointerleave", function () { if (!sonar.fest) setTimeout(function () { if (!sonar.fest && !$(".sonar-pop:hover")) sonarPopup(null); }, 250); });
+  $("#sonar-wrap").addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-sonar-zu]")) { sonar.fest = false; return sonarPopup(null); }
+    var b = ev.target.closest("[data-sonar-kontakt]");
+    if (b) laden(b, api("/api/radar/" + b.dataset.sonarKontakt + "/kontaktieren", {}).then(neuerStand)).then(function (d) {
+      sonar.fest = false; sonarPopup(null); toast("Übernommen. Nachricht ist vorbereitet."); oeffneLead(d.id);
+    }).catch(fehler);
+  });
+
+  /* ---- Tiefenmesser ---- */
+  var tiefeAlt = null, blasen = [], blasenEl = $("#blasen");
+  function blasenDazu(anzahl, konfetti) {
+    if (!voll()) return;
+    var L = leinwand(blasenEl), sub = $("#uboot"), sy = (new DOMMatrix(getComputedStyle(sub).transform).m42 + 11) * L.dpr;
+    for (var i = 0; i < Math.min(30, anzahl * 6); i++) blasen.push({ x: (40 + Math.random() * 30) * L.dpr, y: sy, r: (1 + Math.random() * 2.5) * L.dpr, v: (.4 + Math.random() * .8) * L.dpr, a: .9, ph: Math.random() * 6 });
+    if (konfetti) for (var j = 0; j < 46; j++) blasen.push({ x: Math.random() * L.w, y: L.h + Math.random() * 40 * L.dpr, r: (1.5 + Math.random() * 3.5) * L.dpr, v: (.8 + Math.random() * 1.6) * L.dpr, a: 1, ph: Math.random() * 6 });
+    los();
+  }
+  schleife(blasenEl, function (t) {
+    var L = leinwand(blasenEl), c = L.ctx;
+    c.clearRect(0, 0, L.w, L.h);
+    if (!blasen.length) return false;
+    blasen = blasen.filter(function (b) { return b.y > -10 && b.a > .02; });
+    blasen.forEach(function (b) {
+      b.y -= b.v; b.a *= .992;
+      c.strokeStyle = "rgba(153,246,228," + b.a.toFixed(3) + ")"; c.lineWidth = L.dpr;
+      c.beginPath(); c.arc(b.x + Math.sin(t / 300 + b.ph) * 2 * L.dpr, b.y, b.r, 0, 6.283); c.stroke();
+    });
+    return blasen.length > 0;
+  });
+  function tiefeZeichnen() {
+    var k = D.kennzahlen, ziel = k.kontakt_ziel || 50, n = k.kontakte_heute || 0, p = Math.min(1, n / ziel);
+    var box = $(".tiefe-skala"), H = box.clientHeight || 216, oben = 14, unten = 16, nutz = H - oben - unten;
+    var sig = H + "-" + ziel;
+    if ($("#tiefe-striche").dataset.sig !== sig) {
+      var s = "";
+      for (var i = 0; i <= 5; i++) {
+        var y = oben + nutz * i / 5, wert = Math.round(ziel * i / 5);
+        s += '<line x1="0" x2="' + (i % 5 ? 8 : 12) + '" y1="' + y + '" y2="' + y + '" stroke="rgba(45,212,191,.45)"/><text x="14" y="' + (y + 3) + '">' + wert + "</text>";
+        if (i < 5) s += '<line x1="0" x2="4" y1="' + (y + nutz / 10) + '" y2="' + (y + nutz / 10) + '" stroke="rgba(45,212,191,.25)"/>';
+      }
+      s += '<line x1="0" x2="100%" y1="' + (oben + nutz / 2) + '" y2="' + (oben + nutz / 2) + '" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>';
+      $("#tiefe-striche").innerHTML = s; $("#tiefe-striche").dataset.sig = sig;
+    }
+    $("#uboot").style.transform = "translate3d(0," + (oben + nutz * p - 11).toFixed(1) + "px,0)";
+    $("#tiefe-zahl").innerHTML = n + " m<small>/ " + ziel + " m</small>";
+    $("#tiefe-meldung").textContent = p >= 1 ? "ZIEL ERREICHT" : p >= .5 ? "HALBZEIT" : n ? "TAUCHT AB" : "AN DER OBERFLÄCHE";
+    $("#tiefe").classList.toggle("ziel", p >= 1);
+    if (tiefeAlt !== null && n > tiefeAlt) blasenDazu(n - tiefeAlt, n >= ziel && tiefeAlt < ziel);
+    tiefeAlt = n;
+    lsSet("tz-ziel", ziel);
+    var st = D.bruecke.serie;
+    $("#streak-text").textContent = "🔥 " + st.tage + (st.tage === 1 ? " Tag" : " Tage") + " in Folge";
+    var namen = { ziel: "Ziel geschafft", frei: "freier Tag", verpasst: "verpasst", heute: "heute", zukunft: "" };
+    $("#wochen-kreise").innerHTML = st.woche.map(function (w) { return '<span class="' + w.status + '" title="' + tag(w.tag) + ": " + w.anzahl + " Kontakte" + (namen[w.status] ? " · " + namen[w.status] : "") + '">' + w.kurz + "</span>"; }).join("");
+  }
+
+  /* ---- Instrumente: Druckanzeige, Lämpchen ---- */
+  function tachoZeichnen(vonNull) {
+    if (!D) return;
+    var mz = D.bruecke.monatsziel, p = Math.min(1, mz.ist / mz.ziel), nadel = $("#tacho-nadel");
+    if (!$("#tacho-striche").innerHTML) {
+      var s = "";
+      for (var i = 0; i <= 10; i++) { var a = Math.PI * (1 - i / 10), r1 = i % 5 ? 76 : 72; s += '<line x1="' + (100 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (100 - Math.sin(a) * r1).toFixed(1) + '" x2="' + (100 + Math.cos(a) * 68).toFixed(1) + '" y2="' + (100 - Math.sin(a) * 68).toFixed(1) + '" stroke="rgba(255,255,255,.25)"/>'; }
+      $("#tacho-striche").innerHTML = s;
+    }
+    var ziel = "rotate(" + (-90 + 180 * p).toFixed(1) + "deg)";
+    if (vonNull && voll()) {
+      nadel.style.transition = "none"; nadel.style.transform = "rotate(-90deg)"; $("#tacho-bogen").setAttribute("stroke-dasharray", "0 100");
+      void nadel.getBoundingClientRect();
+      requestAnimationFrame(function () { nadel.style.transition = ""; nadel.style.transform = ziel; $("#tacho-bogen").setAttribute("stroke-dasharray", (p * 100).toFixed(1) + " 100"); });
+    } else { nadel.style.transform = ziel; $("#tacho-bogen").setAttribute("stroke-dasharray", (p * 100).toFixed(1) + " 100"); }
+    $("#tacho-max").textContent = mz.ziel >= 1000 ? Math.round(mz.ziel / 1000) + "k" : Math.round(mz.ziel);
+    $("#tacho-ziel").textContent = mz.prozent + " %";
+    $("#kpi-monat-hint").textContent = "Ziel " + euro(mz.ziel) + (mz.ist ? " · Prognose ca. " + euro(Math.round(mz.prognose)) + " (Schätzung)" : " · noch nichts eingegangen");
+  }
+  function lampenZeichnen() {
+    var n = D.kennzahlen.abos_aktiv || 0, ziel = Number(D.einstellungen.ziel_abos) || 3, gesamt = Math.min(12, Math.max(n, ziel)), el = $("#lampen");
+    var sig = n + "/" + gesamt;
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig;
+    var h = "";
+    for (var i = 0; i < gesamt; i++) h += '<i class="' + (i < n ? "an" : "") + '" style="animation-delay:' + (i * 140) + 'ms"></i>';
+    el.innerHTML = h + (n > 12 ? '<span class="hint">+' + (n - 12) + "</span>" : "");
+    el.title = n + " von " + ziel + " Abo-Kunden (Ziel)";
+  }
+
+  /* ---- Periskop: dringendster Auftrag ---- */
+  var peri = { pos: 0, sig: "", dreh: 0, wisch: null };
+  function periZeichnen(anim) {
+    var liste = D.bruecke.faellige || [], el = $("#peri"), inhalt = $("#peri-inhalt");
+    $("#peri-zurueck").hidden = $("#peri-weiter").hidden = liste.length < 2;
+    $("#peri-zaehler").textContent = liste.length ? (peri.pos % liste.length + 1) + " / " + liste.length : "";
+    if (!liste.length) {
+      el.className = "peri"; delete el.dataset.auftrag;
+      if (peri.sig !== "leer") { inhalt.innerHTML = '<span>KEIN KONTAKT</span>'; peri.sig = "leer"; }
+      $("#peri-text").textContent = "Keine fälligen Aufträge. Neue Bestellungen kommen automatisch rein.";
+      return;
+    }
+    peri.pos = (peri.pos + liste.length) % liste.length;
+    var x = liste[peri.pos], a = D.auftraege.filter(function (y) { return y.id === x.id; })[0];
+    var h = Math.abs(x.stunden), rest = h < 1 ? Math.round(h * 60) + " Min." : Math.round(h) + " Std.";
+    var sig = x.id + x.stufe + rest;
+    el.className = "peri " + (x.stufe === "alarm" ? "alarm" : x.stufe === "knapp" ? "knapp" : "");
+    el.dataset.auftrag = x.id;
+    if (sig !== peri.sig || anim) {
+      var bild = a ? vorschauBild(a) : "";
+      inhalt.innerHTML = (bild ? '<img alt="" src="' + bild + '">' : "") + "<b>" + esc(x.kanal) + "</b><span>" + (x.stufe === "alarm" ? "seit " + rest : "noch " + rest) + "</span>" + (x.stufe === "alarm" ? "<em>ALARM</em>" : "");
+      inhalt.classList.remove("neu");
+      if (anim && voll()) { void inhalt.offsetWidth; inhalt.classList.add("neu"); }
+      peri.sig = sig;
+    }
+    $("#peri-text").innerHTML = "<b>" + esc(x.thema || x.paket) + "</b><br>Frist " + datum(x.frist, true) + (x.stufe === "alarm" ? ' · <span style="color:var(--red)">überfällig</span>' : x.stufe === "knapp" ? ' · <span style="color:var(--orange)">unter 6 Std.</span>' : "");
+  }
+  function periDrehen(r) {
+    var n = (D.bruecke.faellige || []).length; if (n < 2) return;
+    peri.pos = (peri.pos + r + n) % n; peri.dreh += r * 90;
+    $("#peri-ring").style.transform = "rotate(" + peri.dreh + "deg)";
+    periZeichnen(true);
+  }
+  $("#peri-zurueck").addEventListener("click", function () { periDrehen(-1); });
+  $("#peri-weiter").addEventListener("click", function () { periDrehen(1); });
+  $("#peri").addEventListener("pointerdown", function (ev) { peri.wisch = { x: ev.clientX, y: ev.clientY }; });
+  $("#peri").addEventListener("pointerup", function (ev) {
+    if (!peri.wisch) return;
+    var dx = ev.clientX - peri.wisch.x; peri.wisch = null;
+    if (Math.abs(dx) > 36) { peri.gewischt = true; periDrehen(dx < 0 ? 1 : -1); setTimeout(function () { peri.gewischt = false; }, 50); }
+  });
+  $("#peri").addEventListener("click", function (ev) { if (peri.gewischt) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  $("#peri").addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowRight") periDrehen(1); else if (ev.key === "ArrowLeft") periDrehen(-1);
+    else if (ev.key === "Enter" && this.dataset.auftrag) oeffneAuftrag(this.dataset.auftrag);
+  });
+
+  /* ---- Funkspruch-Feed ---- */
+  var funk = { sig: "", gesehen: null };
+  function funkArt(text) {
+    if (/neue bestellung|neuer auftrag|antwort von|neue bewertung/i.test(text)) return "sonar";
+    if (/zahlung|bezahlt|rechnung/i.test(text)) return "geld";
+    if (/fehler|überfällig|abo beendet|abgesagt|keinen kontakt|achtung|nicht gebaut/i.test(text)) return "rot";
+    if (/geliefert|gesendet|erfolgs-beweis|fallstudie/i.test(text)) return "gruen";
+    if (/radar|kontaktiert|nachgefragt|lead/i.test(text)) return "blau";
+    return "";
+  }
+  function funkZeichnen() {
+    var liste = D.verlauf.slice(0, 20), schluessel = liste.map(function (v) { return v.zeit + "|" + v.text; }), sig = schluessel.join("¦");
+    if (sig === funk.sig) return;
+    funk.sig = sig;
+    var neu = funk.gesehen ? schluessel.filter(function (s) { return !funk.gesehen[s]; }).slice(0, 3) : [];
+    funk.gesehen = {}; schluessel.forEach(function (s) { funk.gesehen[s] = 1; });
+    var feed = $("#feed");
+    feed.innerHTML = liste.map(function (v, i) {
+      return '<div data-funk="' + i + '"><time>' + datum(v.zeit, true) + '</time><span class="ico ' + funkArt(v.text) + '"></span><span class="t"' + (v.auftrag ? ' style="cursor:pointer" data-auftrag="' + v.auftrag + '"' : "") + ">" + esc(v.text) + "</span></div>";
+    }).join("") || '<div class="empty">Funkstille. Sobald etwas passiert, kommt hier ein Funkspruch rein.</div>';
+    if (liste[0]) $("#funk-status").textContent = "LETZTER FUNK " + datum(liste[0].zeit, true).toUpperCase();
+    if (!voll()) return;
+    neu.forEach(function (s) {
+      var i = schluessel.indexOf(s), zeile = $('[data-funk="' + i + '"]', feed); if (!zeile) return;
+      var t = $(".t", zeile), text = liste[i].text, art = funkArt(text), n = 0;
+      t.textContent = ""; t.classList.add("cursor");
+      if (art === "sonar" || art === "geld") { zeile.classList.add("blitz-" + art); setTimeout(function () { zeile.classList.remove("blitz-" + art); }, 1400); }
+      (function tippen() { t.textContent = text.slice(0, ++n); if (n < text.length) setTimeout(tippen, 15); else t.classList.remove("cursor"); })();
+    });
+  }
+
+  /* ---- Mikro-Interaktionen: Kippen (Desktop) und Erfolgs-Ring ---- */
+  var kippAktiv = null;
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.addEventListener("pointermove", function (ev) {
+      var c = voll() && ev.target.closest ? ev.target.closest(".kippt") : null;
+      if (kippAktiv && kippAktiv !== c) kippAktiv.style.transform = "";
+      kippAktiv = c;
+      if (!c) return;
+      var r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+      c.style.transform = "perspective(900px) rotateX(" + (-y * 3).toFixed(2) + "deg) rotateY(" + (x * 3).toFixed(2) + "deg)";
+    }, { passive: true });
+    document.addEventListener("mouseout", function (ev) { if (!ev.relatedTarget && kippAktiv) { kippAktiv.style.transform = ""; kippAktiv = null; } });
+  }
+  document.addEventListener("click", function (ev) {
+    if (!voll() || !ev.target.closest) return;
+    var b = ev.target.closest("[data-frei-ok], [data-k-gesendet], #a-geliefert, [data-pflege-ok], #ideen-form .primary, [data-sonar-kontakt]");
+    if (!b || b.disabled) return;
+    var ring = document.createElement("div");
+    ring.className = "erfolg-ring"; ring.style.left = ev.clientX + "px"; ring.style.top = ev.clientY + "px";
+    document.body.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 650);
+  }, true);
+
+  /* ---- Logbuch ---- */
+  function logbuchZeichnen() {
+    var lb = D.bruecke.logbuch, h = new Date().getHours(), zeigen = h >= 7 && h < 12 && lsGet("tz-logbuch-zu") !== lb.datum;
+    $("#logbuch").hidden = !zeigen;
+    if (!zeigen) return;
+    $("#lb-kopf").textContent = "LOGBUCH · " + new Date().toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" }).toUpperCase();
+    $("#lb-text").textContent = lb.saetze.join(" ");
+  }
+  $("#lb-zu").addEventListener("click", function () { lsSet("tz-logbuch-zu", D.bruecke.logbuch.datum); $("#logbuch").hidden = true; });
+
+  /* ---- Kunden-Pflege (Freigabe) ---- */
+  function pflegeZeichnen() {
+    var pf = D.bruecke.pflege || [];
+    $("#pflege-card").hidden = !pf.length;
+    $("#pflege-liste").innerHTML = pf.map(function (x) {
+      return '<div class="row static"><span class="wetter" title="lange nichts bestellt">⛅</span><div class="main"><div class="title">' + esc(x.kanal) + '</div><div class="meta">Abo aktiv · seit ' + x.tage + " Tagen nichts bestellt</div></div>" +
+        '<div class="btns"><a class="btn small primary" target="_blank" rel="noopener" href="' + esc(gmailLink(x.email, x.betreff, x.text)) + '">Entwurf in Gmail ↗</a><button class="btn small" data-pflege-ok="' + esc(x.email) + '">Erledigt</button></div></div>';
+    }).join("");
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-pflege-ok]");
+    if (b) laden(b, api("/api/kunde", { email: b.dataset.pflegeOk, gepflegt: heuteIso() }).then(neuerStand)).then(function () { toast("Erledigt. In 20 Tagen schaut die Zentrale wieder."); }).catch(fehler);
+  });
+
+  /* ---- Einnahmen-Buch ---- */
+  var MONATSNAMEN = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  function einnahmenZeichnen() {
+    var jSel = $("#eb-jahr"), mSel = $("#eb-monat"), jetzt = new Date();
+    var jahre = [jetzt.getFullYear()];
+    D.zahlungen.forEach(function (z) { var j = +String(z.zeit).slice(0, 4); if (j && jahre.indexOf(j) < 0) jahre.push(j); });
+    jahre.sort(function (a, b) { return b - a; });
+    var sig = jahre.join(",");
+    if (jSel.dataset.sig !== sig) { var alt = jSel.value; jSel.innerHTML = jahre.map(function (j) { return "<option>" + j + "</option>"; }).join(""); jSel.value = alt || jetzt.getFullYear(); jSel.dataset.sig = sig; }
+    if (!mSel.options.length) { mSel.innerHTML = '<option value="">Ganzes Jahr</option>' + MONATSNAMEN.map(function (m, i) { return '<option value="' + (i + 1) + '">' + m + "</option>"; }).join(""); mSel.value = jetzt.getMonth() + 1; }
+    var j = jSel.value, m = mSel.value, praefix = j + (m ? "-" + String(m).padStart(2, "0") : "");
+    var zeilen = D.zahlungen.filter(function (z) { return String(z.zeit).indexOf(praefix) === 0; }).sort(function (a, b) { return a.zeit < b.zeit ? -1 : 1; });
+    var kunden = {}; D.kunden.forEach(function (k) { kunden[k.email] = k.kanal || k.name || k.email; });
+    $("#eb-liste").innerHTML = zeilen.map(function (z) {
+      return "<div><time>" + tag(z.zeit.slice(0, 10)) + '</time><span style="flex:1;min-width:0">' + esc(kunden[z.email] || z.email || "–") + ' <span class="hint">· ' + esc(z.text) + " · " + esc(z.zahlungsart || "Überweisung") + '</span></span><span class="betrag gruen">' + euro(z.betrag) + "</span></div>";
+    }).join("") || '<div class="empty">Keine Einnahmen in diesem Zeitraum.</div>';
+    $("#eb-summe").textContent = euro(zeilen.reduce(function (s, z) { return s + z.betrag; }, 0));
+    var q = "?jahr=" + j + (m ? "&monat=" + m : "");
+    $("#eb-csv").href = "/api/einnahmen.csv" + q; $("#eb-pdf").href = "/api/einnahmen.pdf" + q; $("#eb-druck").href = "/einnahmen/druck" + q;
+    var b = D.bruecke.einnahmen;
+    $("#eb-vj-text").textContent = "Umsatz " + (+b.jahr - 1) + " (Grenze " + euro(b.grenze_vorjahr) + ")";
+    $("#eb-lj-text").textContent = "Umsatz " + b.jahr + " (Grenze " + euro(b.grenze_laufend) + ")";
+    $("#eb-vj").textContent = euro(b.vorjahr); $("#eb-lj").textContent = euro(b.laufend);
+    $("#eb-vj-bar").style.width = Math.min(100, 100 * b.vorjahr / b.grenze_vorjahr) + "%";
+    $("#eb-lj-bar").style.width = Math.min(100, 100 * b.laufend / b.grenze_laufend) + "%";
+  }
+  $("#eb-jahr").addEventListener("change", einnahmenZeichnen);
+  $("#eb-monat").addEventListener("change", einnahmenZeichnen);
+
+  /* ---- Erfolgs-Beweis ---- */
+  function kurveSvg(m) {
+    if (!m || !m.length) return "";
+    var W = 600, H = 90, links = 4, unten = 16, min = m[0].views, max = Math.max.apply(null, m.map(function (x) { return x.views; }));
+    var d0 = new Date(m[0].datum), spanne = Math.max(1, Math.max(7, (new Date(m[m.length - 1].datum) - d0) / 864e5));
+    var pkt = m.map(function (x) { var t = (new Date(x.datum) - d0) / 864e5; return [links + (W - 2 * links) * t / spanne, 6 + (H - unten - 6) * (1 - (x.views - min) / ((max - min) || 1))]; });
+    return '<svg class="kurve" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Aufrufe pro Tag">' +
+      '<polyline fill="none" stroke="#2dd4bf" stroke-width="2" vector-effect="non-scaling-stroke" points="' + pkt.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '"/>' +
+      pkt.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#2dd4bf"/>'; }).join("") +
+      '<text x="' + links + '" y="' + (H - 2) + '">Tag 0: ' + zahl(min) + '</text><text x="' + (W - links) + '" y="' + (H - 2) + '" text-anchor="end">' + zahl(m[m.length - 1].views) + " Aufrufe</text></svg>";
+  }
+  function erfolgText(er) { return er ? "+" + zahl(er.plus) + " Aufrufe in " + er.tage + (er.tage === 1 ? " Tag" : " Tagen") + " (" + er.messungen + (er.messungen === 1 ? " Messung" : " Messungen") + (er.fertig ? ", fertig" : "") + ")" : ""; }
+  function erfolgHtml(a) {
+    var er = (D.bruecke.erfolge || []).filter(function (x) { return x.auftrag === a.id; })[0], key = !!D.einstellungen.youtube_schluessel;
+    var vars = a.entwuerfe.filter(function (e) { return e.stand; }).length;
+    return '<div class="card" style="margin-top:16px"><h3>Erfolgs-Beweis</h3>' +
+      '<p class="hint" style="margin:-4px 0 10px">Link zum YouTube-Video mit diesem Thumbnail. Die Zentrale misst dann 7 Tage lang einmal am Tag die öffentlichen Aufrufe (echte Zahlen aus der YouTube-API).</p>' +
+      '<div style="display:flex;gap:8px"><input class="in" id="a-video" placeholder="https://www.youtube.com/watch?v=…" value="' + esc(a.video_url || "") + '"><button class="btn" id="a-video-los">Speichern</button></div>' +
+      (!key ? '<p class="hint" style="margin:8px 0 0">Zum Messen fehlt noch der YouTube-Schlüssel (Einstellungen → YouTuber-Radar).</p>' : "") +
+      (er && er.aufrufe.length ? '<div style="margin-top:12px">' + kurveSvg(er.aufrufe) + '<div class="mini" style="margin-top:4px"><span>' + esc(er.titel || "") + "</span><b>" + erfolgText(er.erfolg) + "</b></div></div>"
+        : a.video_id ? '<p class="hint" style="margin:8px 0 0">Die erste Messung kommt mit dem nächsten Abgleich.</p>' : "") +
+      (er && er.erfolg && er.erfolg.messungen >= 2 ? '<div class="btns" style="margin-top:12px"><label class="check" style="margin:0"><input type="checkbox" id="a-fs-ok"> Kunde hat erlaubt, das zu zeigen</label>' +
+        (vars > 1 ? '<select class="in" id="a-fs-var" style="width:auto">' + a.entwuerfe.map(function (e, n) { return e.stand ? '<option value="' + n + '">Bild ' + "ABC"[n] + "</option>" : ""; }).join("") + "</select>" : "") +
+        '<button class="btn small sonar" id="a-fs">' + (er.fallstudie ? "Fallstudie aktualisieren" : "Als Fallstudie") + "</button></div>" : "") +
+      "</div>";
+  }
+  $("#sheet-body").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    if (b.id === "a-video-los") return aktion("video", { url: $("#a-video").value }, b, $("#a-video").value ? "Video gespeichert. Gemessen wird einmal am Tag." : "Video-Link entfernt.");
+    if (b.id === "a-fs") {
+      if (!$("#a-fs-ok").checked) return toast("Bitte erst abhaken, dass der Kunde es erlaubt hat.");
+      laden(b, api("/api/fallstudie", { auftrag: offenerAuftrag, erlaubt: true, variante: $("#a-fs-var") ? +$("#a-fs-var").value : 0 }).then(neuerStand))
+        .then(function () { toast("Fallstudie angelegt. Unter Plan → Ergebnisse kommt sie auf die Website."); }).catch(fehler);
+    }
+  });
+  function erfolgeZeichnen() {
+    var liste = D.bruecke.erfolge || [], fs = D.bruecke.fallstudien || [];
+    $("#erfolge-liste").innerHTML = liste.map(function (x) {
+      var f = fs.filter(function (y) { return y.auftrag === x.auftrag; })[0];
+      return '<div class="row" data-auftrag="' + x.auftrag + '"><div class="main"><div class="title">' + esc(x.kanal) + '</div><div class="meta">' + esc(x.titel || x.video_id) + "</div></div>" +
+        '<div class="right"><b class="mono" style="color:var(--sonar)">' + (x.erfolg ? "+" + zahl(x.erfolg.plus) : "–") + "</b>" + (f ? pill([f.online ? "Auf der Website" : "Fallstudie bereit", f.online ? "green" : "violet"]) : '<span class="meta">' + (x.erfolg ? x.erfolg.tage + " Tage gemessen" : "wartet auf Messung") + "</span>") + "</div>" +
+        (f ? '<button class="btn small ghost" data-fs-weg="' + f.id + '" aria-label="Fallstudie entfernen">×</button>' : "") + "</div>";
+    }).join("") || '<div class="empty">Noch keine Videos verknüpft. Öffne einen gelieferten Auftrag und trag den Video-Link ein.</div>';
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-fs-weg], #erfolg-messen, [data-cases-push]"); if (!b) return;
+    ev.stopPropagation();
+    if (b.dataset.fsWeg) { if (confirm("Fallstudie entfernen? Auf der Website verschwindet sie beim nächsten „Auf der Website zeigen“.")) api("/api/fallstudie", { loeschen: b.dataset.fsWeg }).then(neuerStand).catch(fehler); return; }
+    if (b.id === "erfolg-messen") return laden(b, api("/api/erfolg/messen", {})).then(function (d) { neuerStand(d); toast(d.ergebnis); }).catch(fehler);
+    laden(b, api("/api/website/speichern", { cases: true }).then(function (d) {
+      if (d.stand) neuerStand(d.stand);
+      toast("Ergebnisse sind auf der Website. GitHub braucht 1 bis 2 Minuten.");
+    })).catch(fehler);
+  }, true);
+
+  /* ---- Kunden-Wetter in der Abo-Liste ---- */
+  function wetterEinsetzen() {
+    var w = D.bruecke.wetter || {};
+    $$("#abo-liste [data-abo-status]").forEach(function (sel) {
+      var row = sel.closest(".row"), x = w[sel.dataset.aboStatus], titel = row && $(".title", row);
+      if (!titel || !x || $(".wetter", titel)) return;
+      titel.insertAdjacentHTML("afterbegin", '<span class="wetter" title="' + esc(x.grund) + '">' + x.wetter + "</span> ");
+    });
+  }
+
+  /* ---- Vorlagen-Werkstatt ---- */
+  function werkstattZeichnen() {
+    var f = $("#vorlagen-form"), e = D.einstellungen, q = D.bruecke.quoten || {};
+    if (!f.contains(document.activeElement)) $$("[name]", f).forEach(function (el) { if (el.name in e) el.value = e[el.name]; });
+    $$("textarea[name]", f).forEach(function (el) {
+      var span = el.closest("label").querySelector("span"), b = span.querySelector(".quote");
+      if (!(el.name in q)) return;
+      if (!b) { b = document.createElement("b"); b.className = "quote"; span.appendChild(b); }
+      var x = q[el.name];
+      b.className = "quote" + (x.gesendet ? "" : " leer");
+      b.textContent = x.gesendet ? x.quote + " % Antworten · " + x.gesendet + " gesendet" : "noch keine Daten";
+    });
+  }
+  $("#vorlagen-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var d = {};
+    $$("[name]", this).forEach(function (el) { d[el.name] = el.value; });
+    laden($("button.primary", this), api("/api/einstellungen", d)).then(neuerStand).then(function () { toast("Vorlagen gespeichert."); }).catch(fehler);
+  });
+
+  /* ---- Ideen-Funk ---- */
+  function ideenAuf() { blattAuf($("#ideen"), $("#ideen-bg")); setTimeout(function () { $("#ideen-text").focus(); }, 60); }
+  function ideenZu() { if (erkennung) erkennung.stop(); blattZu($("#ideen"), $("#ideen-bg")); }
+  function ideenZeichnen() {
+    var gruppen = {};
+    (D.bruecke.ideen || []).forEach(function (i) { (gruppen[i.kategorie] = gruppen[i.kategorie] || []).push(i); });
+    $("#ideen-liste").innerHTML = Object.keys(gruppen).sort().map(function (g) {
+      return '<div class="idee-gruppe"><h3>' + esc(g) + " · " + gruppen[g].length + "</h3>" + gruppen[g].map(function (i) {
+        return '<div class="row static"><div class="main" style="white-space:normal"><div style="color:var(--text-2)">' + esc(i.text) + '</div><div class="meta">' + datum(i.zeit, true) + '</div></div><button class="btn small ghost" data-idee-weg="' + i.id + '" aria-label="Idee löschen">×</button></div>';
+      }).join("") + "</div>";
+    }).join("") || '<div class="empty" style="padding:18px 0 4px">Noch keine Ideen. Die erste geht in 5 Sekunden.</div>';
+  }
+  $("#fab").addEventListener("click", ideenAuf);
+  $("#ideen-bg").addEventListener("click", ideenZu);
+  $("[data-ideen-zu]").addEventListener("click", ideenZu);
+  $("#ideen-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var text = $("#ideen-text").value.trim(); if (!text) return;
+    laden($("button.primary", this), api("/api/idee", { text: text }).then(neuerStand)).then(function () { $("#ideen-text").value = ""; toast("Idee gespeichert."); }).catch(fehler);
+  });
+  $("#ideen-sortieren").addEventListener("click", function () { laden(this, api("/api/idee", { sortieren: true }).then(neuerStand)).catch(fehler); });
+  $("#ideen-liste").addEventListener("click", function (ev) { var b = ev.target.closest("[data-idee-weg]"); if (b) api("/api/idee", { loeschen: b.dataset.ideeWeg }).then(neuerStand).catch(fehler); });
+  var Sprache = window.SpeechRecognition || window.webkitSpeechRecognition, erkennung = null;
+  if (Sprache) {
+    $("#ideen-mic").hidden = false;
+    $("#ideen-mic").addEventListener("click", function () {
+      var b = this;
+      if (erkennung) { erkennung.stop(); return; }
+      var vorher = $("#ideen-text").value ? $("#ideen-text").value.trim() + " " : "";
+      erkennung = new Sprache(); erkennung.lang = "de-DE"; erkennung.interimResults = true; erkennung.continuous = false;
+      erkennung.onresult = function (e) { $("#ideen-text").value = vorher + Array.prototype.map.call(e.results, function (r) { return r[0].transcript; }).join(""); };
+      erkennung.onend = function () { erkennung = null; b.classList.remove("an"); b.textContent = "🎙 Sprechen"; };
+      erkennung.onerror = function (e) { toast(e.error === "not-allowed" ? "Mikrofon ist blockiert. Tippen geht immer." : "Spracheingabe klappt gerade nicht. Tippen geht immer."); };
+      b.classList.add("an"); b.textContent = "● Hört zu …";
+      try { erkennung.start(); } catch (e) { erkennung = null; }
+    });
+  }
+
+  /* ---- Tauchgang: 25 Minuten Fokus, 5 Minuten Pause ---- */
+  var TAUCH = 1500, PAUSE = 300, tg = { timer: 0, sig: "" };
+  function tgStand() { try { return JSON.parse(lsGet("tz-tg") || "null"); } catch (e) { return null; } }
+  function tgStart() {
+    if (!D) return;
+    lsSet("tz-tg", JSON.stringify({ start: Date.now(), k0: D.kennzahlen.kontakte_heute, g0: D.bruecke.geliefert_gesamt, tag: heuteIso() }));
+    tgOeffnen();
+  }
+  function tgOeffnen() {
+    $("#tauchgang").hidden = false; document.body.style.overflow = "hidden"; tg.sig = "";
+    tgTakt(); clearInterval(tg.timer); tg.timer = setInterval(tgTakt, 1000);
+  }
+  function tgZu(ende) {
+    $("#tauchgang").hidden = true; clearInterval(tg.timer);
+    if (!$$(".sheet.open").length && $("#serie").hidden) document.body.style.overflow = "";
+    if (ende) lsSet("tz-tg", null);
+  }
+  function tgTakt() {
+    var st = tgStand(); if (!st || !D) return tgZu();
+    var s = (Date.now() - st.start) / 1000;
+    if (s > TAUCH + PAUSE + 3 * 3600) return tgZu(true);  // alter Tauchgang von gestern
+    var phase = s < TAUCH ? "tauchen" : s < TAUCH + PAUSE ? "auftauchen" : "fertig";
+    var rest = phase === "tauchen" ? TAUCH - s : phase === "auftauchen" ? TAUCH + PAUSE - s : 0;
+    var tiefe = phase === "tauchen" ? s / TAUCH : phase === "auftauchen" ? 1 - (s - TAUCH) / PAUSE : 0;
+    var anteil = phase === "tauchen" ? rest / TAUCH : phase === "auftauchen" ? rest / PAUSE : 0;
+    $("#tg-zeit").textContent = String(Math.floor(rest / 60)).padStart(2, "0") + ":" + String(Math.floor(rest % 60)).padStart(2, "0");
+    $("#tg-tief").textContent = "TIEFE " + Math.round(tiefe * 40) + " m";
+    $("#tg-rest").setAttribute("stroke-dashoffset", (326.7 * (1 - anteil)).toFixed(1));
+    $("#tg-phase").textContent = phase === "tauchen" ? "TAUCHGANG · FOKUS" : phase === "auftauchen" ? "AUFTAUCHEN · PAUSE" : "ZURÜCK AN DER OBERFLÄCHE";
+    $("#tg-titel").textContent = phase === "tauchen" ? "Nur das Wichtigste" : phase === "auftauchen" ? "5 Minuten Pause" : "Tauchgang beendet";
+    var kontakte = st.tag === heuteIso() ? Math.max(0, D.kennzahlen.kontakte_heute - st.k0) : D.kennzahlen.kontakte_heute;
+    var geliefert = Math.max(0, D.bruecke.geliefert_gesamt - st.g0);
+    var bilanz = "In diesem Tauchgang: <b>" + kontakte + (kontakte === 1 ? " Kontakt" : " Kontakte") + "</b>, <b>" + geliefert + (geliefert === 1 ? " Auftrag" : " Aufträge") + "</b> geliefert.";
+    var naechster = (D.bruecke.faellige || [])[0];
+    var bereit = D.leads.filter(function (l) { return ["neu", "redesign", "entwurf"].indexOf(l.status) >= 0 && !l.gesperrt; }).length + (D.kennzahlen.leads_nachfassen || 0);
+    var sig = phase + "|" + bilanz + "|" + (naechster && naechster.id) + "|" + bereit;
+    if (sig === tg.sig) return;
+    tg.sig = sig;
+    if (phase === "tauchen") {
+      $("#tg-box").innerHTML = '<h3 style="margin-bottom:6px">Nächster Schritt</h3>' +
+        (naechster ? '<div class="row" data-auftrag="' + naechster.id + '"><div class="main"><div class="title">' + esc(naechster.kanal) + '</div><div class="meta">' + esc(naechster.thema || naechster.paket) + " · " + (naechster.stufe === "alarm" ? "überfällig" : "Frist " + datum(naechster.frist, true)) + '</div></div><span class="btn small">Öffnen</span></div>' : "") +
+        (bereit ? '<div class="row static"><div class="main"><div class="title">Serie</div><div class="meta">' + bereit + " Creator warten · heute " + D.kennzahlen.kontakte_heute + " von " + D.kennzahlen.kontakt_ziel + '</div></div><button class="btn small primary" data-serie>Serie starten</button></div>' : "") +
+        (!naechster && !bereit ? '<div class="empty">Alles erledigt. Nutz den Tauchgang für neue Thumbnail-Ideen oder die Website.</div>' : "") +
+        '<p class="hint" style="margin:10px 0 0">' + bilanz + "</p>";
+      $("#tg-knoepfe").innerHTML = '<button class="btn ghost" data-tg="ende">Auftauchen (abbrechen)</button>';
+    } else if (phase === "auftauchen") {
+      $("#tg-box").innerHTML = "<p style=\"margin:0\">Steh kurz auf, trink etwas, schau aus dem Fenster. Danach geht's weiter.</p><p class=\"hint\" style=\"margin:10px 0 0\">" + bilanz + "</p>";
+      $("#tg-knoepfe").innerHTML = '<button class="btn sonar" data-tg="neu">Pause überspringen, neuer Tauchgang</button><button class="btn ghost" data-tg="ende">Fertig</button>';
+    } else {
+      $("#tg-box").innerHTML = '<p style="margin:0;font-size:17px;color:var(--text)">' + bilanz + "</p>";
+      $("#tg-knoepfe").innerHTML = '<button class="btn sonar" data-tg="neu">Noch ein Tauchgang</button><button class="btn" data-tg="ende">Fertig</button>';
+    }
+  }
+  $("#tg-start").addEventListener("click", tgStart);
+  $("#tauchgang").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-tg]"); if (!b) return;
+    if (b.dataset.tg === "neu") return tgStart();
+    var st = tgStand(), s = st ? (Date.now() - st.start) / 1000 : 9999;
+    if (s < TAUCH && !confirm("Tauchgang wirklich abbrechen?")) return;
+    tgZu(true);
+  });
+
+  /* ---- Tastenkürzel ---- */
+  function kuerzelAuf() { blattAuf($("#kuerzel"), $("#kuerzel-bg")); }
+  function kuerzelZu() { blattZu($("#kuerzel"), $("#kuerzel-bg")); }
+  $("#kuerzel-bg").addEventListener("click", kuerzelZu);
+  $("[data-kuerzel-zu]").addEventListener("click", kuerzelZu);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { if (!$("#kuerzel").hidden) return kuerzelZu(); if (!$("#ideen").hidden) return ideenZu(); }
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    var t = ev.target;
+    if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return;
+    if ($$(".sheet.open").length || !$("#serie").hidden || !$("#ed").hidden) return;
+    var k = ev.key;
+    if (k === "?") { ev.preventDefault(); return kuerzelAuf(); }
+    var ziel = { g: "uebersicht", r: "radar", k: "akquise", v: "vorlagen" }[k.toLowerCase()];
+    if (!$("#tauchgang").hidden && k.toLowerCase() !== "t") return;
+    if (ziel) { ev.preventDefault(); return zeigeTab(ziel); }
+    if (k.toLowerCase() === "f") { ev.preventDefault(); zeigeTab("auftraege"); return setTimeout(function () { var b = $('#filter [data-f="freigabe"]'); if (b) b.click(); }, 260); }
+    if (k.toLowerCase() === "t") { ev.preventDefault(); return $("#tauchgang").hidden ? (tgStand() ? tgOeffnen() : tgStart()) : null; }
+    if (k.toLowerCase() === "i") { ev.preventDefault(); return ideenAuf(); }
+  });
+
+  /* ---- Alles zusammen: wird nach jedem neuen Stand aufgerufen ---- */
+  var ersterStand = true;
+  function brueckeZeichnen() {
+    if (!D.bruecke) return;
+    if (ersterStand) { document.body.classList.remove("laedt"); }
+    modusAnwenden();
+    logbuchZeichnen();
+    tiefeZeichnen();
+    tachoZeichnen(ersterStand);
+    lampenZeichnen();
+    periZeichnen(false);
+    sonarDaten();
+    funkZeichnen();
+    pflegeZeichnen();
+    einnahmenZeichnen();
+    erfolgeZeichnen();
+    wetterEinsetzen();
+    werkstattZeichnen();
+    if (!$("#ideen").hidden || ersterStand) ideenZeichnen();
+    if (!$("#tauchgang").hidden) tgTakt();
+    if (ersterStand && tgStand()) tgOeffnen();
+    ersterStand = false;
+  }
+  window.addEventListener("resize", function () { if (D) { $("#tiefe-striche").dataset.sig = ""; tiefeZeichnen(); sonarMalen(performance.now()); } });
 
   /* ---------------- Start ---------------- */
   var start = "uebersicht";

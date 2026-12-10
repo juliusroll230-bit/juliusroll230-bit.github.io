@@ -15,6 +15,7 @@ import re
 import urllib.parse
 
 import akquise
+import extras
 import radar
 import store
 
@@ -264,6 +265,7 @@ def als_gesendet(lead_id, nachfassen=False):
             l["kontaktiert"] = jetzt.isoformat()
             l["wochentag"] = jetzt.weekday()
             l["followup"] = (jetzt + dt.timedelta(days=int(e.get("nachfassen_tage") or 4))).isoformat()
+        l["vorlage_nachfass" if nachfassen else "vorlage"] = extras.vorlage_von(l, nachfassen)  # für die Antwortquote je Vorlage
         wo = "per Mail" if k.get("art") == "email" else "per " + dm_ziel(l)["name"]
         l.setdefault("verlauf", []).append({"zeit": store.jetzt(), "text": ("Nachfrage" if nachfassen else "Erstkontakt") + " gesendet " + wo})
         store.ereignis(s, f"{'Nachgefragt bei' if nachfassen else 'Kontaktiert:'} {l.get('kanal', '')} ({wo})")

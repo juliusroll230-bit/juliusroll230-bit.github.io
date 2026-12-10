@@ -1,0 +1,27 @@
+# Kommandobrücke: wo du was umstellst
+
+Alles findest du in der Zentrale unter **Einstellungen**.
+
+| Was | Wo |
+|---|---|
+| Animationen (Voll / Reduziert / Aus) | Einstellungen → Kommandobrücke → Animationen. Ist am Gerät „Weniger Bewegung“ an, gilt automatisch „Reduziert“. |
+| Sounds (Sonar-Ping bei neuen Radar-Funden) | Einstellungen → Kommandobrücke → Sounds. Standard ist aus. Der Ton kommt erst, nachdem du einmal in die Seite getippt hast (Browser-Regel). |
+| Monatsziel (Druckanzeige + Prognose) | Einstellungen → Kommandobrücke → Monatsziel (€). Standard 100 €. |
+| Tagesziel (Tauchtiefe, Serie in Folge) | Einstellungen → Kontakt-Station → Tagesziel. 1 Kontakt = 1 Meter. |
+| Alle Texte (Mails, DMs, Nachfragen, Kunden-Pflege) | Vorlagen-Werkstatt: Einstellungen → „Vorlagen-Werkstatt öffnen“ oder Taste **V**. |
+
+## Was die neuen Teile machen
+
+- **Logbuch**: Von 7 bis 12 Uhr oben in der Übersicht, max. 4 Sätze. Mit × für heute ausblenden.
+- **Sonar**: Funde der letzten 24 Stunden. Abstand zur Mitte = Abos, Sektor = Suchbegriff, Punktgröße = Punkte. Antippen zeigt Kanal und „Kontaktieren“.
+- **Tauchtiefe**: Kontakte heute. Darunter die Serie (Tage in Folge mit geschafftem Ziel). Ein verpasster Tag pro Woche zählt als freier Tag.
+- **Periskop**: der dringendste offene Auftrag. Wischen oder Pfeile zeigen den nächsten. Unter 6 Stunden pulsiert der Rand, überfällig steht dort ALARM.
+- **Tauchgang** (Taste **T**): 25 Minuten Fokus, dann 5 Minuten Pause und eine Bilanz.
+- **Ideen-Funk** (Mikrofon unten rechts, Taste **I**): Notiz tippen oder sprechen.
+- **Erfolgs-Beweis**: Im Auftrag den Video-Link eintragen. Die Zentrale misst 7 Tage lang einmal am Tag die Aufrufe (braucht den YouTube-Schlüssel). Mit Haken „Kunde hat erlaubt“ wird daraus eine Fallstudie, die du unter Plan → Ergebnisse auf die Website bringst.
+- **Einnahmen-Buch**: Finanzen → Einnahmen-Buch, als CSV, PDF oder Druckansicht.
+- **Kunden-Wetter**: ☀️ läuft, ⛅ lange nichts bestellt, 🌧️ Korrektur offen oder Rechnung überfällig. Abo-Kunden nach 20 Tagen ohne Bestellung erscheinen in der Übersicht unter „Kunden-Pflege“ mit fertigem Gmail-Entwurf.
+
+## Tastenkürzel (Computer)
+
+G Übersicht · R Radar · F Freigaben · K Kontakte · T Tauchgang · I Idee · V Vorlagen · ? alle Kürzel

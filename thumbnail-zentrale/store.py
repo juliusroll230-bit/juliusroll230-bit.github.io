@@ -156,6 +156,17 @@ STANDARD = {
         "github_branch": "main",
         "github_datei": "index.html",
         "website_url": "https://juliusroll230-bit.github.io",
+        # Kommandobrücke
+        "monatsziel": 100,            # Geldziel pro Monat (Druckanzeige + Prognose)
+        "animationen": "voll",        # voll | reduziert | aus
+        "sounds": False,              # leiser Sonar-Ping bei neuen Radar-Funden
+        "kunden_pflege_text": (
+            "Hallo {vorname},\n\n"
+            "ich hab gesehen, dass du in letzter Zeit kein Thumbnail bestellt hast, und wollte kurz nachfragen, ob alles passt. "
+            "Steht bald ein neues Video an? Schick mir einfach Titel und Idee, dann leg ich los. "
+            "Und wenn dir an den letzten Thumbnails etwas nicht gefallen hat, sag es mir gern ehrlich.\n\n"
+            "Viele Grüße\n{dein_name}"
+        ),
     },
     "auftraege": [],
     "kunden": [],
@@ -170,6 +181,8 @@ STANDARD = {
     "radar_funde": [],
     "sperrliste": [],
     "kontakte_tage": {},
+    "fallstudien": [],
+    "ideen": [],
     "migration": {},
 }
 
