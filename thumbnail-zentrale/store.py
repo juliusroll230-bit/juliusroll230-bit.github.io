@@ -50,7 +50,51 @@ STANDARD = {
             "Falls nicht, alles gut, dann war das meine letzte Mail.\n\n"
             "Viele Grüße\n{dein_name}"
         ),
-        "nachfassen_tage": 6,
+        "nachfassen_tage": 4,
+        # YouTuber-Radar (YouTube Data API v3, Schlüssel aus der Google Cloud Console)
+        "youtube_schluessel": "",
+        "radar_aktiv": False,         # stündlich im Hintergrund suchen
+        "radar_begriffe": "gaming\nminecraft\ntech review\npersonal finance\nfitness\ncooking\nstudy with me\nvlog\nfinanzen\nfitness deutsch\ngaming deutsch\nkochen",
+        "radar_suchen_pro_lauf": 2,   # 2 Suchen pro Stunde = höchstens ~4.800 von 10.000 Einheiten am Tag
+        "radar_min_abos": 1000,
+        "radar_max_abos": 50000,
+        "radar_max_tage": 14,         # letztes Video höchstens so alt
+        "radar_min_uploads": 2,       # Uploads in den letzten 30 Tagen
+        "radar_sprachen": "de,en",
+        # Kontakt-Station (nichts wird automatisch gesendet)
+        "kontakt_tageslimit": 50,
+        "kontakt_ziel_tag": 50,
+        "kontakt_betreffe": "Quick thumbnail idea for \"{video}\"\nFree thumbnail redo for {kanal}?\nIdea for your latest video",
+        "kontakt_email_en": (
+            "Hi {name},\n\n"
+            "I just watched \"{video}\" and really liked it. One idea for the thumbnail: {idee}.\n\n"
+            "I make thumbnails for smaller channels and would redo this one for you for free, no strings attached. "
+            "Want me to send it over?\n\n"
+            "Best,\n{dein_name}\n{website}\n\n"
+            "{opt_out}\n{adresse}"
+        ),
+        "kontakt_dm_de": (
+            "Hey {name}, dein Video „{video}“ hat mir richtig gefallen! Idee fürs Thumbnail: {idee}. "
+            "Ich mach Thumbnails für kleinere Kanäle und würd dir das eine gratis neu bauen. Interesse? – {dein_name}"
+        ),
+        "kontakt_dm_en": (
+            "Hey {name}, really liked \"{video}\"! Idea for the thumbnail: {idee}. "
+            "I make thumbnails for smaller channels and would redo this one for free. Interested? – {dein_name}"
+        ),
+        "kontakt_nachfass_email": (
+            "Hi {name},\n\n"
+            "just bumping this in case it got buried: happy to redo the thumbnail for \"{video}\" for free. Should I send it?\n\n"
+            "Best,\n{dein_name}\n\n"
+            "{opt_out}\n{adresse}"
+        ),
+        "kontakt_nachfass_dm_de": (
+            "Hey {name}, kurze Nachfrage: Soll ich dir das Thumbnail für „{video}“ gratis neu bauen? "
+            "Wenn nicht, alles gut, dann meld ich mich nicht mehr. – {dein_name}"
+        ),
+        "kontakt_nachfass_dm_en": (
+            "Hey {name}, quick follow-up: want me to redo the thumbnail for \"{video}\" for free? "
+            "If not, no worries, I won't message again. – {dein_name}"
+        ),
         "antwort_text": (
             "Hallo {vorname},\n\n"
             "danke für deine Bestellung{thema_satz}! Im Anhang findest du {varianten_satz}.\n\n"
@@ -122,6 +166,11 @@ STANDARD = {
     "ausgaben": [],
     "leads": [],
     "plan": {"schritte": {}, "nachrichten": {}, "bewertungen": []},
+    "radar": {"quota": {}, "index": 0, "letzter_lauf": "", "fehler": "", "funde_gesamt": 0},
+    "radar_funde": [],
+    "sperrliste": [],
+    "kontakte_tage": {},
+    "migration": {},
 }
 
 ALTE_ANTWORT = ("danke für deine Bestellung{thema_satz}! Im Anhang findest du drei erste Entwürfe (A, B und C).")
@@ -153,6 +202,11 @@ def _laden():
         e = _state["einstellungen"]
         if ALTE_ANTWORT in e.get("antwort_text", ""):  # alte Standard-Vorlage (3 Entwürfe) auf neue umstellen
             e["antwort_text"] = STANDARD["einstellungen"]["antwort_text"]
+        mig = _state.setdefault("migration", {})
+        if not mig.get("nachfassen_4"):  # neuer Plan: genau eine Nachfrage nach 4 Tagen (alter Standard war 6)
+            if e.get("nachfassen_tage") == 6:
+                e["nachfassen_tage"] = 4
+            mig["nachfassen_4"] = True
     return _state
 
 

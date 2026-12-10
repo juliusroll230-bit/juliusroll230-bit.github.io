@@ -51,6 +51,11 @@ Die App braucht dafür einen GitHub-Token, der nur dein Website-Repository ände
 4. *Permissions* > *Repository permissions* > **Contents** > **Read and write**.
 5. **Generate token**, den Token kopieren und in der App unter **Einstellungen > Website-Editor** einfügen.
 
+## YouTuber-Radar und Kontakt-Station
+
+- **Radar** (Tab „Radar“): sucht über die offizielle YouTube Data API v3 aktive Kanäle (Standard: 1.000–50.000 Abos, letztes Video höchstens 14 Tage alt, mindestens 2 Uploads in 30 Tagen) und vergibt Punkte von 1 bis 10. Kontaktwege nur aus der öffentlichen Kanalbeschreibung. Braucht einen kostenlosen API-Schlüssel (Einstellungen → YouTuber-Radar). Google Cloud verlangt ein Konto ab 18, also das Konto einer erwachsenen Person nehmen. Die App bleibt unter dem Tageskontingent von 10.000 Einheiten.
+- **Kontakt-Station** (Tab „Kontakte“ → „Serie starten“): eine Nachricht nach der anderen. DACH-Kanäle nur per Direktnachricht, E-Mail nur für USA/Kanada/Australien mit öffentlicher Adresse, mit Abmelde-Zeile und deiner Anschrift. Die App prüft jeden Text (Name drin, keine Platzhalter, keine Preise, keine Versprechen, Länge) und sendet nie selbst: Gmail öffnet sich mit fertigem Text, bzw. die DM wird kopiert. Danach „Gesendet ✓“. Tageslimit 50 (einstellbar bis 80), genau eine Nachfrage nach 4 Tagen, „nein“-Antworten landen automatisch auf der Sperrliste.
+
 ## Automatisch aktuell halten
 
 Automatisch aktualisieren: [`updater-compose.yml`](updater-compose.yml) genauso als benutzerdefinierte App importieren. Dann holt die Zentrale jede Stunde selbst die neueste Version.

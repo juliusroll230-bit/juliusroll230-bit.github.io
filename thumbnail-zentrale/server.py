@@ -22,6 +22,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import akquise
 import freisteller
 import ki
+import kontakt
+import radar
 import rechnung
 import mail
 import planer
@@ -41,9 +43,10 @@ OFFEN = ("neu", "freigabe", "bereit", "in_gmail", "aenderung")
 
 mail_lock = threading.Lock()
 status = {"mail_laeuft": False}
-GEHEIM = ("app_passwort", "ki_schluessel", "github_token")
+GEHEIM = ("app_passwort", "ki_schluessel", "github_token", "youtube_schluessel")
 TEXT_EINSTELLUNGEN = ("antwort_text", "liefer_text", "abo_rechnung_text", "korrektur_text", "akquise_text", "nachfass_text",
-                      "starter_text", "probe_text")
+                      "starter_text", "probe_text", "radar_begriffe", "kontakt_betreffe", "kontakt_email_en", "kontakt_dm_de",
+                      "kontakt_dm_en", "kontakt_nachfass_email", "kontakt_nachfass_dm_de", "kontakt_nachfass_dm_en")
 
 
 # ======================= Aufträge =======================
@@ -584,6 +587,8 @@ def zeitplan():
     while True:
         try:
             abos_aufraeumen()
+            if not radar.lauf["aktiv"]:  # Radar läuft nebenher, damit der Mail-Abruf nicht wartet
+                threading.Thread(target=radar.im_hintergrund, daemon=True).start()
             mail_pruefen()
         except Exception:
             traceback.print_exc()
@@ -685,6 +690,11 @@ def kennzahlen(s):
         "leads_antwort": sum(1 for l in leads if l.get("status") == "antwort"),
         "leads_kunde": sum(1 for l in leads if l.get("status") == "kunde"),
         "leads_nachfassen": len(akquise.faellig(s)),
+        "kontakte_heute": kontakt.heute_gesendet(s), "kontakt_limit": kontakt.tages_limit(e),
+        "kontakt_ziel": max(1, min(kontakt.tages_limit(e), int(e.get("kontakt_ziel_tag") or 50))),
+        "radar_neu": sum(1 for f in s.get("radar_funde", []) if f.get("status") == "neu"),
+        "leads_probe": sum(1 for l in leads if l.get("status") == "probe"),
+        "leads_abo": sum(1 for l in leads if l.get("status") == "abo"),
         "einnahmen_gesamt": round(sum(z["betrag"] for z in zahlungen), 2),
         "einnahmen_monat": ein_monat,
         "offen": sum(1 for a in auftraege if a["status"] in OFFEN),
@@ -704,6 +714,11 @@ def kennzahlen(s):
     }
 
 
+def _fund_mit_weg(f):
+    weg, grund = kontakt.weg_fuer({"land": f.get("land"), "sprache": f.get("sprache"), "email": ((f.get("kontakte") or {}).get("emails") or [""])[0]})
+    return dict(f, weg=weg, weg_grund=grund)
+
+
 def stand():
     s = store.lesen()
     e = dict(s["einstellungen"])
@@ -713,7 +728,16 @@ def stand():
         "einstellungen": e, "auftraege": s["auftraege"], "kunden": s["kunden"], "verlauf": s["verlauf"][:60],
         "zahlungen": s.get("zahlungen", [])[:300],
         "ausgaben": s.get("ausgaben", [])[:300],
-        "leads": s.get("leads", []),
+        "leads": [dict(l, weg=kontakt.weg_fuer(l)[0], weg_grund=kontakt.weg_fuer(l)[1], dm=kontakt.dm_ziel(l),
+                       gesperrt=radar.gesperrt(s, l.get("kanal_id"), l.get("email"))) for l in s.get("leads", [])],
+        "radar": {"funde": [_fund_mit_weg(f) for f in s.get("radar_funde", []) if f.get("status") == "neu"][:300],
+                  "verbraucht": radar.verbraucht(s), "kontingent": radar.TAGESKONTINGENT, "puffer": radar.PUFFER,
+                  "letzter_lauf": (s.get("radar") or {}).get("letzter_lauf", ""), "fehler": (s.get("radar") or {}).get("fehler", ""),
+                  "funde_gesamt": (s.get("radar") or {}).get("funde_gesamt", 0), "lauf": dict(radar.lauf),
+                  "ignoriert": sum(1 for f in s.get("radar_funde", []) if f.get("status") == "ignoriert")},
+        "sperrliste": s.get("sperrliste", []),
+        "kontakt": {"trichter": kontakt.trichter(s), "auswertung": kontakt.auswertung(s), "opt_out": kontakt.OPT_OUT,
+                    "adresse": kontakt.adresse(s["einstellungen"])},
         "akquise": dict(akquise.lauf), "freisteller": freisteller.verfuegbar(),
         "rechnungen": s.get("rechnungen", [])[:300],
         "plan": s.get("plan") or {},
@@ -962,7 +986,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._senden(200, dict(stand(), ergebnis=f"{neu} neue Creator, {ergaenzt} ergänzt"))
 
         if p == "/api/lead":
-            return self._senden(200, dict(stand(), id=akquise.anlegen(self._json())))
+            neu_id = akquise.anlegen(self._json())
+            return self._senden(200, dict(stand(), id=neu_id))
 
         if p == "/api/akquise/stapel":
             d = self._json()
@@ -972,6 +997,83 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/api/lead/([\w\-]+)/(\w+)$", p)
         if m:
             return self._lead_aktion(m.group(1), m.group(2), q)
+
+        if p == "/api/radar/suchen":  # Radar jetzt laufen lassen (im Hintergrund)
+            d = self._json()
+            if radar.lauf["aktiv"]:
+                raise ValueError("Das Radar sucht gerade schon.")
+            if not store.lesen()["einstellungen"].get("youtube_schluessel"):
+                raise ValueError("Für das Radar fehlt der YouTube-API-Schlüssel (Einstellungen → YouTuber-Radar).")
+            begriff = str(d.get("begriff") or "").strip()[:60] or None
+
+            def los():
+                try:
+                    radar.suchen(begriff=begriff)
+                except Exception:
+                    traceback.print_exc()
+            radar.lauf.update(aktiv=True, text="startet")
+            threading.Thread(target=los, daemon=True).start()
+            return self._senden(200, stand())
+
+        if p == "/api/radar/test":  # Schlüssel prüfen (kostet 1 Einheit)
+            d = self._json()
+            schluessel = str(d.get("schluessel") or "").strip()
+            if not schluessel or schluessel == "••••":
+                schluessel = store.lesen()["einstellungen"].get("youtube_schluessel")
+            if not schluessel:
+                raise ValueError("Trag zuerst den YouTube-API-Schlüssel ein.")
+            radar._api("channels", schluessel, part="id", id="UC_x5XG1OV2P6uZZ5FSM9Ttw")
+            return self._senden(200, dict(stand(), ergebnis="Schlüssel funktioniert."))
+
+        m = re.match(r"^/api/radar/([\w\-]+)/(kontaktieren|ignorieren|sperren)$", p)
+        if m:
+            f_id, aktion = m.groups()
+            if aktion == "kontaktieren":
+                neu_id = kontakt.aus_fund(f_id)
+                return self._senden(200, dict(stand(), id=neu_id))
+            if aktion == "ignorieren":
+                radar.ignorieren(f_id)
+            else:
+                with store.aendern() as s:
+                    f = radar.fund(s, f_id)
+                    if f:
+                        radar.sperren(s, f["kanal_id"], kanal=f["kanal"], grund="Von dir gesperrt")
+            return self._senden(200, stand())
+
+        if p == "/api/radar/alle_ignorieren":
+            bis = int(self._json().get("bis_punkte") or 4)
+            with store.aendern() as s:
+                for f in s.get("radar_funde", []):
+                    if f.get("status") == "neu" and f.get("punkte", 0) <= bis:
+                        f["status"] = "ignoriert"
+            return self._senden(200, stand())
+
+        m = re.match(r"^/api/kontakt/([\w\-]+)/(vorbereiten|speichern|gesendet|kein_kontakt)$", p)
+        if m:
+            l_id, aktion = m.groups()
+            d = self._json()
+            nach = bool(d.get("nachfassen"))
+            if not akquise.lead(store.lesen(), l_id):
+                return self._senden(404, {"fehler": "Creator nicht gefunden"})
+            if aktion == "vorbereiten":
+                kontakt.vorbereiten(l_id, nach)
+            elif aktion == "speichern":
+                kontakt.speichern(l_id, d.get("betreff"), d.get("text"), nach)
+            elif aktion == "gesendet":
+                if "text" in d or "betreff" in d:
+                    kontakt.speichern(l_id, d.get("betreff"), d.get("text"), nach)
+                kontakt.als_gesendet(l_id, nach)
+            else:
+                kontakt.kein_kontakt(l_id)
+            return self._senden(200, stand())
+
+        if p == "/api/sperrliste/entfernen":
+            d = self._json()
+            with store.aendern() as s:
+                s["sperrliste"] = [x for x in s.get("sperrliste", []) if not (
+                    (d.get("kanal_id") and x.get("kanal_id") == d["kanal_id"]) or (d.get("email") and x.get("email") == d["email"]) or
+                    (d.get("kanal") and not x.get("kanal_id") and not x.get("email") and x.get("kanal") == d["kanal"]))]
+            return self._senden(200, stand())
 
         if p == "/api/einstellungen":
             d = self._json()
@@ -1078,14 +1180,18 @@ class Handler(BaseHTTPRequestHandler):
             d = self._json()
             with store.aendern() as s:
                 x = akquise.lead(s, l_id)
-                for feld in ("kanal", "link", "nische", "email", "ansprechpartner", "videotitel", "video_link", "notiz", "followup", "prioritaet"):
+                for feld in ("kanal", "link", "nische", "email", "ansprechpartner", "videotitel", "video_link", "notiz", "followup", "prioritaet",
+                             "land", "sprache"):
                     if feld in d:
-                        x[feld] = str(d[feld]).strip().lower() if feld == "email" else str(d[feld]).strip()
+                        x[feld] = str(d[feld]).strip().lower() if feld in ("email", "sprache") else str(d[feld]).strip().upper() if feld == "land" else str(d[feld]).strip()
                 if "betreff" in d or "text" in d:
                     x["mail"] = dict(x.get("mail") or {}, betreff=str(d.get("betreff", (x.get("mail") or {}).get("betreff", ""))),
                                      text=str(d.get("text", (x.get("mail") or {}).get("text", ""))))
             if d.get("status"):
                 akquise.status_setzen(l_id, d["status"])
+            if any(k in d for k in ("land", "sprache", "email", "kanal", "ansprechpartner", "videotitel")) and \
+                    (akquise.lead(store.lesen(), l_id) or {}).get("kontakt"):
+                kontakt.vorbereiten(l_id)  # Angaben geändert: Text und Prüfung neu
         elif aktion == "entwurf":  # Gmail-Entwurf (nie senden)
             d = self._json()
             akquise.gmail_entwurf(l_id, d.get("betreff") or None, d.get("text") or None)
