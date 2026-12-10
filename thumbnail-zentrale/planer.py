@@ -96,11 +96,11 @@ def bestellung_lesen(betreff, body, absender_name="", absender_mail=""):
     betreff = betreff or ""
     body = body or ""
     ohne_re = re.sub(r"^\s*((re|aw|fwd?|wg)\s*:\s*)+", "", betreff, flags=re.I)
-    kanal = _feld(body, "Kanal", "Kanalname")
+    kanal = _feld(body, "Kanalname", "Kanal")
     if not kanal:
         m = re.search(r"\sfür\s+(.+)$", ohne_re, re.I)
         kanal = m.group(1).strip() if m else ""
-    thema = _feld(body, r"Video\s*/\s*Thema", "Thema", "Videotitel", "Video")
+    thema = _feld(body, r"Video\s*/\s*Thema", "Videotitel", "Thema", "Video", "Thema des Kanals")
     if not thema:
         thema = re.sub(r"^Anfrage:\s*(" + _PAKET_MUSTER + r")(\s+für\s+.*)?$", "", ohne_re, flags=re.I).strip()
     paket = paket_aus_text(re.sub(r"^\s*((re|aw|fwd?|wg)\s*:\s*)+", "", betreff, flags=re.I))
@@ -110,6 +110,15 @@ def bestellung_lesen(betreff, body, absender_name="", absender_mail=""):
     bildtext = _feld(body, "Text aufs Bild", "Text auf dem Bild", "Bildtext")
     if bildtext and not re.search(r"text\s*[:=]", wuensche, re.I):
         wuensche = (wuensche + "\n" if wuensche else "") + f"Text: {bildtext}"
+    # Weitere Angaben aus dem Formular in die Wünsche, damit nichts verloren geht
+    extra = [("Worum es geht", _feld(body, "Thema") if _feld(body, "Videotitel") else ""),
+             ("Kanal-Thema", _feld(body, "Thema des Kanals")), ("Farben", _feld(body, "Wunschfarben", "Farben")),
+             ("Stimmung", _feld(body, "Stimmung")), ("Logo-Idee", _feld(body, "Logo-Idee")),
+             ("Beispiele", _feld(body, "Beispiele", "Vorbilder")), ("Endcard", _feld(body, "Endcard-Text")),
+             ("Video-Link", _feld(body, "Video-Link"))]
+    for label, wert in extra:
+        if wert and wert not in wuensche:
+            wuensche = (wuensche + "\n" if wuensche else "") + f"{label}: {wert}"
     return {
         "name": _feld(body, "Name") or absender_name,
         "kanal": kanal,

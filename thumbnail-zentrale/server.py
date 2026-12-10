@@ -748,16 +748,19 @@ def website_speichern(d):
     """Änderungen immer auf den frischesten Stand anwenden und committen. Bei einem Wettlauf einmal neu versuchen."""
     token, repo, branch, datei = _gh_einstellungen()
     config, texte, bilder = d.get("config") or {}, d.get("texte") or {}, d.get("bilder") or {}
-    if not (config or texte or bilder):
+    bewertungen = (store.lesen().get("plan") or {}).get("bewertungen") or [] if d.get("reviews") else None
+    if not (config or texte or bilder or bewertungen is not None):
         raise ValueError("Keine Änderungen.")
     teile = ([f"{len(config)} Einstellung(en)"] if config else []) + ([f"{len(texte)} Text(e)"] if texte else []) + \
-            ([f"{len(bilder)} Bild(er)"] if bilder else [])
+            ([f"{len(bilder)} Bild(er)"] if bilder else []) + (["Bewertungen"] if bewertungen is not None else [])
     for versuch in range(2):
         inhalt, sha = website.laden(token, repo, branch, datei)
         neu = website.config_setzen(inhalt, config) if config else inhalt
         neu = website.texte_setzen(neu, texte) if texte else neu
         for name, data_url in bilder.items():
             neu = website.bild_setzen(neu, name, data_url)
+        if bewertungen is not None:
+            neu = website.reviews_setzen(neu, bewertungen)
         try:
             commit = website.speichern(token, repo, branch, datei, neu, sha, "Website-Editor: " + ", ".join(teile) + " geändert")
             break
