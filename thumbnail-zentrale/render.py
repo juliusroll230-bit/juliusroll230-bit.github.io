@@ -54,6 +54,10 @@ document.fonts.ready.then(function () {
     for (var i = 0; i < 80 && (el.scrollWidth > maxw || el.scrollHeight > maxh) && fs > 30; i++) {
       fs -= 3; el.style.fontSize = fs + 'px'; el.style.setProperty('--sw', Math.max(8, Math.round(fs / 7)) + 'px');
     }
+    if (el.dataset.mitte) {  // Textblock senkrecht in seinem Bereich mittig setzen, damit keine leere Fläche bleibt
+      var top = parseFloat(el.style.top), frei = maxh - el.offsetHeight;
+      if (frei > 0) el.style.top = (top + frei / 2) + 'px';
+    }
   });
   document.body.setAttribute('data-fertig', '1');
 });
@@ -64,9 +68,9 @@ def _e(t):
     return _html.escape(str(t), quote=True)
 
 
-def _text(zeilen, farben, schrift, size, links, oben, maxw, maxh=9999, extra=""):
+def _text(zeilen, farben, schrift, size, links, oben, maxw, maxh=9999, extra="", mitte=False):
     teile = "".join(f'<div style="color:{farben[min(i, len(farben) - 1)]}">{_e(z)}</div>' for i, z in enumerate(zeilen))
-    return (f'<div class="t" data-maxw="{maxw}" data-maxh="{maxh}" style="left:{links}px;top:{oben}px;'
+    return (f'<div class="t" data-maxw="{maxw}" data-maxh="{maxh}"{' data-mitte="1"' if mitte else ''} style="left:{links}px;top:{oben}px;'
             f'font-family:{SCHRIFT_CSS.get(schrift, "Anton")};font-size:{size}px;--sw:{max(8, round(size / 7))}px;{extra}">'
             f'{teile}</div>')
 
@@ -118,7 +122,9 @@ def _rechts_bild(e, base, foto_url, links, oben, groesse, drehung=6):
         w, h = int(groesse * 0.92), int(groesse * 1.08)
         return (f'<img class="foto" src="{foto_url}{_e(e["foto"])}" style="left:{links}px;top:{oben - 20}px;'
                 f'width:{w}px;height:{h}px;transform:rotate({drehung * 0.5}deg)">')
-    return _emoji(base, e["emoji"][0], f"left:{links}px;top:{oben}px;width:{groesse}px;transform:rotate({drehung}deg)", "sticker")
+    glow = (f'<div class="abs" style="left:{links - groesse * 0.3:.0f}px;top:{oben - groesse * 0.3:.0f}px;width:{groesse * 1.6:.0f}px;'
+            f'height:{groesse * 1.6:.0f}px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 66%)"></div>')
+    return glow + _emoji(base, e["emoji"][0], f"left:{links}px;top:{oben}px;width:{groesse}px;transform:rotate({drehung}deg)", "sticker")
 
 
 def thumbnail_html(e, base="", foto_url=""):
@@ -140,7 +146,7 @@ def thumbnail_html(e, base="", foto_url=""):
             _hintergrund(e, foto_url, hell),
             _person(e, foto_url) if mit_person else _rechts_bild(e, base, foto_url, 760, 130, 460, 6),
             _emoji(base, em2 if mit_person else em2, "left:640px;top:40px;width:170px;transform:rotate(-10deg)", "sticker"),
-            _text(z, [f1, f2], s, int(190 * g), 50, 70 if len(z) > 1 else 190, 680 if mit_person else 700, 560),
+            _text(z, [f1, f2], s, int(230 * g), 50, 50, 680 if mit_person else 700, 520 if e["banner"] else 620, mitte=True),
             _banner(e["banner"], 56, 590, bg=f2, schrift=s, maxw=640),
             '<div class="vig"></div>',
         ]
@@ -153,8 +159,8 @@ def thumbnail_html(e, base="", foto_url=""):
             '<div class="abs" style="left:280px;top:0;width:1280px;height:720px"><div class="rays"></div></div></div>',
             _hintergrund(e, foto_url, hell),
             _emoji(base, em2, "left:1090px;top:24px;width:160px;transform:rotate(14deg)"),
-            _rechts_bild(e, base, foto_url, 790, 150, 440, 8),
-            _text(z, [f1, f2], s, int(170 * g), 56, 130 if len(z) > 1 else 220, 740, 470),
+            _rechts_bild(e, base, foto_url, 780, 140, 470, 8),
+            _text(z, [f1, f2], s, int(230 * g), 56, 50, 720, 500 if e["banner"] else 620, mitte=True),
             _banner(e["banner"], 60, 575, schrift=s, maxw=700),
             '<div class="vig"></div>',
         ]
@@ -166,13 +172,13 @@ def thumbnail_html(e, base="", foto_url=""):
             f'<div class="abs" style="left:720px;top:-40px;width:900px;height:820px;background:linear-gradient(150deg,{hell},{mittel});'
             'transform:skewX(-8deg);overflow:hidden;box-shadow:-24px 0 40px rgba(0,0,0,.5)"><div class="rays"></div></div>',
             _emoji(base, em2, "left:1080px;top:30px;width:170px;transform:rotate(12deg)"),
-            _rechts_bild(e, base, foto_url, 800, 190, 420, -6),
-            _text(z, [f1, f2], s, int(150 * g), 50, 120 if len(z) > 1 else 220, 640, 470),
+            _rechts_bild(e, base, foto_url, 790, 170, 450, -6),
+            _text(z, [f1, f2], s, int(210 * g), 50, 50, 640, 500 if e["banner"] else 620, mitte=True),
             _banner(e["banner"], 60, 575, bg=f2, schrift=s, maxw=620),
             '<div class="vig"></div>',
         ]
         if e["pfeil"]:
-            teile.insert(-1, _pfeil("left:560px;top:430px;width:250px;height:165px", f2))
+            teile.insert(-1, _pfeil("left:600px;top:500px;width:210px;height:140px", f2))
     elif v == "spot":
         oben, unten = z[0], " ".join(z[1:])
         teile += [
@@ -182,8 +188,8 @@ def thumbnail_html(e, base="", foto_url=""):
             f'<div class="abs" style="inset:0;background:radial-gradient(circle at 78% 52%,{hell}cc 0%,{mittel}88 30%,rgba(0,0,0,0) 62%)"></div>',
             f'<div class="abs" style="left:0;bottom:0;width:1280px;height:16px;background:{hell}"></div>',
             _rechts_bild(e, base, foto_url, 800, 120, 430, 4),
-            _text([oben], [f1], s, int(180 * g), 50, 60, 760, 330),
-            _banner(unten or e["banner"], 50, 470, bg=f2, farbe="#111", size=int(120 * g), schrift=s, maxw=760),
+            _text([oben], [f1], s, int(240 * g), 50, 40, 740, 400, mitte=True),
+            _banner(unten or e["banner"], 50, 480, bg=f2, farbe="#111", size=int(120 * g), schrift=s, maxw=760),
             _banner(e["banner"] if unten else "", 60, 620, bg="#fff", size=48, schrift=s, maxw=700),
             '<div class="vig"></div>',
         ]

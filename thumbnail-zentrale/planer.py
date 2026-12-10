@@ -27,6 +27,9 @@ FARBWUNSCH = [
 AKZENT = {"finanzen": "#ffd400", "fitness": "#fff200", "gaming": "#00f0ff", "tech": "#fff200", "allgemein": "#fff200"}
 
 EMOJI_REGELN = [
+    (r"\breis\b", "cooked_rice"), (r"pizza", "pizza"), (r"burger|fast ?food|mcdonald", "hamburger"),
+    (r"donut|süßigkeit|suessigkeit|zucker", "doughnut"), (r"brokkoli|gemüse|gemuese|vegan", "broccoli"),
+    (r"apfel|obst", "red_apple"), (r"\beier?\b", "egg"),
     (r"etf|aktie|börse|boerse|depot|chart|kurs|rendite", "chart_increasing"),
     (r"crash|verlust|minus|absturz|pleite", "chart_decreasing"),
     (r"fehler|falsch|\bnie\b|stop|warnung|vorsicht|achtung|gefahr", "warning"),
@@ -37,7 +40,6 @@ EMOJI_REGELN = [
     (r"immobilie|\bhaus\b|wohnung|miete", "house"),
     (r"\bbank|kredit|schulden", "bank"),
     (r"steuer|rechnung", "receipt"),
-    (r"rente|\bzeit\b|jahre|\btage\b|stunden|24h", "hourglass_done"),
     (r"abnehm|\bfett|kalorien|diät|diaet", "fire"),
     (r"muskel|bizeps|kraft|stark|workout|training|gym", "flexed_biceps"),
     (r"protein|essen|ernährung|ernaehrung|rezept", "egg"),
@@ -50,6 +52,8 @@ EMOJI_REGELN = [
     (r"tipps|trick|idee|geheim|hack", "light_bulb"),
     (r"gewinn|sieg|challenge|bester|\btop\b|platz", "trophy"),
     (r"schock|krass|unglaublich|wahnsinn|\bwow\b", "exploding_head"),
+    (r"stunden|24h|\bnacht\b", "stopwatch"),
+    (r"rente|\bzeit\b|jahre|\btage\b|monat", "spiral_calendar"),
 ]
 STANDARD_EMOJIS = {
     "finanzen": ["money_bag", "chart_increasing"], "fitness": ["flexed_biceps", "fire"],
