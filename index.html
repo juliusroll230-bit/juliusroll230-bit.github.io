@@ -37,7 +37,7 @@ const CONFIG = {
   korrekturEinzel: "1 Korrekturrunde",
   korrekturAbo: "2 Korrekturrunden",
   zahlung: "Du bekommst eine Rechnung und zahlst per Überweisung. Beim Monats-Abo kommt die Rechnung jeden Monat.",
-  kleinunternehmer: true,             // true = Hinweis „keine Umsatzsteuer nach § 19 UStG“
+  kleinunternehmer: false,            // erst nach der Anmeldung beim Finanzamt auf true (Hinweis § 19 UStG)
 
   impressum: {                        // Pflicht in Deutschland, bitte ausfüllen
     name: "Julius Roll",
@@ -628,7 +628,8 @@ html.scrolly .ba-progress span{background:var(--grad)}
           <button class="btn btn--accent" type="button" data-order="abo">Abo starten</button>
         </article>
       </div>
-      <p class="vat-note" data-show-if="kleinunternehmer">Alle Preise sind Endpreise. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
+      <p class="vat-note">Alle Preise sind Endpreise. Ich bin gerade am Anfang, deshalb ist die erste Probe gratis.</p>
+      <p class="vat-note" data-show-if="kleinunternehmer">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
     </div>
   </section>
 
@@ -753,7 +754,7 @@ html.scrolly .ba-progress span{background:var(--grad)}
         <li><a href="#top">Nach oben</a></li>
       </ul>
     </div>
-    <p class="footer-fine"><span data-show-if="kleinunternehmer">Kleinunternehmer gemäß § 19 UStG, daher keine Umsatzsteuer. </span>Emoji-Grafiken in den Beispielen: Microsoft Fluent Emoji (MIT-Lizenz). Schrift: die Systemschrift deines Geräts.</p>
+    <p class="footer-fine">Ein Projekt von <span data-cfg="inhaber">Julius</span>. <span data-show-if="kleinunternehmer">Kleinunternehmer gemäß § 19 UStG, daher keine Umsatzsteuer. </span>Emoji-Grafiken in den Beispielen: Microsoft Fluent Emoji (MIT-Lizenz). Schrift: die Systemschrift deines Geräts.</p>
 
     <details class="legal" id="impressum">
       <summary class="type-label">Impressum</summary>
