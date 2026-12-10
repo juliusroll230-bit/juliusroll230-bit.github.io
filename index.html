@@ -426,6 +426,32 @@ html.scrolly .ba-progress span{background:var(--grad)}
 .plan-top .plan-badge{order:-1}
 .plan-per{line-height:1.2}
 .hero-pic img{transform:rotate(2.5deg);box-shadow:0 40px 90px -30px rgba(255,90,40,.45),var(--shadow)}
+/* Hero: Variante A/B als gefächerte Karten + weiches Licht */
+.hero{position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.aura{position:absolute;inset:0;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.aura i{position:absolute;width:46vw;height:46vw;max-width:640px;max-height:640px;border-radius:50%;filter:blur(90px);opacity:.28;will-change:transform}
+.aura i:first-child{right:-6vw;top:-10vw;background:#FF3B30;animation:aura1 16s ease-in-out infinite alternate}
+.aura i:last-child{right:12vw;top:8vw;background:#FF9500;opacity:.22;animation:aura2 20s ease-in-out infinite alternate}
+@keyframes aura1{to{transform:translate(-8vw,6vw) scale(1.15)}}
+@keyframes aura2{to{transform:translate(6vw,-4vw) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.aura i{animation:none}}
+.hero-ab{display:none;position:relative;margin:0;aspect-ratio:16/11.5}
+@media (min-width:960px){.hero-ab{display:block}}
+.ab-card{position:absolute;width:88%;border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:0 40px 80px -30px rgba(0,0,0,.9);transition:transform .6s var(--ease)}
+.ab-card img{width:100%;height:auto;display:block}
+.ab-a{left:0;top:4%;transform:rotate(-4deg);z-index:2;box-shadow:0 40px 90px -30px rgba(255,90,40,.5),0 30px 60px -30px rgba(0,0,0,.9)}
+.ab-b{right:0;top:30%;transform:rotate(5deg);z-index:1}
+.ab-b img{filter:hue-rotate(155deg) saturate(1.15)}
+.hero-ab:hover .ab-a{transform:rotate(-6deg) translate(-10px,-8px)}
+.hero-ab:hover .ab-b{transform:rotate(7deg) translate(10px,8px)}
+.ab-chip{position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;background:rgba(11,11,12,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2)}
+.ab-a .ab-chip{background:var(--grad);border:0}
+.hero-ab figcaption{position:absolute;left:0;right:0;top:100%;margin-top:14px;font-size:13px;color:var(--muted)}
+.ab-b .ab-chip{left:auto;right:12px}
+/* Karten heben sich beim Drüberfahren leicht */
+@media (hover:hover){.plan,.step{transition:transform .35s var(--ease),border-color .35s,box-shadow .35s}.plan:hover,.step:hover{transform:translateY(-4px);border-color:var(--line-strong)}}
+.plan--featured::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 </style>
 </head>
 <body>
@@ -451,6 +477,7 @@ html.scrolly .ba-progress span{background:var(--grad)}
 <main id="top">
   <!-- ============ START ============ -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="aura" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap hero-grid">
       <div>
       <h1 class="reveal" id="hero-title"><span class="z">Mehr Klicks.</span> <span class="z accent">Zwei Varianten.</span> <span class="z">In 24 Stunden.</span></h1>
@@ -461,9 +488,10 @@ html.scrolly .ba-progress span{background:var(--grad)}
       </div>
       <p class="price-line reveal" style="--d:3">Ab <b data-cfg="preisEinzel" data-fmt="euro">5 €</b> pro Thumbnail <span aria-hidden="true">·</span> <span data-cfg="aboLimit">10</span> Stück für <b data-cfg="preisAbo" data-fmt="euro">35 €</b> im Monat <span aria-hidden="true">·</span> erste Probe gratis</p>
       </div>
-      <figure class="hero-pic reveal" style="--d:2" aria-hidden="true">
-        <img data-img="gaming_after" alt="" width="1280" height="720">
-        <figcaption>Beispiel aus meinen Demo-Designs</figcaption>
+      <figure class="hero-ab reveal" style="--d:2" aria-hidden="true">
+        <div class="ab-card ab-b"><img data-img="gaming_after" alt="" width="1280" height="720"><span class="ab-chip">B</span></div>
+        <div class="ab-card ab-a"><img data-img="gaming_after" alt="" width="1280" height="720"><span class="ab-chip">A</span></div>
+        <figcaption>Zwei Varianten pro Video. YouTube testet, welche gewinnt.</figcaption>
       </figure>
     </div>
   </section>
