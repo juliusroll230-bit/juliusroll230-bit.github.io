@@ -141,7 +141,26 @@ def text_bauen(s, l, nachfassen=False):
         return {"art": "email", "sprache": "en", "betreff": betreff, "betreff_vorlage": b_vorlage, "text": text.strip()}
     schluessel = ("kontakt_nachfass_dm_de" if sprache == "de" else "kontakt_nachfass_dm_en") if nachfassen else \
                  ("kontakt_dm_de" if sprache == "de" else "kontakt_dm_en")
-    return {"art": "dm", "sprache": sprache, "betreff": "", "betreff_vorlage": "", "text": _fuellen(e.get(schluessel) or "", werte).strip()}
+    text = _fuellen(e.get(schluessel) or "", werte).strip()
+    if not video:
+        text = ohne_video(text)
+    return {"art": "dm", "sprache": sprache, "betreff": "", "betreff_vorlage": "", "text": text}
+
+
+OHNE_VIDEO = [  # ohne bekannten Videotitel: keine leeren „“, sondern über den Kanal reden
+    ("dein Video „“ hat mir richtig gefallen!", "ich hab mir gerade deinen Kanal angeschaut, gefällt mir richtig!"),
+    ("Idee fürs Thumbnail:", "Idee fürs nächste Thumbnail:"),
+    ("würd dir das eine gratis neu bauen", "würd dir eins gratis bauen"),
+    ("really liked \"\"!", "just checked out your channel, really like it!"),
+    ("Idea for the thumbnail:", "Idea for your next thumbnail:"),
+    ("would redo this one for free", "would make you one for free"),
+]
+
+
+def ohne_video(text):
+    for a, b in OHNE_VIDEO:
+        text = text.replace(a, b)
+    return text.replace(" „“", "").replace("„“", "")
 
 
 def _worte(text, ohne=()):
