@@ -11,6 +11,9 @@ Deine Thumbnail-App für den Zima-Server, gebaut wie die Shorts-Zentrale.
 - **Per Mail senden:** Fertiges Thumbnail mit HTML-Mail, eigenen Anhängen und Rechnung (PDF) an den Kunden, entweder sofort oder als Gmail-Entwurf.
 - **Finanzen:** Einnahmen und Ausgaben selbst eintragen, Gewinn pro Monat und Jahr, Diagramm der letzten 12 Monate, Export als CSV für Excel. Rechnungen mit fortlaufender Nummer, IBAN und Verwendungszweck. Kunden zahlen per Überweisung, du klickst „Bezahlt“. Gesamtumsatz, Monatsumsatz, offene Beträge, Abos mit Verlängerung und Kündigung, monatliche Abo-Rechnung.
 - **Akquise:** Lead-Liste (Excel/CSV) importieren. Für jeden Creator holt die App das neueste Video, baut ein besseres Thumbnail und ein Vorher/Nachher-Bild und schreibt eine kurze, persönliche Mail. Die Mail landet **nur als Gmail-Entwurf**, du sendest selbst. Mit Status, Nachfass-Erinnerung und Antwort-Erkennung.
+- **Plan:** Dein Fahrplan zum Abhaken, Ziel „3 Abo-Kunden“, Zähler für 5 Nachrichten am Tag, Preis-Check (ab 10 Kunden/Bewertungen Preis erhöhen), Thumbnail- und Bundle-Prompt zum Kopieren, Nachrichten-Vorlagen mit Name und Videotitel, Bewertungen sammeln.
+- **Pakete:** Einzel-Thumbnail, Monats-Abo (bis zu 10 Thumbnails, Hinweis bei mehr), Kanal-Starter-Paket (19 €, danach erster Abo-Monat 29 €) und Gratis-Probe (ohne Rechnung). Standard sind 2 Varianten pro Thumbnail für YouTubes „Testen & Vergleichen“.
+- **Für KI kopieren:** Im Auftrag kopiert ein Knopf die Bestellung passend für den Thumbnail- oder Bundle-Prompt.
 - **Website:** Preise, Texte und Vorher-Nachher-Bilder der öffentlichen Seite ändern, ohne Code. Die App speichert die Änderung über GitHub, nach etwa einer Minute ist sie live.
 - Dunkles Design, läuft auf Handy, Tablet und Computer.
 

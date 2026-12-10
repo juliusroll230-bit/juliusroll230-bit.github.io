@@ -42,6 +42,8 @@ OFFEN = ("neu", "freigabe", "bereit", "in_gmail", "aenderung")
 mail_lock = threading.Lock()
 status = {"mail_laeuft": False}
 GEHEIM = ("app_passwort", "ki_schluessel", "github_token")
+TEXT_EINSTELLUNGEN = ("antwort_text", "liefer_text", "abo_rechnung_text", "korrektur_text", "akquise_text", "nachfass_text",
+                      "starter_text", "probe_text")
 
 
 # ======================= Aufträge =======================
@@ -85,16 +87,36 @@ def foto_speichern(a_id, name, daten):
     return name
 
 
+EXTRA_FELDER = ("stil", "bildtext", "plattform", "slogan", "upload_tage")
+
+
+def abo_im_monat(s, email, monat=None):
+    """Wie viele Thumbnails ein Kunde in diesem Monat bestellt hat (fürs Abo-Limit)."""
+    monat = monat or dt.date.today().strftime("%Y-%m")
+    return sum(1 for a in s["auftraege"] if a.get("email") == email and (a.get("eingang") or "").startswith(monat)
+               and a.get("paket") in ("Monats-Abo", "Einzel-Thumbnail") and a.get("status") != "archiv")
+
+
+def anzahl_varianten(e):
+    try:
+        return max(1, min(3, int(e.get("varianten") or 2)))
+    except (TypeError, ValueError):
+        return 2
+
+
 def auftrag_anlegen(b, quelle="manuell", mail_info=None, bilder=(), im_hintergrund=False):
     """Auftrag speichern, dann Material holen, planen und rendern (aufbereiten). Danach wartet er auf deine Freigabe."""
     a_id = store.neue_id()
     fotos = [foto_speichern(a_id, n, d) for n, d in bilder]
-    entwuerfe = planer.entwuerfe_planen(b, fotos[0] if fotos else "")
+    paket = b.get("paket") if b.get("paket") in planer.PAKETE else "Einzel-Thumbnail"
+    bundle = paket == "Kanal-Starter-Paket"
+    entwuerfe = [] if bundle else planer.entwuerfe_planen(b, fotos[0] if fotos else "")
     with store.aendern() as s:
         a = {
             "id": a_id, "eingang": (mail_info or {}).get("datum") or store.jetzt(), "quelle": quelle,
             "name": b.get("name", ""), "kanal": b.get("kanal", ""), "email": b.get("email", ""),
-            "paket": b.get("paket", "Einzel-Thumbnail"), "thema": b.get("thema", ""), "wuensche": b.get("wuensche", ""),
+            "paket": paket, "thema": b.get("thema", ""), "wuensche": b.get("wuensche", ""),
+            **{k: b.get(k, "") for k in EXTRA_FELDER},
             "mail": {k: (mail_info or {}).get(k, "") for k in ("message_id", "references", "betreff", "text")},
             "fotos": fotos, "entwuerfe": [{"entwurf": e, "stand": 0} for e in entwuerfe],
             "status": "neu", "bezahlt": False, "aenderungen": [], "gmail_entwurf": "", "geliefert": "",
@@ -106,11 +128,26 @@ def auftrag_anlegen(b, quelle="manuell", mail_info=None, bilder=(), im_hintergru
             k["kanal"] = k["kanal"] or a["kanal"]
             if a["paket"] == "Monats-Abo" and k.get("abo_status") not in ("aktiv",):
                 k["paket"], k["abo_status"] = "Abo", "angefragt"
+            if bundle:
+                k["starter_rabatt"] = True  # erster Abo-Monat günstiger
+            if k.get("abo_status") == "aktiv" and a["paket"] in ("Monats-Abo", "Einzel-Thumbnail"):
+                a["paket"] = "Monats-Abo"
+                n_monat = abo_im_monat(s, a["email"])
+                limit = int(s["einstellungen"].get("abo_limit") or 0)
+                if limit and n_monat > limit:
+                    a["ueber_limit"] = True
+                    store.ereignis(s, f"Achtung: {a['kanal'] or a['email']} hat diesen Monat schon {n_monat} von {limit} Abo-Thumbnails bestellt.", a_id)
         lead = next((l for l in s.get("leads", []) if a["email"] and l.get("email") == a["email"]), None)
         if lead:  # ein angeschriebener Creator bestellt: Akquise hat geklappt
             lead["status"] = "kunde"
             lead["followup"] = ""
         store.ereignis(s, f"Neue Bestellung: {a['kanal'] or a['name'] or a['email']} ({a['paket']})", a_id)
+        if bundle:
+            a["status"] = "freigabe"
+            store.ereignis(s, "Kanal-Starter-Paket: Unter „Für KI kopieren“ liegt die Bestellung für den Bundle-Prompt. "
+                              "Die fertigen Canva-Dateien hängst du beim Senden an.", a_id)
+    if bundle:
+        return a_id
     if im_hintergrund:
         threading.Thread(target=aufbereiten, args=(a_id,), daemon=True).start()
     else:
@@ -125,6 +162,8 @@ def aufbereiten(a_id, mit_ki=True):
         s = store.lesen()
         a = store.auftrag(s, a_id)
         e = s["einstellungen"]
+        if a.get("paket") == "Kanal-Starter-Paket":
+            return  # Bundles baust du in Canva (Bundle-Prompt), hier wird nichts gerendert
         ordner = store.ordner(a_id)
         fotos = [f for f in a["fotos"] if not f.endswith("-frei.png")]
         text = " ".join([a.get("thema", ""), a.get("wuensche", ""), a.get("kanal", ""), a["mail"].get("text", "")])
@@ -181,6 +220,7 @@ def aufbereiten(a_id, mit_ki=True):
                     store.ereignis(s2, f"KI-Planung fehlgeschlagen, feste Regeln übernehmen: {ex}", a_id)
         if entwuerfe is None:
             entwuerfe = planer.entwuerfe_planen(b, foto, person, hintergrund)
+        entwuerfe = entwuerfe[:anzahl_varianten(e)]
         with store.aendern() as s2:
             x = store.auftrag(s2, a_id)
             x["entwuerfe"] = [{"entwurf": en, "stand": 0} for en in entwuerfe]
@@ -189,7 +229,7 @@ def aufbereiten(a_id, mit_ki=True):
         rendern(a_id)
         with store.aendern() as s2:
             x = store.auftrag(s2, a_id)
-            store.ereignis(s2, f"3 Entwürfe fertig für {x['kanal'] or x['email'] or 'Auftrag'}" +
+            store.ereignis(s2, f"{len(x['entwuerfe'])} Varianten fertig für {x['kanal'] or x['email'] or 'Auftrag'}" +
                            (" (KI-Ideen" + (", Gesicht freigestellt)" if person else ")") if planung == "ki" else
                             (" (Gesicht freigestellt)" if person else "")) + ". Wartet auf deine Freigabe.", a_id)
     except Exception as e:
@@ -229,21 +269,48 @@ def aenderung_umsetzen(a_id, wunsch):
     return True
 
 
+def _zahl(x):
+    x = float(x or 0)
+    return str(int(x)) if x == int(x) else f"{x:.2f}".replace(".", ",")
+
+
 def antwort_text(s, a, vorlage=None):
     e = s["einstellungen"]
     vorlage = vorlage or e["antwort_text"]
     vorname = (a.get("name") or "").split(" ")[0] or "du"
+    n = len(a.get("entwuerfe") or []) or anzahl_varianten(e)
+    wort = {1: "einer", 2: "zwei", 3: "drei"}.get(n, str(n))
+    buchst = ["A", "B", "C"][:n]
+    satz = "deinen Entwurf" if n == 1 else f"{wort} Varianten ({', '.join(buchst[:-1])} und {buchst[-1]})"
     try:
         return vorlage.format(vorname=vorname, name=a.get("name", ""), kanal=a.get("kanal", ""),
                                         thema_satz=f" zu „{a['thema']}“" if a.get("thema") else "",
                                         dein_name=e.get("dein_name", ""), zahlung="{zahlung}",
+                                        varianten_satz=satz, varianten_wort=wort,
+                                        preis_einzel=_zahl(e.get("preis_einzel")), preis_abo=_zahl(e.get("preis_abo")),
+                                        preis_starter=_zahl(e.get("preis_starter")), preis_abo_starter=_zahl(e.get("preis_abo_starter")),
+                                        abo_limit=_zahl(e.get("abo_limit")),
                                         monat=MONATE[dt.date.today().month - 1] + " " + str(dt.date.today().year))
     except (KeyError, IndexError, ValueError):
         return vorlage
 
 
+def liefer_vorlage(e, a):
+    """Text für die fertige Lieferung, je nach Paket."""
+    if a.get("paket") == "Kanal-Starter-Paket" and e.get("starter_text"):
+        return e["starter_text"]
+    if a.get("paket") == "Gratis-Probe" and e.get("probe_text"):
+        return e["probe_text"]
+    return e.get("liefer_text") or e["antwort_text"]
+
+
+def paket_preis(e, paket):
+    return {"Kanal-Starter-Paket": e.get("preis_starter"), "Gratis-Probe": 0,
+            "Monats-Abo": 0}.get(paket, e.get("preis_einzel")) or 0
+
+
 def liefer_text(s, a):
-    return antwort_text(s, a, s["einstellungen"].get("liefer_text") or s["einstellungen"]["antwort_text"])
+    return antwort_text(s, a, liefer_vorlage(s["einstellungen"], a))
 
 
 def mail_raus(e, an, betreff, text, anhaenge, senden, antwort_auf="", references=""):
@@ -289,9 +356,15 @@ def rechnung_fuer_auftrag(a_id):
         a = store.auftrag(s, a_id)
         r = next((x for x in s["rechnungen"] if x["auftrag"] == a_id and not x.get("storniert")), None)
         if not r:
-            posten = "Einzel-Thumbnail" + (f" „{a['thema']}“" if a.get("thema") else "") + (f" für {a['kanal']}" if a.get("kanal") else "")
+            if a["paket"] in ("Gratis-Probe", "Monats-Abo"):
+                raise ValueError("Für eine Gratis-Probe oder ein Abo-Thumbnail gibt es keine Einzelrechnung.")
+            if a["paket"] == "Kanal-Starter-Paket":
+                posten = "Kanal-Starter-Paket (Profilbild, Banner, Thumbnail-Vorlage, Endcard)"
+            else:
+                posten = "Einzel-Thumbnail" + (f" „{a['thema']}“" if a.get("thema") else "")
+            posten += f" für {a['kanal']}" if a.get("kanal") else ""
             r = rechnung.anlegen(s, a["email"], a.get("name", ""), a.get("kanal", ""), posten,
-                                 s["einstellungen"].get("preis_einzel") or 0, a_id)
+                                 paket_preis(s["einstellungen"], a["paket"]), a_id)
             store.ereignis(s, f"Rechnung {r['nr']} erstellt: {rechnung.euro(r['betrag'])} an {a['kanal'] or a['email']}", a_id)
         r = dict(r)
     rechnung_pdf(r["id"])
@@ -315,7 +388,7 @@ def gmail_entwurf(a_id, nummern=None, text=None, betreff=None, extra=(), senden=
         with open(png_pfad(a_id, n), "rb") as f:
             anhaenge.append((f"thumbnail-{slug}-{VARIANTEN[n]}.png", f.read()))
     r = None
-    if mit_rechnung and a["paket"] != "Monats-Abo":
+    if mit_rechnung and a["paket"] not in ("Monats-Abo", "Gratis-Probe"):
         r = rechnung_fuer_auftrag(a_id)
         with open(os.path.join(store.RECHNUNGEN, f"{r['nr']}.pdf"), "rb") as f:
             anhaenge.append((f"Rechnung-{r['nr']}.pdf", f.read()))
@@ -358,9 +431,16 @@ def abo_rechnung(email, senden=False, text=None):
         e = s["einstellungen"]
         von = rechnung._ab(k.get("bezahlt_bis"))
         bis = _monat_weiter(von) - dt.timedelta(days=1)
-        posten = f"Monats-Abo Thumbnails (unbegrenzt), {von.strftime('%d.%m.%Y')} bis {bis.strftime('%d.%m.%Y')}"
-        r = rechnung.anlegen(s, k["email"], k.get("name", ""), k.get("kanal", ""), posten,
-                             k.get("abo_betrag") or e.get("preis_abo") or 0)
+        limit = int(e.get("abo_limit") or 0)
+        umfang = f"bis zu {limit} Thumbnails" if limit else "unbegrenzt"
+        posten = f"Monats-Abo Thumbnails ({umfang}), {von.strftime('%d.%m.%Y')} bis {bis.strftime('%d.%m.%Y')}"
+        betrag = k.get("abo_betrag") or e.get("preis_abo") or 0
+        erste = not any(x.get("abo") and x["email"] == k["email"] and not x.get("storniert") for x in s["rechnungen"])
+        if k.get("starter_rabatt") and erste and not k.get("abo_betrag") and e.get("preis_abo_starter"):
+            betrag = e["preis_abo_starter"]
+            posten += " – Starter-Rabatt erster Monat"
+            k["starter_rabatt"] = False
+        r = rechnung.anlegen(s, k["email"], k.get("name", ""), k.get("kanal", ""), posten, betrag)
         r["abo"] = True
         store.ereignis(s, f"Abo-Rechnung {r['nr']} erstellt: {rechnung.euro(r['betrag'])} an {k['kanal'] or k['email']}")
         r, k = dict(r), dict(k)
@@ -559,7 +639,7 @@ def kennzahlen(s):
     auftraege = s["auftraege"]
     geliefert_monat = [a for a in auftraege if (a.get("geliefert") or "").startswith(monat)]
     abos_aktiv = [k for k in s["kunden"] if k.get("abo_status") == "aktiv"]
-    einzel_monat = [a for a in geliefert_monat if a["paket"] != "Monats-Abo"]
+    einzel_monat = [a for a in geliefert_monat if a["paket"] not in ("Monats-Abo", "Gratis-Probe")]
     zahlungen = s.get("zahlungen", [])
     ausgaben = s.get("ausgaben", [])
     jahr = dt.date.today().strftime("%Y")
@@ -581,7 +661,19 @@ def kennzahlen(s):
     ein_jahr = round(sum(z["betrag"] for z in zahlungen if z["zeit"].startswith(jahr)), 2)
     aus_jahr = round(sum(x["betrag"] for x in ausgaben if x["datum"].startswith(jahr)), 2)
     leads = s.get("leads", [])
+    plan = s.get("plan") or {}
+    heute = dt.date.today().isoformat()
+    tage7 = [(dt.date.today() - dt.timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+    nachrichten = plan.get("nachrichten") or {}
+    zahlende = {z.get("email") for z in zahlungen if z.get("email")}
     return {
+        "nachrichten_heute": int(nachrichten.get(heute) or 0),
+        "nachrichten_woche": [{"tag": d, "anzahl": int(nachrichten.get(d) or 0)} for d in tage7],
+        "nachrichten_gesamt": sum(int(v or 0) for v in nachrichten.values()),
+        "zahlende_kunden": len(zahlende),
+        "bewertungen": len(plan.get("bewertungen") or []),
+        "proben": sum(1 for a in auftraege if a.get("paket") == "Gratis-Probe"),
+        "bundles": sum(1 for a in auftraege if a.get("paket") == "Kanal-Starter-Paket"),
         "ausgaben_gesamt": aus_gesamt, "ausgaben_monat": aus_monat, "gewinn_gesamt": round(ein_gesamt - aus_gesamt, 2),
         "gewinn_monat": round(ein_monat - aus_monat, 2), "einnahmen_jahr": ein_jahr, "ausgaben_jahr": aus_jahr,
         "gewinn_jahr": round(ein_jahr - aus_jahr, 2), "monate": monate, "ausgaben_kategorien": kategorien,
@@ -603,12 +695,12 @@ def kennzahlen(s):
         "abo_umsatz": round(sum(float(k.get("abo_betrag") or e.get("preis_abo") or 0) for k in abos_aktiv if not k.get("kuendigt_zum")), 2),
         "abo_umsatz_hinweis": "pro Monat",
         "geliefert_monat": len(geliefert_monat),
-        "umsatz_monat": len(abos_aktiv) * float(e.get("preis_abo") or 0) + len(einzel_monat) * float(e.get("preis_einzel") or 0),
+        "umsatz_monat": len(abos_aktiv) * float(e.get("preis_abo") or 0) + sum(float(paket_preis(e, a["paket"])) for a in einzel_monat),
         "offen_betrag": round(sum(r["betrag"] for r in s["rechnungen"] if not r.get("bezahlt") and not r.get("storniert")), 2),
         "offen_rechnungen": sum(1 for r in s["rechnungen"] if not r.get("bezahlt") and not r.get("storniert")),
         "ueberfaellig": sum(1 for r in s["rechnungen"] if not r.get("bezahlt") and not r.get("storniert") and r["faellig"] < dt.date.today().isoformat()),
         "abos_faellig": sum(1 for k in abos_aktiv if k.get("bezahlt_bis") and k["bezahlt_bis"] <= (dt.date.today() + dt.timedelta(days=3)).isoformat()),
-        "unbezahlt": sum(1 for a in auftraege if a["status"] == "geliefert" and not a.get("bezahlt") and a["paket"] != "Monats-Abo"),
+        "unbezahlt": sum(1 for a in auftraege if a["status"] == "geliefert" and not a.get("bezahlt") and a["paket"] not in ("Monats-Abo", "Gratis-Probe")),
     }
 
 
@@ -624,10 +716,11 @@ def stand():
         "leads": s.get("leads", []),
         "akquise": dict(akquise.lauf), "freisteller": freisteller.verfuegbar(),
         "rechnungen": s.get("rechnungen", [])[:300],
+        "plan": s.get("plan") or {},
         "mail": {"letzte_pruefung": s["mail"]["letzte_pruefung"], "fehler": s["mail"]["fehler"],
                  "laeuft": status["mail_laeuft"]},
         "kennzahlen": kennzahlen(s), "version": VERSION,
-        "optionen": {"vorlagen": planer.VORLAGEN, "stile": planer.STILE, "schriften": planer.SCHRIFTEN,
+        "optionen": {"pakete": planer.PAKETE, "vorlagen": planer.VORLAGEN, "stile": planer.STILE, "schriften": planer.SCHRIFTEN,
                      "kategorien_ausgaben": ["Software & KI", "Werbung", "Technik", "Material", "Gebühren", "Sonstiges"],
                      "kategorien_einnahmen": ["Thumbnails", "Abo", "Extra-Wunsch", "Sonstiges"],
                      "emojis": sorted(f[:-4] for f in os.listdir(os.path.join(render.ASSETS, "emoji")) if f.endswith(".png"))},
@@ -673,7 +766,8 @@ def website_speichern(d):
                 raise
     website_cache.update(inhalt=neu, sha=commit)
     with store.aendern() as s:  # Preise der App mitziehen, damit Zahlungen und Kennzahlen stimmen
-        for web_key, app_key in (("preisEinzel", "preis_einzel"), ("preisAbo", "preis_abo")):
+        for web_key, app_key in (("preisEinzel", "preis_einzel"), ("preisAbo", "preis_abo"), ("preisStarter", "preis_starter"),
+                                 ("preisAboStarter", "preis_abo_starter"), ("aboLimit", "abo_limit")):
             if web_key in config:
                 s["einstellungen"][app_key] = float(str(config[web_key]).replace(",", "."))
         store.ereignis(s, "Website geändert: " + ", ".join(teile))
@@ -786,9 +880,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/auftrag":  # Auftrag von Hand anlegen
             d = self._json()
-            b = {k: str(d.get(k, "")).strip() for k in ("name", "kanal", "email", "thema", "wuensche")}
+            b = {k: str(d.get(k, "")).strip() for k in ("name", "kanal", "email", "thema", "wuensche") + EXTRA_FELDER}
             b["email"] = b["email"].lower()
-            b["paket"] = "Monats-Abo" if d.get("paket") == "Monats-Abo" else "Einzel-Thumbnail"
+            if b["bildtext"] and "text:" not in b["wuensche"].lower():
+                b["wuensche"] = (b["wuensche"] + "\n" if b["wuensche"] else "") + "Text: " + b["bildtext"]
+            b["paket"] = d.get("paket") if d.get("paket") in planer.PAKETE else "Einzel-Thumbnail"
             return self._senden(200, {"id": auftrag_anlegen(b, im_hintergrund=True)})
 
         m = re.match(r"^/api/auftrag/([\w\-]+)/(\w+)(?:/(\d))?$", p)
@@ -886,7 +982,7 @@ class Handler(BaseHTTPRequestHandler):
                     elif isinstance(e[k], (int, float)) and not isinstance(e[k], bool):
                         v = float(v) if "." in str(v) else int(v or 0)
                     else:
-                        v = str(v).strip() if k not in ("antwort_text", "liefer_text", "abo_rechnung_text", "korrektur_text", "akquise_text", "nachfass_text") else str(v)
+                        v = str(v).strip() if k not in TEXT_EINSTELLUNGEN else str(v)
                     if k == "app_passwort":
                         v = mail.passwort_pruefen(v)
                     if k == "iban" and v:
@@ -894,6 +990,30 @@ class Handler(BaseHTTPRequestHandler):
                             raise ValueError("Die IBAN stimmt nicht. Bitte nochmal prüfen.")
                         v = rechnung.iban_schoen(v)
                     e[k] = v
+            return self._senden(200, stand())
+
+        if p == "/api/plan":  # Fahrplan abhaken, Nachrichten zählen, Bewertungen sammeln
+            d = self._json()
+            with store.aendern() as s:
+                plan = s.setdefault("plan", {"schritte": {}, "nachrichten": {}, "bewertungen": []})
+                if "schritt" in d:
+                    plan["schritte"][str(d["schritt"])[:40]] = bool(d.get("fertig"))
+                if "nachrichten" in d:
+                    tag = str(d.get("tag") or dt.date.today().isoformat())[:10]
+                    plan["nachrichten"][tag] = max(0, int(plan["nachrichten"].get(tag) or 0) + int(d["nachrichten"]))
+                if d.get("bewertung"):
+                    b = d["bewertung"]
+                    text = str(b.get("text") or "").strip()[:600]
+                    if not text:
+                        raise ValueError("Bitte den Text der Bewertung eintragen.")
+                    plan["bewertungen"].insert(0, {"id": store.neue_id(), "datum": dt.date.today().isoformat(), "text": text,
+                                                   "name": str(b.get("name") or "").strip()[:80],
+                                                   "kanal": str(b.get("kanal") or "").strip()[:80],
+                                                   "sterne": max(1, min(5, int(b.get("sterne") or 5))),
+                                                   "erlaubt": bool(b.get("erlaubt"))})
+                    store.ereignis(s, f"Neue Bewertung von {b.get('kanal') or b.get('name') or 'einem Kunden'}")
+                if d.get("bewertung_loeschen"):
+                    plan["bewertungen"] = [x for x in plan["bewertungen"] if x["id"] != d["bewertung_loeschen"]]
             return self._senden(200, stand())
 
         if p == "/api/mail/pruefen":
@@ -1037,15 +1157,17 @@ class Handler(BaseHTTPRequestHandler):
             fertig = a["status"] in ("in_gmail", "geliefert") or bool(a.get("geoeffnet"))
             return self._senden(200, {
                 "betreff": a["mail"].get("betreff") or f"Dein Thumbnail{(' für ' + a['kanal']) if a.get('kanal') else ''}",
-                "text": antwort_text(s, a, e.get("liefer_text") if fertig else e["antwort_text"]),
-                "rechnung": a["paket"] != "Monats-Abo" and not a.get("bezahlt"),
+                "text": antwort_text(s, a, liefer_vorlage(e, a) if fertig or a["paket"] == "Kanal-Starter-Paket" else e["antwort_text"]),
+                "rechnung": a["paket"] not in ("Monats-Abo", "Gratis-Probe") and not a.get("bezahlt"),
+                "rechnung_moeglich": a["paket"] not in ("Monats-Abo", "Gratis-Probe"),
+                "paket": a["paket"],
                 "rechnung_nr": offen["nr"] if offen else rechnung.naechste_nummer(s),
-                "rechnung_betrag": offen["betrag"] if offen else float(e.get("preis_einzel") or 0),
+                "rechnung_betrag": offen["betrag"] if offen else float(paket_preis(e, a["paket"])),
                 "rechnung_vorhanden": bool(offen),
                 "iban": bool(e.get("iban")), "direkt": bool(e.get("direkt_senden")),
-                "vorlagen": {"erste": antwort_text(s, a, e["antwort_text"]), "fertig": antwort_text(s, a, e.get("liefer_text")),
+                "vorlagen": {"erste": antwort_text(s, a, e["antwort_text"]), "fertig": antwort_text(s, a, liefer_vorlage(e, a)),
                              "korrektur": antwort_text(s, a, e.get("korrektur_text") or e["antwort_text"])},
-                "vorschlag_art": "fertig" if a["status"] in ("geliefert",) else
+                "vorschlag_art": "fertig" if a["status"] in ("geliefert",) or a["paket"] == "Kanal-Starter-Paket" else
                                  ("korrektur" if a.get("gesendet") or a.get("gmail_entwurf") or any(c["von"] == "kunde" for c in a["aenderungen"]) else "erste"),
             })
         elif aktion == "status":

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Julius Thumbnails – Mehr Klicks mit professionellen YouTube-Thumbnails</title>
-<meta name="description" content="Thumbnails für YouTuber und Streamer: einzeln für 5 € oder unbegrenzt im Monats-Abo für 35 €. Fertig in 24–48 Stunden, Bestellung einfach per E-Mail.">
+<meta name="description" content="Thumbnails für YouTuber und Streamer: einzeln für 5 €, im Monats-Abo bis zu 10 Stück für 35 €. Immer 2 Varianten zum Testen, fertig in 24 Stunden.">
 <meta name="theme-color" content="#0B0B0C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Julius Thumbnails – Mehr Klicks für deine Videos">
-<meta property="og:description" content="Thumbnails für YouTuber und Streamer: einzeln 5 €, unbegrenzt 35 € im Monat. Fertig in 24–48 Stunden.">
+<meta property="og:description" content="Thumbnails für YouTuber und Streamer: einzeln 5 €, 10 Stück für 35 € im Monat. Immer 2 Varianten, fertig in 24 Stunden.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Julius Thumbnails – Mehr Klicks für deine Videos">
-<meta name="twitter:description" content="Thumbnails für YouTuber und Streamer: einzeln 5 €, unbegrenzt 35 € im Monat. Fertig in 24–48 Stunden.">
+<meta name="twitter:description" content="Thumbnails für YouTuber und Streamer: einzeln 5 €, 10 Stück für 35 € im Monat. Immer 2 Varianten, fertig in 24 Stunden.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%233b82f6'/%3E%3Cpath d='M19 15.5v17l14-8.5z' fill='%23fff'/%3E%3C/svg%3E">
 
 <!-- =====================================================================
@@ -27,10 +27,14 @@ const CONFIG = {
   email: "juliusroll230@gmail.com",   // hierhin schicken Kunden ihre Anfragen
 
   preisEinzel: 5,                     // Euro pro Thumbnail
-  preisAbo: 35,                       // Euro pro Monat (unbegrenzt)
-  lieferzeit: "24–48 Stunden",
+  preisAbo: 35,                       // Euro pro Monat
+  aboLimit: 10,                       // Thumbnails pro Monat im Abo
+  preisStarter: 19,                   // Kanal-Starter-Paket (Logo, Banner, Vorlage, Endcard)
+  preisAboStarter: 29,                // erster Abo-Monat nach dem Starter-Paket
+  lieferzeit: "24 Stunden",
   antwortzeit: "24 Stunden",
   korrekturEinzel: "1 Korrekturrunde",
+  korrekturAbo: "2 Korrekturrunden",
   zahlung: "Du bekommst eine Rechnung und zahlst per Überweisung. Beim Monats-Abo kommt die Rechnung jeden Monat.",
   kleinunternehmer: true,             // true = Hinweis „keine Umsatzsteuer nach § 19 UStG“
 
@@ -182,8 +186,14 @@ html.scrolly .ba-box.reveal{opacity:1;transform:none}
 .step p{color:var(--muted);margin:8px 0 0}
 
 /* ---------- Preise ---------- */
-.plans{display:grid;gap:16px;max-width:860px}
+.plans{display:grid;gap:16px;max-width:1080px}
 @media (min-width:760px){.plans{grid-template-columns:1fr 1fr}}
+@media (min-width:1020px){.plans{grid-template-columns:1fr 1fr 1fr}}
+.probe{margin-top:18px;max-width:1080px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 22px;border-radius:var(--radius);border:1px dashed var(--line-strong);color:var(--muted)}
+.probe b{color:var(--text)}
+.field select{width:100%;font:inherit;font-size:16px;color:var(--text);background:#0e0e10;border:1px solid var(--line-strong);border-radius:11px;padding:11px 13px}
+.pkg{grid-template-columns:1fr 1fr}
+@media (min-width:560px){.pkg.drei{grid-template-columns:1fr 1fr 1fr}}
 .plan{position:relative;display:flex;flex-direction:column;padding:28px;border-radius:var(--radius);background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 40%),var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 .plan--featured{border-color:rgba(59,130,246,.6)}
 .plan-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:30px}
@@ -327,12 +337,12 @@ html.js .reveal.in{opacity:1;transform:none}
     <div class="wrap hero-grid">
       <div>
       <h1 class="reveal" id="hero-title">Thumbnails, auf die man <span class="accent">klickt.</span></h1>
-      <p class="lead reveal" style="--d:1">Hi, ich bin <span data-cfg="marke">Julius</span>. Ich mache Thumbnails für kleinere YouTube- und Twitch-Kanäle. Du schickst mir deinen Videotitel und ein, zwei Fotos, ich schick dir in <span data-cfg="lieferzeit">24–48 Stunden</span> das fertige Bild zurück.</p>
+      <p class="lead reveal" style="--d:1">Hi, ich bin <span data-cfg="marke">Julius</span>. Ich mache Thumbnails für kleinere YouTube- und Twitch-Kanäle. Du schickst mir deinen Videotitel und ein, zwei Fotos, ich schick dir in <span data-cfg="lieferzeit">24 Stunden</span> zwei fertige Varianten zurück.</p>
       <div class="hero-ctas reveal" style="--d:2">
         <button class="btn btn--accent" type="button" data-order="einzel">Thumbnail bestellen</button>
         <a class="btn btn--ghost" href="#vorher-nachher">Vorher-Nachher ansehen</a>
       </div>
-      <p class="price-line reveal" style="--d:3"><b data-cfg="preisEinzel" data-fmt="euro">5 €</b> pro Thumbnail <span aria-hidden="true">·</span> oder <b data-cfg="preisAbo" data-fmt="euro">35 €</b> im Monat für so viele, wie du brauchst</p>
+      <p class="price-line reveal" style="--d:3"><b data-cfg="preisEinzel" data-fmt="euro">5 €</b> pro Thumbnail <span aria-hidden="true">·</span> oder <b data-cfg="preisAbo" data-fmt="euro">35 €</b> im Monat für <span data-cfg="aboLimit">10</span> Stück <span aria-hidden="true">·</span> immer 2 Varianten zum Testen</p>
       </div>
       <figure class="hero-pic reveal" style="--d:2" aria-hidden="true">
         <img data-img="gaming_after" alt="" width="1280" height="720">
@@ -399,7 +409,7 @@ html.js .reveal.in{opacity:1;transform:none}
       </div>
       <ol class="flow reveal">
         <li><b>Du schreibst mir.</b> Am einfachsten über den Bestell-Button. Titel, ein paar Fotos oder Screenshots, und was rüberkommen soll. Ein Konto brauchst du nicht.</li>
-        <li><b>Ich baue das Thumbnail.</b> Meistens dauert das <span data-cfg="lieferzeit">24–48 Stunden</span>. Du bekommst es in 1280 × 720 als JPG und PNG.</li>
+        <li><b>Ich baue das Thumbnail in 2 Varianten.</b> Meistens dauert das <span data-cfg="lieferzeit">24 Stunden</span>. Du bekommst 2 Varianten in 1280 × 720 als PNG.</li>
         <li><b>Du sagst, ob’s passt.</b> Wenn nicht, ändere ich es. Die Rechnung kommt per Mail, du zahlst per Überweisung.</li>
       </ol>
     </div>
@@ -410,7 +420,7 @@ html.js .reveal.in{opacity:1;transform:none}
     <div class="wrap">
       <div class="sec-head">
         <h2 class="reveal" id="preise-title">Was es kostet</h2>
-        <p class="lead reveal" style="--d:1">Zwei Optionen, mehr nicht. Das Abo kannst du jeden Monat kündigen.</p>
+        <p class="lead reveal" style="--d:1">Jedes Thumbnail bekommst du in 2 Varianten. Die kannst du bei YouTube mit „Testen &amp; Vergleichen“ gegeneinander laufen lassen und siehst, welche mehr Klicks holt.</p>
       </div>
       <div class="plans">
         <article class="plan reveal" aria-labelledby="plan-einzel">
@@ -418,10 +428,10 @@ html.js .reveal.in{opacity:1;transform:none}
           <p class="plan-price"><span class="plan-amount" data-cfg="preisEinzel" data-fmt="num">5</span><span class="plan-cur">€</span><span class="plan-per">pro Thumbnail</span></p>
           <p class="plan-desc">Gut zum Testen, ob dir mein Stil gefällt.</p>
           <ul class="plan-list">
-            <li>1 Thumbnail in 1280 × 720 px</li>
-            <li><span>Fertig in <span data-cfg="lieferzeit">24–48 Stunden</span></span></li>
+            <li>2 Varianten zum Testen, 1280 × 720 px</li>
+            <li><span>Fertig in <span data-cfg="lieferzeit">24 Stunden</span></span></li>
             <li><span><span data-cfg="korrekturEinzel">1 Korrekturrunde</span> inklusive</span></li>
-            <li>Als JPG und PNG</li>
+            <li>Als PNG, direkt hochladbar</li>
           </ul>
           <button class="btn btn--ghost" type="button" data-order="einzel">Einzeln bestellen</button>
         </article>
@@ -430,13 +440,26 @@ html.js .reveal.in{opacity:1;transform:none}
           <p class="plan-price"><span class="plan-amount" data-cfg="preisAbo" data-fmt="num">35</span><span class="plan-cur">€</span><span class="plan-per">pro Monat</span></p>
           <p class="plan-desc">Für alle, die jede Woche hochladen.</p>
           <ul class="plan-list">
-            <li>Unbegrenzt viele Thumbnails</li>
-            <li>Korrekturen immer inklusive</li>
-            <li>Alle Thumbnails im gleichen Stil</li>
+            <li><span>Bis zu <span data-cfg="aboLimit">10</span> Thumbnails im Monat</span></li>
+            <li>Je 2 Varianten zum Testen</li>
+            <li><span><span data-cfg="korrekturAbo">2 Korrekturrunden</span> pro Thumbnail</span></li>
             <li>Monatlich kündbar</li>
           </ul>
           <button class="btn btn--accent" type="button" data-order="abo">Abo starten</button>
-          <p class="plan-fine">Anfragen bearbeite ich nacheinander, meist in <span data-cfg="lieferzeit">24–48 Stunden</span> pro Thumbnail.</p>
+          <p class="plan-fine">Jedes Thumbnail ist in <span data-cfg="lieferzeit">24 Stunden</span> fertig.</p>
+        </article>
+        <article class="plan reveal" aria-labelledby="plan-starter" style="--d:2">
+          <div class="plan-top"><h3 class="plan-name" id="plan-starter">Kanal-Starter-Paket</h3></div>
+          <p class="plan-price"><span class="plan-amount" data-cfg="preisStarter" data-fmt="num">19</span><span class="plan-cur">€</span><span class="plan-per">einmalig</span></p>
+          <p class="plan-desc">Ein Look für deinen ganzen Kanal.</p>
+          <ul class="plan-list">
+            <li>Profilbild oder Logo und Kanal-Banner</li>
+            <li>Thumbnail-Vorlage und Endcard</li>
+            <li>Für Twitch: Offline-Bild und Panels</li>
+            <li><span>Danach erster Abo-Monat für <span data-cfg="preisAboStarter" data-fmt="euro">29 €</span></span></li>
+          </ul>
+          <button class="btn btn--ghost" type="button" data-order="starter">Paket anfragen</button>
+          <p class="plan-fine">Fertig in 48 Stunden.</p>
         </article>
       </div>
       <p class="vat-note" data-show-if="kleinunternehmer">Alle Preise sind Endpreise. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
@@ -456,15 +479,19 @@ html.js .reveal.in{opacity:1;transform:none}
         </details>
         <details class="faq">
           <summary>Wie schnell bekomme ich mein Thumbnail?<span class="faq-icon" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Meist innerhalb von <span data-cfg="lieferzeit">24–48 Stunden</span> nach deiner E-Mail. Hast du einen festen Upload-Termin, sag mir einfach Bescheid.</p></div>
+          <div class="faq-a"><p>Meist innerhalb von <span data-cfg="lieferzeit">24 Stunden</span> nach deiner E-Mail. Hast du einen festen Upload-Termin, sag mir einfach Bescheid.</p></div>
         </details>
         <details class="faq">
-          <summary>Was heißt „unbegrenzt“ im Abo?<span class="faq-icon" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Du kannst so viele Thumbnails anfragen, wie du im Monat brauchst. Ich mache sie nacheinander, meist in <span data-cfg="lieferzeit">24–48 Stunden</span> pro Thumbnail, damit jedes richtig gut wird.</p></div>
+          <summary>Wie viele Thumbnails sind im Abo drin?<span class="faq-icon" aria-hidden="true"></span></summary>
+          <div class="faq-a"><p>Bis zu <span data-cfg="aboLimit">10</span> Thumbnails im Monat, jedes in 2 Varianten. Brauchst du in einem Monat mehr, sag Bescheid, dann finden wir eine Lösung.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Warum bekomme ich 2 Varianten?<span class="faq-icon" aria-hidden="true"></span></summary>
+          <div class="faq-a"><p>Weil vorher niemand sicher weiß, welches Thumbnail besser klickt. Bei YouTube kannst du unter „Testen &amp; Vergleichen“ beide hochladen. YouTube zeigt sie abwechselnd und sagt dir, welches gewinnt.</p></div>
         </details>
         <details class="faq">
           <summary>Kann ich Änderungen wünschen?<span class="faq-icon" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Klar. Beim Einzel-Thumbnail ist <span data-cfg="korrekturEinzel">1 Korrekturrunde</span> dabei, im Abo sind Korrekturen immer inklusive.</p></div>
+          <div class="faq-a"><p>Klar. Beim Einzel-Thumbnail ist <span data-cfg="korrekturEinzel">1 Korrekturrunde</span> dabei, im Abo sind es <span data-cfg="korrekturAbo">2 Korrekturrunden</span> pro Thumbnail.</p></div>
         </details>
         <details class="faq">
           <summary>Wie bezahle ich?<span class="faq-icon" aria-hidden="true"></span></summary>
@@ -571,15 +598,21 @@ html.js .reveal.in{opacity:1;transform:none}
       <button class="dlg-close" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <p class="dlg-intro">Füll aus, was du schon weißt. Daraus wird eine E-Mail an mich, die du nur noch abschicken musst. Die Seite selbst speichert nichts.</p>
-    <fieldset class="pkg">
+    <fieldset class="pkg drei">
       <legend class="label">Paket</legend>
       <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="einzel" checked><span class="pkg-box"><b>Einzel-Thumbnail</b><span><span data-cfg="preisEinzel" data-fmt="euro">5 €</span> pro Stück</span></span></label>
       <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="abo"><span class="pkg-box"><b>Monats-Abo</b><span><span data-cfg="preisAbo" data-fmt="euro">35 €</span> im Monat</span></span></label>
+      <label class="pkg-opt"><input class="pkg-input" type="radio" name="paket" value="starter"><span class="pkg-box"><b>Starter-Paket</b><span><span data-cfg="preisStarter" data-fmt="euro">19 €</span> einmalig</span></span></label>
     </fieldset>
     <div class="fields">
       <div class="field"><label class="label" for="o-name">Dein Name</label><input id="o-name" name="name" type="text" autocomplete="name"></div>
       <div class="field"><label class="label" for="o-kanal">Dein Kanal <span class="opt">(Name oder Link)</span></label><input id="o-kanal" name="kanal" type="text"></div>
-      <div class="field field--full"><label class="label" for="o-video">Videotitel oder Thema</label><input id="o-video" name="video" type="text"></div>
+      <div class="field field--full" data-nur="thumb"><label class="label" for="o-video">Videotitel oder Thema</label><input id="o-video" name="video" type="text"></div>
+      <div class="field"><label class="label" for="o-stil">Stil</label><select id="o-stil" name="stil"><option value="">Weiß ich noch nicht</option><option>Gaming</option><option>Vlog</option><option>Tutorial</option><option>Reaction</option><option>Story</option><option>Finanzen / Business</option><option>Fitness</option></select></div>
+      <div class="field" data-nur="thumb"><label class="label" for="o-bildtext">Text aufs Bild <span class="opt">(max. 4 Wörter)</span></label><input id="o-bildtext" name="bildtext" type="text"></div>
+      <div class="field" data-nur="starter" hidden><label class="label" for="o-plattform">Plattform</label><select id="o-plattform" name="plattform"><option>YouTube</option><option>Twitch</option><option>YouTube und Twitch</option></select></div>
+      <div class="field" data-nur="starter" hidden><label class="label" for="o-tage">Upload-Tage oder Streamzeiten</label><input id="o-tage" name="tage" type="text" placeholder="z. B. Mo und Do"></div>
+      <div class="field field--full" data-nur="starter" hidden><label class="label" for="o-slogan">Slogan <span class="opt">(optional, max. 5 Wörter)</span></label><input id="o-slogan" name="slogan" type="text"></div>
       <div class="field field--full"><label class="label" for="o-wunsch">Deine Wünsche <span class="opt">(Text, Farben, Stimmung)</span></label><textarea id="o-wunsch" name="wunsch" rows="3"></textarea></div>
     </div>
     <details class="preview">
@@ -815,25 +848,36 @@ html.js .reveal.in{opacity:1;transform:none}
     function val(name) { var el = form.elements[name]; return el && el.value ? el.value.trim() : ""; }
     function fill(v, placeholder) { return v || "[" + placeholder + "]"; }
     function build() {
-      var abo = form.elements.paket.value === "abo";
+      var wahl = form.elements.paket.value, abo = wahl === "abo", starter = wahl === "starter";
+      $$("[data-nur]", form).forEach(function (el) { el.hidden = (el.getAttribute("data-nur") === "starter") !== starter; });
       var name = val("name"), kanal = val("kanal");
-      var paket = abo ? "das Monats-Abo (" + euro(CONFIG.preisAbo) + " pro Monat)" : "ein Einzel-Thumbnail (" + euro(CONFIG.preisEinzel) + ")";
-      var subject = "Anfrage: " + (abo ? "Monats-Abo" : "Einzel-Thumbnail") + (kanal ? " für " + kanal : "");
+      var paket = starter ? "das Kanal-Starter-Paket (" + euro(CONFIG.preisStarter) + ")" : abo ? "das Monats-Abo (" + euro(CONFIG.preisAbo) + " pro Monat)" : "ein Einzel-Thumbnail (" + euro(CONFIG.preisEinzel) + ")";
+      var subject = "Anfrage: " + (starter ? "Kanal-Starter-Paket" : abo ? "Monats-Abo" : "Einzel-Thumbnail") + (kanal ? " für " + kanal : "");
+      var angaben = starter ? [
+        "Plattform: " + val("plattform"),
+        "Stil: " + fill(val("stil"), "Stimmung, Farben, Vorbilder"),
+        "Slogan: " + fill(val("slogan"), "optional"),
+        "Upload-Tage: " + fill(val("tage"), "z. B. Mo und Do")
+      ] : [
+        "Video / Thema: " + fill(val("video"), "Videotitel oder Thema"),
+        "Stil: " + fill(val("stil"), "Gaming, Vlog, Tutorial …"),
+        "Text aufs Bild: " + fill(val("bildtext"), "max. 4 Wörter")
+      ];
       var body = [
         "Hi " + CONFIG.marke + ",",
         "",
         "ich möchte gerne " + paket + " bestellen.",
         "",
         "Name: " + fill(name, "Dein Name"),
-        "Kanal: " + fill(kanal, "Kanalname oder Link"),
-        "Video / Thema: " + fill(val("video"), "Videotitel oder Thema"),
+        "Kanal: " + fill(kanal, "Kanalname oder Link")
+      ].concat(angaben, [
         "Wünsche: " + fill(val("wunsch"), "Text, Farben, Stimmung, Beispiele"),
         "",
         "Meine Fotos und Screenshots hänge ich an diese Mail an.",
         "",
         "Viele Grüße",
         name
-      ].join("\n").replace(/\n+$/, "");
+      ]).join("\n").replace(/\n+$/, "");
       return { subject: subject, body: body };
     }
     function update() {

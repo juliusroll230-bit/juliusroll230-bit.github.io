@@ -20,6 +20,16 @@ STANDARD = {
         "dein_name": "Julius",
         "preis_einzel": 5,
         "preis_abo": 35,
+        "preis_starter": 19,          # Kanal-Starter-Paket (Logo, Banner, Thumbnail-Vorlage, Endcard)
+        "preis_abo_starter": 29,      # erster Abo-Monat nach einem Starter-Paket
+        "abo_limit": 10,              # Thumbnails pro Monat im Abo
+        "varianten": 2,               # Varianten pro Thumbnail (für YouTube "Testen & Vergleichen")
+        "korrekturen_einzel": 1,
+        "korrekturen_abo": 2,
+        "lieferzeit_stunden": 24,
+        "tagesziel_nachrichten": 5,
+        "ziel_abos": 3,
+        "preis_erhoehen_ab": 10,      # nach so vielen Kunden/Bewertungen Preis erhöhen
         "ki_schluessel": "",          # optional: Anthropic-API-Schlüssel (KI plant Thumbnails, setzt Änderungen um, schreibt Akquise-Mails)
         "ki_aenderungen_auto": True,  # Änderungswunsch des Kunden per KI umsetzen, danach wieder zur Freigabe
         "freisteller": True,          # Personen auf Fotos automatisch freistellen
@@ -43,8 +53,9 @@ STANDARD = {
         "nachfassen_tage": 6,
         "antwort_text": (
             "Hallo {vorname},\n\n"
-            "danke für deine Bestellung{thema_satz}! Im Anhang findest du drei erste Entwürfe (A, B und C).\n\n"
-            "Sag mir einfach, welcher dir am besten gefällt und was ich noch ändern soll, zum Beispiel Text, Farben oder Bild. "
+            "danke für deine Bestellung{thema_satz}! Im Anhang findest du {varianten_satz}.\n\n"
+            "Die Varianten sind bewusst unterschiedlich. Du kannst sie bei YouTube mit „Testen & Vergleichen“ gegeneinander laufen lassen "
+            "und siehst dann, welche mehr Klicks holt. Wenn du vorher noch etwas geändert haben willst, zum Beispiel Text, Farben oder Bild, sag einfach Bescheid. "
             "Fotos von dir oder Screenshots aus dem Video kannst du direkt an deine Antwort hängen.\n\n"
             "Viele Grüße\n{dein_name}"
         ),
@@ -61,6 +72,22 @@ STANDARD = {
             "hier ist dein fertiges Thumbnail{thema_satz}. Du kannst es direkt bei YouTube hochladen.\n\n"
             "{zahlung}"
             "Wenn du noch etwas geändert haben möchtest, antworte einfach auf diese Mail.\n\n"
+            "Viele Grüße\n{dein_name}"
+        ),
+        "starter_text": (
+            "Hallo {vorname},\n\n"
+            "hier ist dein neuer Kanal-Look: Profilbild, Banner, Thumbnail-Vorlage und Endcard. "
+            "Alles passt farblich zusammen, damit man deinen Kanal sofort wiedererkennt.\n\n"
+            "{zahlung}"
+            "Wenn du willst, mach ich dir ab jetzt auch die Thumbnails im neuen Look. "
+            "Der erste Monat Abo kostet für dich nur {preis_abo_starter} € statt {preis_abo} €.\n\n"
+            "Viele Grüße\n{dein_name}"
+        ),
+        "probe_text": (
+            "Hallo {vorname},\n\n"
+            "hier ist dein Gratis-Thumbnail{thema_satz}, du kannst es einfach benutzen. "
+            "Wie immer in {varianten_wort} Varianten, damit du sie bei YouTube mit „Testen & Vergleichen“ ausprobieren kannst.\n\n"
+            "Wenn's dir gefällt: einzeln kostet ein Thumbnail {preis_einzel} €, im Abo {preis_abo} € für bis zu {abo_limit} Stück im Monat.\n\n"
             "Viele Grüße\n{dein_name}"
         ),
         # Zahlung per Überweisung
@@ -94,7 +121,10 @@ STANDARD = {
     "rechnungen": [],
     "ausgaben": [],
     "leads": [],
+    "plan": {"schritte": {}, "nachrichten": {}, "bewertungen": []},
 }
+
+ALTE_ANTWORT = ("danke für deine Bestellung{thema_satz}! Im Anhang findest du drei erste Entwürfe (A, B und C).")
 
 _lock = threading.RLock()
 _state = None
@@ -120,6 +150,9 @@ def _laden():
             elif isinstance(v, dict):
                 for k2, v2 in v.items():
                     _state[k].setdefault(k2, copy.deepcopy(v2))
+        e = _state["einstellungen"]
+        if ALTE_ANTWORT in e.get("antwort_text", ""):  # alte Standard-Vorlage (3 Entwürfe) auf neue umstellen
+            e["antwort_text"] = STANDARD["einstellungen"]["antwort_text"]
     return _state
 
 
