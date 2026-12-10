@@ -120,6 +120,17 @@ def bestellung_mail():
     return m.as_bytes()
 
 
+def bestell_mail_text(betreff, von, text):
+    m = EmailMessage()
+    m["From"] = von
+    m["To"] = ICH
+    m["Subject"] = betreff
+    m["Message-ID"] = f"<{abs(hash(betreff))}@example.com>"
+    m["Date"] = email.utils.formatdate(localtime=True)
+    m.set_content(text)
+    return m.as_bytes()
+
+
 def antwort_mail():
     m = EmailMessage()
     m["From"] = "Max Mustermann <max@example.com>"
@@ -203,7 +214,7 @@ def main():
     time.sleep(0.3)
 
     # 1. Gmail einrichten und eine Bestellung ins Postfach legen
-    post("/api/einstellungen", {"gmail": ICH, "app_passwort": "abcd efgh ijkl mnop", "dein_name": "Julius", "freisteller": False})
+    post("/api/einstellungen", {"gmail": ICH, "app_passwort": "abcd efgh ijkl mnop", "dein_name": "Julius", "freisteller": False, "varianten": 3})
     post("/api/einstellungen", {"app_passwort": "••••"})  # Platzhalter überschreibt nichts
     for falsch in ("x••••", "abc"):
         try:
@@ -406,6 +417,55 @@ def main():
     except urllib.error.HTTPError as ex:
         assert ex.code == 400
     print("Akquise ok: Entwurf mit Vorher/Nachher, Antwort erkannt")
+
+    # 10b. Plan: 2 Varianten, Kanal-Starter-Paket, Gratis-Probe, Abo-Limit, Starter-Rabatt, Nachrichten, Bewertungen
+    post("/api/einstellungen", {"varianten": 2, "abo_limit": 1})
+    vorher = len(FakeImap.entwuerfe)
+    d = post("/api/auftrag", {"paket": "Gratis-Probe", "name": "Pia", "kanal": "Pia Probt", "email": "pia@example.com",
+                              "thema": "Mein erstes Vlog", "stil": "Vlog", "bildtext": "ERSTER TAG"})
+    probe = warten(d["id"])
+    assert probe["paket"] == "Gratis-Probe" and len(probe["entwuerfe"]) == 2 and probe["stil"] == "Vlog", probe
+    assert probe["bildtext"] == "ERSTER TAG" and "Text: ERSTER TAG" in probe["wuensche"]
+    mv = post(f"/api/auftrag/{probe['id']}/mailvorschlag", {})
+    assert not mv["rechnung"] and not mv["rechnung_moeglich"] and "Gratis-Thumbnail" in mv["vorlagen"]["fertig"], mv
+    assert "zwei Varianten (A und B)" in mv["vorlagen"]["erste"], mv["vorlagen"]["erste"]
+    post(f"/api/auftrag/{probe['id']}/versand", {"modus": "entwurf", "varianten": [0, 1], "art": "fertig", "rechnung": True,
+                                                 "text": mv["vorlagen"]["fertig"]})
+    assert len(FakeImap.entwuerfe) == vorher + 1
+    assert not any(r["auftrag"] == probe["id"] for r in store.lesen()["rechnungen"]), "Gratis-Probe ohne Rechnung"
+
+    FakeImap.postfach["20"] = bestell_mail_text("Anfrage: Kanal-Starter-Paket für Leo Live", "leo@example.com",
+        "Name: Leo\nKanal: Leo Live\nPlattform: Twitch\nStil: Gaming, Neon\nSlogan: Jeden Abend live\nUpload-Tage: Mo, Mi, Fr\n")
+    d = post("/api/mail/pruefen", {})
+    leo = next(a for a in d["auftraege"] if a["email"] == "leo@example.com")
+    assert leo["paket"] == "Kanal-Starter-Paket" and leo["status"] == "freigabe" and leo["entwuerfe"] == [], leo
+    assert leo["plattform"] == "Twitch" and leo["upload_tage"] == "Mo, Mi, Fr"
+    mv = post(f"/api/auftrag/{leo['id']}/mailvorschlag", {})
+    assert mv["rechnung"] and mv["rechnung_betrag"] == 19 and "29 € statt 35 €" in mv["text"], mv
+    logo = base64.b64encode(test_png(800, 800, (200, 30, 90))).decode()
+    post(f"/api/auftrag/{leo['id']}/versand", {"modus": "senden", "varianten": [], "art": "fertig", "rechnung": True,
+                                               "text": mv["text"], "extra": [{"name": "logo.png", "daten": logo}]})
+    r_leo = next(r for r in store.lesen()["rechnungen"] if r["auftrag"] == leo["id"])
+    assert r_leo["betrag"] == 19 and "Kanal-Starter-Paket" in r_leo["posten"], r_leo
+    post("/api/kunde", {"email": "leo@example.com", "abo_status": "aktiv"})
+    abo_leo = post("/api/rechnung", {"abo_email": "leo@example.com", "modus": "entwurf"})
+    r_abo = [r for r in abo_leo["rechnungen"] if r["email"] == "leo@example.com" and r.get("abo")][0]
+    assert r_abo["betrag"] == 29 and "bis zu 1 Thumbnails" in r_abo["posten"], r_abo
+    # Abo-Limit: zweites Thumbnail im Monat -> Hinweis
+    for i in range(2):
+        d = post("/api/auftrag", {"paket": "Monats-Abo", "kanal": "Leo Live", "email": "leo@example.com", "thema": f"Clip {i}"})
+        warten(d["id"])
+    assert store.auftrag(store.lesen(), d["id"]).get("ueber_limit"), "Abo-Limit nicht erkannt"
+
+    d = post("/api/plan", {"nachrichten": 1})
+    d = post("/api/plan", {"nachrichten": 2})
+    assert d["kennzahlen"]["nachrichten_heute"] == 3 and len(d["kennzahlen"]["nachrichten_woche"]) == 7
+    d = post("/api/plan", {"schritt": "w1-vorlagen", "fertig": True})
+    assert d["plan"]["schritte"]["w1-vorlagen"] is True
+    d = post("/api/plan", {"bewertung": {"name": "Leo", "kanal": "Leo Live", "text": "Mega schnell!", "sterne": 5, "erlaubt": True}})
+    assert d["kennzahlen"]["bewertungen"] == 1 and d["plan"]["bewertungen"][0]["erlaubt"]
+    post("/api/einstellungen", {"varianten": 3, "abo_limit": 10})
+    print("Plan ok: 2 Varianten, Gratis-Probe, Starter-Paket 19 € + Abo 29 €, Abo-Limit, Nachrichten, Bewertungen")
 
     # 11. Website-Editor: Preis, Text und Bild ändern -> ein Commit, Preis in der App übernommen
     threading.Thread(target=lambda: ThreadingHTTPServer(("127.0.0.1", 18092), FakeGitHub).serve_forever(), daemon=True).start()

@@ -76,30 +76,57 @@ def _feld(body, *namen):
     return ""
 
 
+PAKETE = ["Einzel-Thumbnail", "Monats-Abo", "Kanal-Starter-Paket", "Gratis-Probe"]
+_PAKET_MUSTER = r"Einzel-Thumbnail|Monats-Abo|Kanal-Starter-Paket|Starter-Paket|Gratis-Probe"
+
+
+def paket_aus_text(text):
+    t = text or ""
+    if re.search(r"starter-paket|kanal-starter|bundle", t, re.I):
+        return "Kanal-Starter-Paket"
+    if re.search(r"gratis-probe|gratis probe|kostenlose probe", t, re.I):
+        return "Gratis-Probe"
+    if re.search(r"monats-abo", t, re.I):
+        return "Monats-Abo"
+    return "Einzel-Thumbnail"
+
+
 def bestellung_lesen(betreff, body, absender_name="", absender_mail=""):
     """Holt Name, Kanal, Thema und Wünsche aus der Mail, die das Bestellformular der Website erzeugt."""
     betreff = betreff or ""
     body = body or ""
     ohne_re = re.sub(r"^\s*((re|aw|fwd?|wg)\s*:\s*)+", "", betreff, flags=re.I)
-    kanal = _feld(body, "Kanal")
+    kanal = _feld(body, "Kanal", "Kanalname")
     if not kanal:
         m = re.search(r"\sfür\s+(.+)$", ohne_re, re.I)
         kanal = m.group(1).strip() if m else ""
     thema = _feld(body, r"Video\s*/\s*Thema", "Thema", "Videotitel", "Video")
     if not thema:
-        thema = re.sub(r"^Anfrage:\s*(Einzel-Thumbnail|Monats-Abo)(\s+für\s+.*)?$", "", ohne_re, flags=re.I).strip()
+        thema = re.sub(r"^Anfrage:\s*(" + _PAKET_MUSTER + r")(\s+für\s+.*)?$", "", ohne_re, flags=re.I).strip()
+    paket = paket_aus_text(re.sub(r"^\s*((re|aw|fwd?|wg)\s*:\s*)+", "", betreff, flags=re.I))
+    if paket == "Einzel-Thumbnail" and not ist_bestellung(betreff):
+        paket = paket_aus_text(body)
+    wuensche = _feld(body, "Wünsche", "Wuensche")
+    bildtext = _feld(body, "Text aufs Bild", "Text auf dem Bild", "Bildtext")
+    if bildtext and not re.search(r"text\s*[:=]", wuensche, re.I):
+        wuensche = (wuensche + "\n" if wuensche else "") + f"Text: {bildtext}"
     return {
         "name": _feld(body, "Name") or absender_name,
         "kanal": kanal,
         "thema": thema,
-        "wuensche": _feld(body, "Wünsche", "Wuensche"),
-        "paket": "Monats-Abo" if re.search(r"monats-abo", betreff + " " + body, re.I) else "Einzel-Thumbnail",
+        "wuensche": wuensche,
+        "stil": _feld(body, "Stil"),
+        "bildtext": bildtext,
+        "plattform": _feld(body, "Plattform"),
+        "slogan": _feld(body, "Slogan"),
+        "upload_tage": _feld(body, "Upload-Tage", "Uploadtage", "Streamzeiten"),
+        "paket": paket,
         "email": (absender_mail or "").lower(),
     }
 
 
 def ist_bestellung(betreff):
-    return bool(re.search(r"Anfrage:\s*(Einzel-Thumbnail|Monats-Abo)", betreff or "", re.I))
+    return bool(re.search(r"Anfrage:\s*(" + _PAKET_MUSTER + ")", betreff or "", re.I))
 
 
 # ---------------- Text fürs Bild ----------------
