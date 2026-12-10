@@ -25,3 +25,11 @@ Alles findest du in der Zentrale unter **Einstellungen**.
 ## Tastenkürzel (Computer)
 
 G Übersicht · R Radar · F Freigaben · K Kontakte · T Tauchgang · I Idee · V Vorlagen · ? alle Kürzel
+
+## Benachrichtigungen (🔔)
+
+Einstellungen → „🔔 Benachrichtigungen“. Die Zentrale meldet sich bei: neuer Bestellung (wartet auf Freigabe), Änderungswunsch, Lieferung bald fällig oder überfällig, Antwort von einem Creator, fälliger Erinnerung bei einem Lead (Feld „Follow-up am“, Text aus der letzten Notiz-Zeile, die mit „TODO“ beginnt), überfälliger Rechnung, stillem Abo-Kunden, Gmail- oder Radar-Problemen. Jede Sache nur einmal.
+
+- **Mail:** geht an deine eigene Gmail-Adresse, ist standardmäßig an.
+- **Push aufs Handy:** App „ntfy“ installieren (gratis), auf „+“ tippen, dein Thema aus den Einstellungen eintragen, Push einschalten, „Test schicken“.
+- **Ruhezeit:** Standard 22 bis 8 Uhr. Was nachts anfällt, kommt morgens.

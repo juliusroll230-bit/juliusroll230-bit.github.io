@@ -1043,6 +1043,21 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
           <p class="hint" style="margin:0">Das Tagesziel (Tauchtiefe) stellst du unten bei „Kontakt-Station“ ein. „Weniger Bewegung“ im System schaltet die Animationen automatisch auf reduziert.</p>
         </div>
         <div class="card">
+          <h2>🔔 Benachrichtigungen</h2>
+          <p class="hint" style="margin-top:0">Die Zentrale schreibt dir, wenn du gebraucht wirst: neue Bestellung, Änderungswunsch, Lieferung bald fällig, Antwort von einem Creator, deine Erinnerungen bei Leads, offene Rechnungen oder wenn Gmail streikt. Jede Sache nur einmal.</p>
+          <label class="check"><input class="switch" type="checkbox" name="melden_aktiv"> Benachrichtigungen an</label>
+          <label class="check"><input class="switch" type="checkbox" name="melden_mail"> Mail an deine Gmail-Adresse</label>
+          <label class="check"><input class="switch" type="checkbox" name="melden_push"> Push aufs Handy (kostenlose App „ntfy“)</label>
+          <div class="row-fields">
+            <label class="f"><span>Ruhe ab (Uhr)</span><input class="in" name="ruhe_von" type="number" min="0" max="23"></label>
+            <label class="f"><span>Ruhe bis (Uhr)</span><input class="in" name="ruhe_bis" type="number" min="0" max="23"></label>
+          </div>
+          <label class="f"><span>Dein Push-Thema (geheim halten)</span><input class="in" name="ntfy_thema" id="ntfy-thema"></label>
+          <label class="f"><span>Adresse der Zentrale (für den Klick in der Meldung)</span><input class="in" name="zentrale_url"></label>
+          <p class="hint">So bekommst du Push: 1. App „ntfy“ installieren (gratis, iPhone und Android). 2. Auf „+“ tippen und das Thema oben eintragen. 3. Hier Push einschalten, speichern, „Test schicken“ drücken.</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn small sonar" type="button" id="melder-test">Test schicken</button><span class="hint" id="melder-info" style="margin:0"></span></div>
+        </div>
+        <div class="card">
           <h2>Mail- und Nachrichten-Vorlagen</h2>
           <label class="f"><span>Dein Name (unter den Mails)</span><input class="in" name="dein_name"></label>
           <p class="hint">Alle Vorlagen (Kunden-Mails, DMs, Nachfragen, Erinnerungen) bearbeitest du jetzt an einer Stelle, mit Antwortquote pro Vorlage.</p>
@@ -1607,6 +1622,8 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         else el.value = e[el.name];
       });
     }
+    var mi = D.melder || {};
+    $("#melder-info").textContent = mi.fehler ? "⚠ " + mi.fehler : (mi.zuletzt ? "Zuletzt gemeldet: " + datum(mi.zuletzt, true) : "") + (mi.offen ? (mi.zuletzt ? " · " : "") + mi.offen + " Punkte brauchen dich gerade" : "");
     $("#freisteller-hint").textContent = D.freisteller ? "" : "(auf diesem Server nicht verfügbar)";
     $("#version").textContent = "Thumbnail-Zentrale " + (D.version.sha || "") + (D.version.built ? " · gebaut " + datum(D.version.built, true) : "");
     if (offenerAuftrag) blattZeichnen();
@@ -2847,6 +2864,12 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     $$("[name]", f).forEach(function (el) { d[el.name] = el.type === "checkbox" ? el.checked : el.value; });
     laden(b, api("/api/einstellungen", d).then(neuerStand).then(function () { return api("/api/mail/test", {}); }))
       .then(function (r) { toast("Verbindung klappt. Entwürfe-Ordner: " + r.entwuerfe); }).catch(function (e) { toast("Klappt nicht: " + e.message); });
+  });
+  $("#melder-test").addEventListener("click", function () {
+    var f = $("#einst-form"), d = {};
+    $$("[name]", f).forEach(function (el) { d[el.name] = el.type === "checkbox" ? el.checked : el.value; });
+    laden(this, api("/api/einstellungen", d).then(neuerStand).then(function () { return api("/api/melder/test", {}); }))
+      .then(function (r) { neuerStand(r); toast(r.ok); }).catch(function (e) { toast("Klappt nicht: " + e.message); });
   });
   $("#mail-jetzt").addEventListener("click", function () {
     laden(this, api("/api/mail/pruefen", {})).then(function (d) { neuerStand(d); toast("Postfach geprüft: " + d.ergebnis); }).catch(fehler);

@@ -160,6 +160,14 @@ STANDARD = {
         "monatsziel": 100,            # Geldziel pro Monat (Druckanzeige + Prognose)
         "animationen": "voll",        # voll | reduziert | aus
         "sounds": False,              # leiser Sonar-Ping bei neuen Radar-Funden
+        # Melder: schreibt dir, wenn du gebraucht wirst
+        "melden_aktiv": True,
+        "melden_push": False,         # Push aufs Handy über die kostenlose App ntfy
+        "melden_mail": True,          # Mail an deine eigene Gmail-Adresse
+        "ntfy_thema": "",             # wird beim ersten Start zufällig angelegt
+        "zentrale_url": "http://zimaos.local:8091",
+        "ruhe_von": 22,               # keine Meldungen von … Uhr
+        "ruhe_bis": 8,                # … bis … Uhr (kommt danach gesammelt)
         "kunden_pflege_text": (
             "Hallo {vorname},\n\n"
             "ich hab gesehen, dass du in letzter Zeit kein Thumbnail bestellt hast, und wollte kurz nachfragen, ob alles passt. "
