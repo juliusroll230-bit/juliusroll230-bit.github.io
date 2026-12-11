@@ -81,16 +81,18 @@ def _feld(body, *namen):
 
 
 PAKETE = ["Einzel-Thumbnail", "Monats-Abo", "Kanal-Starter-Paket", "Gratis-Probe"]
-_PAKET_MUSTER = r"Einzel-Thumbnail|Monats-Abo|Kanal-Starter-Paket|Starter-Paket|Gratis-Probe"
+_PAKET_MUSTER = (r"Einzel-Thumbnail|Monats-Abo|Kanal-Starter-Paket|Starter-Paket|Gratis-Probe"
+                 r"|Single Thumbnail|Monthly Plan|Channel Starter Pack|Free Sample")  # englische Website
+_ANFRAGE = r"(?:Anfrage|Request)"
 
 
 def paket_aus_text(text):
     t = text or ""
-    if re.search(r"starter-paket|kanal-starter|bundle", t, re.I):
+    if re.search(r"starter-paket|kanal-starter|bundle|channel starter", t, re.I):
         return "Kanal-Starter-Paket"
-    if re.search(r"gratis-probe|gratis probe|kostenlose probe", t, re.I):
+    if re.search(r"gratis-probe|gratis probe|kostenlose probe|free sample", t, re.I):
         return "Gratis-Probe"
-    if re.search(r"monats-abo", t, re.I):
+    if re.search(r"monats-abo|monthly plan", t, re.I):
         return "Monats-Abo"
     return "Einzel-Thumbnail"
 
@@ -100,26 +102,27 @@ def bestellung_lesen(betreff, body, absender_name="", absender_mail=""):
     betreff = betreff or ""
     body = body or ""
     ohne_re = re.sub(r"^\s*((re|aw|fwd?|wg)\s*:\s*)+", "", betreff, flags=re.I)
-    kanal = _feld(body, "Kanalname", "Kanal")
+    kanal = _feld(body, "Kanalname", "Channel name", "Kanal", "Channel")
     if not kanal:
-        m = re.search(r"\sfür\s+(.+)$", ohne_re, re.I)
+        m = re.search(r"\s(?:für|for)\s+(.+)$", ohne_re, re.I)
         kanal = m.group(1).strip() if m else ""
-    thema = _feld(body, r"Video\s*/\s*Thema", "Videotitel", "Thema", "Video", "Thema des Kanals")
+    thema = _feld(body, r"Video\s*/\s*Thema", "Videotitel", "Video title", "Thema", "Topic", "Video", "Thema des Kanals", "Channel topic")
     if not thema:
-        thema = re.sub(r"^Anfrage:\s*(" + _PAKET_MUSTER + r")(\s+für\s+.*)?$", "", ohne_re, flags=re.I).strip()
+        thema = re.sub(r"^" + _ANFRAGE + r":\s*(" + _PAKET_MUSTER + r")(\s+(für|for)\s+.*)?$", "", ohne_re, flags=re.I).strip()
     paket = paket_aus_text(re.sub(r"^\s*((re|aw|fwd?|wg)\s*:\s*)+", "", betreff, flags=re.I))
     if paket == "Einzel-Thumbnail" and not ist_bestellung(betreff):
         paket = paket_aus_text(body)
     wuensche = _feld(body, "Wünsche", "Wuensche")
-    bildtext = _feld(body, "Text aufs Bild", "Text auf dem Bild", "Bildtext")
+    bildtext = _feld(body, "Text aufs Bild", "Text auf dem Bild", "Bildtext", "Text on image")
     if bildtext and not re.search(r"text\s*[:=]", wuensche, re.I):
         wuensche = (wuensche + "\n" if wuensche else "") + f"Text: {bildtext}"
     # Weitere Angaben aus dem Formular in die Wünsche, damit nichts verloren geht
-    extra = [("Worum es geht", _feld(body, "Thema") if _feld(body, "Videotitel") else ""),
-             ("Kanal-Thema", _feld(body, "Thema des Kanals")), ("Farben", _feld(body, "Wunschfarben", "Farben")),
-             ("Stimmung", _feld(body, "Stimmung")), ("Logo-Idee", _feld(body, "Logo-Idee")),
-             ("Beispiele", _feld(body, "Beispiele", "Vorbilder")), ("Endcard", _feld(body, "Endcard-Text")),
-             ("Video-Link", _feld(body, "Video-Link"))]
+    extra = [("Worum es geht", _feld(body, "Thema", "Topic") if _feld(body, "Videotitel", "Video title") else ""),
+             ("Kanal-Thema", _feld(body, "Thema des Kanals", "Channel topic")),
+             ("Farben", _feld(body, "Wunschfarben", "Farben", "Colors", "Colours")),
+             ("Stimmung", _feld(body, "Stimmung", "Mood")), ("Logo-Idee", _feld(body, "Logo-Idee", "Logo idea")),
+             ("Beispiele", _feld(body, "Beispiele", "Vorbilder", "Examples")), ("Endcard", _feld(body, "Endcard-Text")),
+             ("Video-Link", _feld(body, "Video-Link", "Video link"))]
     for label, wert in extra:
         if wert and wert not in wuensche:
             wuensche = (wuensche + "\n" if wuensche else "") + f"{label}: {wert}"
@@ -128,18 +131,23 @@ def bestellung_lesen(betreff, body, absender_name="", absender_mail=""):
         "kanal": kanal,
         "thema": thema,
         "wuensche": wuensche,
-        "stil": _feld(body, "Stil"),
+        "stil": _feld(body, "Stil", "Style"),
         "bildtext": bildtext,
-        "plattform": _feld(body, "Plattform"),
+        "plattform": _feld(body, "Plattform", "Platform"),
         "slogan": _feld(body, "Slogan"),
-        "upload_tage": _feld(body, "Upload-Tage", "Uploadtage", "Streamzeiten"),
+        "upload_tage": _feld(body, "Upload-Tage", "Uploadtage", "Streamzeiten", "Upload days"),
         "paket": paket,
+        # Website-Formular: Bestell-Nr., Empfehlungs-Code (?ref=...) und Sprache
+        "bestellnr": _feld(body, r"Bestell-Nr\.?", r"Order no\.?")[:20],
+        "ref": (lambda r: r if re.fullmatch(r"[a-z0-9]{4,12}", r) else "")(_feld(body, "Empfohlen von", "Referred by").lower()),
+        "sprache": "en" if re.search(r"^\s*Language\s*:\s*English", body, re.I | re.M)
+                   or re.match(r"^\s*Request\s*:", ohne_re, re.I) else "de",
         "email": (absender_mail or "").lower(),
     }
 
 
 def ist_bestellung(betreff):
-    return bool(re.search(r"Anfrage:\s*(" + _PAKET_MUSTER + ")", betreff or "", re.I))
+    return bool(re.search(_ANFRAGE + r":\s*(" + _PAKET_MUSTER + ")", betreff or "", re.I))
 
 
 # ---------------- Text fürs Bild ----------------

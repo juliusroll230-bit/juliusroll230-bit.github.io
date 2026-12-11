@@ -56,6 +56,9 @@ def anlaesse(s, heute=None):
         if a.get("status") == "aenderung":
             out.append({"tab": "auftraege", "key": f"aenderung-{a['id']}-{len(a.get('aenderungen') or [])}", "wichtig": True, "titel": "Änderungswunsch",
                         "text": f"{_name(a)} möchte etwas am Thumbnail geändert haben."})
+        if a.get("galerie_ok") and a.get("status") != "archiv" and not any(g.get("auftrag") == a["id"] for g in s.get("galerie", [])):
+            out.append({"tab": "auftraege", "key": f"galerie-{a['id']}", "wichtig": False, "titel": "Galerie-Erlaubnis",
+                        "text": f"{_name(a)} hat „Galerie: ja“ gesagt. Im Auftrag auf „In die Galerie“ tippen, dann unter Plan → Galerie auf die Website."})
     # 2. Fristen
     for f in extras.faellige(s):
         if f["stufe"] == "alarm":
