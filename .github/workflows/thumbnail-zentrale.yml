@@ -46,6 +46,8 @@ jobs:
         run: docker run --rm ${{ steps.name.outputs.image }}:latest python tests/test_bruecke.py
       - name: Melder (Benachrichtigungen)
         run: docker run --rm ${{ steps.name.outputs.image }}:latest python tests/test_melder.py
+      - name: Website (Galerie, Empfehlungen, englische Bestellungen)
+        run: docker run --rm ${{ steps.name.outputs.image }}:latest python tests/test_website_neu.py
       - name: App startet
         run: |
           docker run -d --name app -p 8091:8080 ${{ steps.name.outputs.image }}:latest

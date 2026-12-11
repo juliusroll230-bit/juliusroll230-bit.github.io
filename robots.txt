@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /thumbnail-zentrale/
+
+Sitemap: https://juliusroll230-bit.github.io/sitemap.xml

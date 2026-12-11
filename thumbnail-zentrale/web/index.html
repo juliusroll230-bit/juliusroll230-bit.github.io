@@ -811,6 +811,12 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
       <div class="list" id="erfolge-liste"></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn small" type="button" id="erfolg-messen">Jetzt messen</button><button class="btn small sonar" type="button" data-cases-push>Auf der Website zeigen</button><span class="hint" style="margin:0">Nur Fallstudien mit Erlaubnis gehen online. Braucht den GitHub-Schlüssel.</span></div>
     </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Galerie (echte Kundenarbeiten)</h2>
+      <p class="hint" style="margin:-6px 0 12px">Thumbnails, die Kunden zeigen lassen. Ab 4 echten Arbeiten ersetzt die Galerie die Beispiel-Designs, ab 3 auch die Bilder ganz oben. Ab 10 Lieferungen zeigt die Website außerdem, wie viele Thumbnails du geliefert hast und wie schnell.</p>
+      <div class="list" id="galerie-liste"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn small sonar" type="button" data-works-push>Galerie auf die Website</button><span class="hint" style="margin:0" id="galerie-stats"></span></div>
+    </div>
   </section>
 
   <!-- AUFTRÄGE -->
@@ -2205,7 +2211,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
       (st[2] === "archiv" ? '<option selected value="">Archiv</option>' : "") + "</select>";
     var body = $("#sheet-body");
     var auswahl = body.dataset.auftrag === a.id ? $$("[data-mit]", body).filter(function (c) { return c.checked; }).map(function (c) { return +c.dataset.mit; }) : [0, 1, 2];
-    var bundle = a.paket === "Kanal-Starter-Paket", ohneGeld = a.paket === "Monats-Abo" || a.paket === "Gratis-Probe";
+    var bundle = a.paket === "Kanal-Starter-Paket", ohneGeld = a.paket === "Monats-Abo" || a.paket === "Gratis-Probe" || !!a.gratis_empfehlung;
     var notiz = body.dataset.auftrag === a.id && $("#notiz-text") ? $("#notiz-text").value : "";
     var video = body.dataset.auftrag === a.id && $("#a-video") && document.activeElement === $("#a-video") ? $("#a-video").value : null;
     body.dataset.auftrag = a.id;
@@ -2235,7 +2241,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         '<button class="btn" id="a-ki">✦ Für KI kopieren</button>' +
         (bundle ? "" : '<button class="btn" id="a-bild">🎨 Bild-Prompts für Gemini</button>') +
         (a.status !== "geliefert" ? '<button class="btn" id="a-geliefert">Abschließen</button>' : '<button class="btn" id="a-wieder">Wieder öffnen</button>') +
-        '<label class="check" style="margin:0 6px"><input class="switch" type="checkbox" id="a-bezahlt"' + (a.bezahlt ? " checked" : "") + (ohneGeld ? " disabled" : "") + "> " + (a.paket === "Monats-Abo" ? "über Abo" : a.paket === "Gratis-Probe" ? "gratis" : "Bezahlt") + "</label>" +
+        '<label class="check" style="margin:0 6px"><input class="switch" type="checkbox" id="a-bezahlt"' + (a.bezahlt ? " checked" : "") + (ohneGeld ? " disabled" : "") + "> " + (a.paket === "Monats-Abo" ? "über Abo" : a.paket === "Gratis-Probe" || a.gratis_empfehlung ? "gratis" : "Bezahlt") + "</label>" +
       "</div>" +
       (function () {
         var r = D.rechnungen.filter(function (x) { return x.auftrag === a.id && !x.storniert; })[0];
@@ -2254,6 +2260,18 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
           "<dt>Paket</dt><dd>" + esc(a.paket) + "</dd>" + (bundle ? "" : "<dt>Thema</dt><dd>" + esc(a.thema || "–") + "</dd>") +
           [["Stil", a.stil], ["Text aufs Bild", a.bildtext], ["Plattform", a.plattform], ["Slogan", a.slogan], ["Upload-Tage", a.upload_tage]].map(function (x) { return x[1] ? "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>" : ""; }).join("") +
           "<dt>Wünsche</dt><dd>" + esc(a.wuensche || "–") + "</dd>" +
+          (a.bestellnr ? "<dt>Bestell-Nr.</dt><dd>" + esc(a.bestellnr) + "</dd>" : "") +
+          (a.sprache === "en" ? "<dt>Sprache</dt><dd>Englisch (antworte auf Englisch)</dd>" : "") +
+          (a.gratis_empfehlung ? "<dt>Preis</dt><dd>Gratis (Dankeschön für eine Empfehlung)</dd>" : "") +
+          (a.empfohlen_von ? "<dt>Empfohlen von</dt><dd>" + esc(a.empfohlen_von) + "</dd>" : "") +
+          (function () {
+            var kd = D.kunden.filter(function (k) { return k.email && k.email === a.email; })[0];
+            if (!kd || !kd.ref_link) return "";
+            var n = (kd.empfehlungen || []).length;
+            return '<dt>Empfehlungs-Link</dt><dd><a href="' + esc(kd.ref_link) + '" target="_blank" rel="noopener">' + esc(kd.ref_link.replace(/^https?:\/\//, "")) + "</a>" +
+              ' <button class="btn small ghost" data-kopier="' + esc(kd.ref_link) + '">Kopieren</button><br><span class="hint" style="margin:0">' + n + " von 3 Empfehlungen" +
+              (kd.gratis_offen ? " · " + kd.gratis_offen + " Gratis-Thumbnail offen (wird beim nächsten Einzel-Thumbnail automatisch abgezogen)" : "") + "</span></dd>";
+          })() +
           "<dt>Eingang</dt><dd>" + datum(a.eingang, true) + "</dd>" +
           (a.fotos.length ? "<dt>Fotos</dt><dd>" + a.fotos.map(function (f) { return '<a href="/dateien/' + a.id + "/" + esc(f) + '" target="_blank">' + esc(f) + "</a>"; }).join("<br>") + "</dd>" : "") +
         "</dl>" + (a.mail && a.mail.text ? '<details class="raw"><summary>Original-Mail</summary><pre>' + esc(a.mail.text) + "</pre></details>" : "") +
@@ -2261,7 +2279,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         (bundle ? "" : '<button class="btn small" id="a-neu">' + (D.einstellungen.ki_schluessel ? "Neue Ideen (KI)" : "Entwürfe neu planen") + "</button>") +
         (a.status !== "archiv" ? '<button class="btn small" id="a-archiv">Archivieren</button>' : "") +
         '<button class="btn small danger" id="a-weg">Löschen</button></div></div>' +
-      "</div>" + erfolgHtml(a);
+      "</div>" + erfolgHtml(a) + galerieHtml(a);
     if (notiz) $("#notiz-text").value = notiz;
     if (video !== null && $("#a-video")) $("#a-video").value = video;
   }
@@ -3421,8 +3439,27 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         '<button class="btn small sonar" id="a-fs">' + (er.fallstudie ? "Fallstudie aktualisieren" : "Als Fallstudie") + "</button></div>" : "") +
       "</div>";
   }
+  function galerieHtml(a) {
+    var fertig = a.entwuerfe.filter(function (e) { return e.stand; });
+    if (!fertig.length || !(a.gesendet || a.gmail_entwurf || a.geliefert)) return "";
+    var g = (D.bruecke.galerie || []).filter(function (x) { return x.auftrag === a.id; })[0];
+    return '<div class="card" style="margin-top:16px"><h3>Galerie auf deiner Website</h3>' +
+      '<p class="hint" style="margin:-4px 0 10px">Echte Arbeiten wirken stärker als Beispiele. Nur mit Erlaubnis: In der Liefer-Mail fragst du schon danach, der Kunde antwortet mit „Galerie: ja“.' +
+      (a.galerie_ok ? ' <b style="color:var(--green)">Hat Ja gesagt (' + datum(a.galerie_ok, true) + ").</b>" : "") + "</p>" +
+      '<div class="btns"><label class="check" style="margin:0"><input type="checkbox" id="a-gal-ok"' + (a.galerie_ok ? " checked" : "") + "> Kunde hat erlaubt, das Thumbnail zu zeigen</label>" +
+      (fertig.length > 1 ? '<select class="in" id="a-gal-var" style="width:auto">' + a.entwuerfe.map(function (e, n) { return e.stand ? '<option value="' + n + '">Bild ' + "ABC"[n] + "</option>" : ""; }).join("") + "</select>" : "") +
+      '<button class="btn small sonar" id="a-gal">' + (g ? "Galerie-Bild aktualisieren" : "In die Galerie") + "</button>" +
+      (g ? pill([g.online ? "Auf der Website" : "Bereit, noch nicht online", g.online ? "green" : "violet"]) : "") + "</div></div>";
+  }
   $("#sheet-body").addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.kopier) { Promise.resolve(kopieren(b.dataset.kopier)).then(function () { toast("Link kopiert."); }); return; }
+    if (b.id === "a-gal") {
+      if (!$("#a-gal-ok").checked) return toast("Bitte erst abhaken, dass der Kunde es erlaubt hat.");
+      laden(b, api("/api/galerie", { auftrag: offenerAuftrag, erlaubt: true, variante: $("#a-gal-var") ? +$("#a-gal-var").value : 0 }).then(neuerStand))
+        .then(function () { toast("Liegt in der Galerie. Unter Plan → Galerie kommt es auf die Website."); }).catch(fehler);
+      return;
+    }
     if (b.id === "a-video-los") return aktion("video", { url: $("#a-video").value }, b, $("#a-video").value ? "Video gespeichert. Gemessen wird einmal am Tag." : "Video-Link entfernt.");
     if (b.id === "a-fs") {
       if (!$("#a-fs-ok").checked) return toast("Bitte erst abhaken, dass der Kunde es erlaubt hat.");
@@ -3439,7 +3476,26 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
         (f ? '<button class="btn small ghost" data-fs-weg="' + f.id + '" aria-label="Fallstudie entfernen">×</button>' : "") + "</div>";
     }).join("") || '<div class="empty">Noch keine Videos verknüpft. Öffne einen gelieferten Auftrag und trag den Video-Link ein.</div>';
   }
+  function galerieZeichnen() {
+    var liste = D.bruecke.galerie || [], st = D.bruecke.website_stats || {};
+    $("#galerie-liste").innerHTML = liste.map(function (g) {
+      return '<div class="row static"><div class="main"><div class="title">' + esc(g.kanal || "–") + '</div><div class="meta">' + esc(g.titel || "") + (g.nische ? " · " + esc(g.nische) : "") + "</div></div>" +
+        '<div class="right">' + pill([g.online ? "Auf der Website" : "Bereit", g.online ? "green" : "violet"]) + "</div>" +
+        '<button class="btn small ghost" data-gal-weg="' + esc(g.id) + '" aria-label="Aus der Galerie nehmen">×</button></div>';
+    }).join("") || '<div class="empty">Noch leer. Öffne einen gelieferten Auftrag und tippe auf „In die Galerie“, sobald der Kunde es erlaubt hat.</div>';
+    $("#galerie-stats").textContent = "Echte Zahlen: " + (st.geliefert || 0) + " geliefert" + (st.lieferzeit_h ? ", im Schnitt " + Math.round(st.lieferzeit_h) + " Std." : "") + ((st.geliefert || 0) < 10 ? " (auf der Website ab 10)" : "");
+  }
   document.addEventListener("click", function (ev) {
+    var g = ev.target.closest && ev.target.closest("[data-gal-weg], [data-works-push]");
+    if (g) {
+      ev.stopPropagation();
+      if (g.dataset.galWeg) { if (confirm("Aus der Galerie nehmen? Auf der Website verschwindet es beim nächsten „Galerie auf die Website“.")) api("/api/galerie", { loeschen: g.dataset.galWeg }).then(neuerStand).catch(fehler); return; }
+      laden(g, api("/api/website/speichern", { works: true }).then(function (d) {
+        if (d.stand) neuerStand(d.stand);
+        toast("Galerie ist auf der Website. GitHub braucht 1 bis 2 Minuten.");
+      })).catch(fehler);
+      return;
+    }
     var b = ev.target.closest && ev.target.closest("[data-fs-weg], #erfolg-messen, [data-cases-push]"); if (!b) return;
     ev.stopPropagation();
     if (b.dataset.fsWeg) { if (confirm("Fallstudie entfernen? Auf der Website verschwindet sie beim nächsten „Auf der Website zeigen“.")) api("/api/fallstudie", { loeschen: b.dataset.fsWeg }).then(neuerStand).catch(fehler); return; }
@@ -3617,6 +3673,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     pflegeZeichnen();
     einnahmenZeichnen();
     erfolgeZeichnen();
+    galerieZeichnen();
     wetterEinsetzen();
     werkstattZeichnen();
     if (!$("#ideen").hidden || ersterStand) ideenZeichnen();

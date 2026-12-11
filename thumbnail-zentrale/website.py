@@ -220,6 +220,38 @@ def cases_setzen(inhalt, cases):
     return CASES_RE.sub(lambda m: js, inhalt, count=1)
 
 
+WORKS_RE = re.compile(r"window\.WORKS = \[.*?\];", re.S)
+STATS_RE = re.compile(r"window\.STATS = \{.*?\};", re.S)
+
+
+def _js_liste(daten):
+    # "]" gefolgt von ";" kann nur in einem Text vorkommen: maskieren, damit das Muster oben eindeutig bleibt
+    return json.dumps(daten, ensure_ascii=False).replace("</", "<\\/").replace("];", "]\\u003b").replace("};", "}\\u003b")
+
+
+def works_setzen(inhalt, works):
+    """Echte Kunden-Thumbnails (nur mit Erlaubnis) in die Galerie der Website schreiben."""
+    if not WORKS_RE.search(inhalt):
+        raise WebsiteFehler("Auf der Website fehlt der Platz für die Galerie (window.WORKS). Bitte die neueste Website-Version mergen.")
+    liste = []
+    for w in works[:8]:
+        if not re.fullmatch(r"data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+", w.get("bild") or ""):
+            continue
+        liste.append({"bild": w["bild"], "titel": str(w.get("titel") or "")[:80], "kanal": str(w.get("kanal") or "")[:60],
+                      "nische": str(w.get("nische") or "")[:30]})
+    js = "window.WORKS = " + _js_liste(liste) + ";"
+    return WORKS_RE.sub(lambda m: js, inhalt, count=1)
+
+
+def stats_setzen(inhalt, stats):
+    """Echte Zahlen (Lieferungen, Lieferzeit). Fehlt der Platz (alte Website), bleibt alles, wie es ist."""
+    if not STATS_RE.search(inhalt):
+        return inhalt
+    daten = {"geliefert": int(stats.get("geliefert") or 0), "lieferzeit_h": float(stats.get("lieferzeit_h") or 0)}
+    js = "window.STATS = " + json.dumps(daten) + ";"
+    return STATS_RE.sub(lambda m: js, inhalt, count=1)
+
+
 def reviews(inhalt):
     m = REVIEWS_RE.search(inhalt)
     if not m:

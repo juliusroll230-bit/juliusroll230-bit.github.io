@@ -38,3 +38,12 @@ Einstellungen → „🔔 Benachrichtigungen“. Die Zentrale meldet sich bei: n
 
 - **Jetzt dran** (oben in der Übersicht): alles, was dich gerade braucht, Wichtiges (rot) zuerst, mit Knopf direkt zur richtigen Stelle. Dieselbe Liste schickt dir der Melder.
 - **Drehbuch** (eigener Reiter, am Handy „Antworten“): für jede Situation mit Kunden, vom „Ja, gern“ bis zur Kündigung, was du tust und eine fertige Antwort zum Kopieren. Oben den Namen des Kunden eintragen, dann steht er in den Texten. Preise kommen aus den Einstellungen. Die Texte stehen in `web/index.html` im Block `var DB = [`.
+
+## Neue Website: Galerie, Empfehlungen, Englisch
+
+- **Bestell-Mails von der Website** haben jetzt eine Bestell-Nr. (TF-…). Englische Kunden schicken „Request: …“; die Zentrale liest das genauso und zeigt im Auftrag „Sprache: Englisch“. Antworte dann auf Englisch (Drehbuch-Texte übersetzen lassen).
+- **„Passt“**: Die Liefer-Mail erklärt in 3 Schritten „Testen & Vergleichen“. Antwortet der Kunde nur „Passt, danke!“, gilt das als zufrieden, nicht als Änderungswunsch. Die KI baut dann nichts um.
+- **Galerie**: Die Liefer-Mail fragt, ob du das Thumbnail zeigen darfst. Antwort „Galerie: ja“ merkt sich die Zentrale und meldet sich bei dir. Im Auftrag auf **In die Galerie**, dann unter **Plan → Galerie → Galerie auf die Website**. Ab 3 echten Arbeiten stehen sie ganz oben, ab 4 ersetzen sie die Beispiel-Designs.
+- **Empfehlungen**: Jeder Kunde hat einen festen Link (steht im Auftrag und automatisch in der Liefer-Mail). Bestellt ein neuer Kunde über den Link, bekommt der Werber sein nächstes Einzel-Thumbnail gratis, höchstens 3-mal. Das zieht die Zentrale selbst ab, für das Gratis-Thumbnail gibt es keine Rechnung.
+- **Echte Zahlen**: Mit jedem „Auf die Website“ (Galerie oder Ergebnisse) schreibt die Zentrale die Zahl der Lieferungen und die durchschnittliche Lieferzeit mit. Die Website zeigt die Leiste erst ab 10 Lieferungen.
+- Hast du die Liefer-Vorlage nie geändert, ist die neue schon drin. Eigene Texte bleiben. Neue Platzhalter: `{empfehlungslink}`, `{varianten_satz}`.

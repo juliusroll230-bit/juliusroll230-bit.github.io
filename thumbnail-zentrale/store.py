@@ -113,9 +113,17 @@ STANDARD = {
         "direkt_senden": True,        # Knopf "Jetzt senden" zeigen (sonst nur Gmail-Entwurf)
         "liefer_text": (
             "Hallo {vorname},\n\n"
-            "hier ist dein fertiges Thumbnail{thema_satz}. Du kannst es direkt bei YouTube hochladen.\n\n"
+            "hier ist dein fertiges Thumbnail{thema_satz}. Im Anhang findest du {varianten_satz}.\n\n"
+            "So testest du sie bei YouTube:\n"
+            "1. YouTube Studio öffnen und dein Video anklicken.\n"
+            "2. Beim Thumbnail auf „Testen & Vergleichen“ gehen und beide Varianten hochladen.\n"
+            "3. Nach ein paar Tagen zeigt dir YouTube den Gewinner. Der bleibt drin.\n\n"
+            "Passt alles? Dann antworte einfach mit „Passt“. Wenn du noch etwas geändert haben möchtest, schreib mir kurz, was.\n\n"
             "{zahlung}"
-            "Wenn du noch etwas geändert haben möchtest, antworte einfach auf diese Mail.\n\n"
+            "Darf ich das Thumbnail auf meiner Website als Beispiel zeigen? Dann schreib „Galerie: ja“ in deine Antwort. "
+            "Wenn nicht, ist das völlig okay.\n\n"
+            "Kleines Dankeschön: Für jeden neuen Kunden, der über deinen Link bestellt, bekommst du ein Thumbnail gratis (bis zu 3). "
+            "Dein Link: {empfehlungslink}\n\n"
             "Viele Grüße\n{dein_name}"
         ),
         "starter_text": (
@@ -194,6 +202,13 @@ STANDARD = {
     "migration": {},
 }
 
+ALTER_LIEFER_TEXT = (
+    "Hallo {vorname},\n\n"
+    "hier ist dein fertiges Thumbnail{thema_satz}. Du kannst es direkt bei YouTube hochladen.\n\n"
+    "{zahlung}"
+    "Wenn du noch etwas geändert haben möchtest, antworte einfach auf diese Mail.\n\n"
+    "Viele Grüße\n{dein_name}"
+)
 ALTE_ANTWORT = ("danke für deine Bestellung{thema_satz}! Im Anhang findest du drei erste Entwürfe (A, B und C).")
 
 _lock = threading.RLock()
@@ -224,6 +239,10 @@ def _laden():
         if ALTE_ANTWORT in e.get("antwort_text", ""):  # alte Standard-Vorlage (3 Entwürfe) auf neue umstellen
             e["antwort_text"] = STANDARD["einstellungen"]["antwort_text"]
         mig = _state.setdefault("migration", {})
+        if not mig.get("liefer_v2"):  # neue Liefer-Mail: YouTube-Anleitung, „Passt“, Galerie-Frage, Empfehlungs-Link
+            if (e.get("liefer_text") or "").strip() == ALTER_LIEFER_TEXT.strip():
+                e["liefer_text"] = STANDARD["einstellungen"]["liefer_text"]
+            mig["liefer_v2"] = True
         if not mig.get("nachfassen_4"):  # neuer Plan: genau eine Nachfrage nach 4 Tagen (alter Standard war 6)
             if e.get("nachfassen_tage") == 6:
                 e["nachfassen_tage"] = 4

@@ -94,6 +94,7 @@ def foto_speichern(a_id, name, daten):
 
 
 EXTRA_FELDER = ("stil", "bildtext", "plattform", "slogan", "upload_tage")
+BESTELL_FELDER = ("ref", "bestellnr", "sprache")  # kommen nur aus dem Website-Formular
 
 
 def abo_im_monat(s, email, monat=None):
@@ -122,7 +123,7 @@ def auftrag_anlegen(b, quelle="manuell", mail_info=None, bilder=(), im_hintergru
             "id": a_id, "eingang": (mail_info or {}).get("datum") or store.jetzt(), "quelle": quelle,
             "name": b.get("name", ""), "kanal": b.get("kanal", ""), "email": b.get("email", ""),
             "paket": paket, "thema": b.get("thema", ""), "wuensche": b.get("wuensche", ""),
-            **{k: b.get(k, "") for k in EXTRA_FELDER},
+            **{k: b.get(k, "") for k in EXTRA_FELDER + BESTELL_FELDER},
             "mail": {k: (mail_info or {}).get(k, "") for k in ("message_id", "references", "betreff", "text")},
             "fotos": fotos, "entwuerfe": [{"entwurf": e, "stand": 0} for e in entwuerfe],
             "status": "neu", "bezahlt": False, "aenderungen": [], "gmail_entwurf": "", "geliefert": "",
@@ -143,6 +144,7 @@ def auftrag_anlegen(b, quelle="manuell", mail_info=None, bilder=(), im_hintergru
                 if limit and n_monat > limit:
                     a["ueber_limit"] = True
                     store.ereignis(s, f"Achtung: {a['kanal'] or a['email']} hat diesen Monat schon {n_monat} von {limit} Abo-Thumbnails bestellt.", a_id)
+            extras.empfehlung_buchen(s, a)  # Empfehlungs-Link: Werber bekommt ein Gratis-Thumbnail, Bonus einlösen
         lead = next((l for l in s.get("leads", []) if a["email"] and l.get("email") == a["email"]), None)
         if lead:  # ein angeschriebener Creator bestellt: Akquise hat geklappt
             lead["status"] = "kunde"
@@ -296,6 +298,7 @@ def antwort_text(s, a, vorlage=None):
                                         preis_einzel=_zahl(e.get("preis_einzel")), preis_abo=_zahl(e.get("preis_abo")),
                                         preis_starter=_zahl(e.get("preis_starter")), preis_abo_starter=_zahl(e.get("preis_abo_starter")),
                                         abo_limit=_zahl(e.get("abo_limit")),
+                                        empfehlungslink=extras.empfehlungslink(s, a.get("email")) or e.get("website_url", ""),
                                         monat=MONATE[dt.date.today().month - 1] + " " + str(dt.date.today().year))
     except (KeyError, IndexError, ValueError):
         return vorlage
@@ -364,6 +367,8 @@ def rechnung_fuer_auftrag(a_id):
         if not r:
             if a["paket"] in ("Gratis-Probe", "Monats-Abo"):
                 raise ValueError("Für eine Gratis-Probe oder ein Abo-Thumbnail gibt es keine Einzelrechnung.")
+            if a.get("gratis_empfehlung"):
+                raise ValueError("Dieses Thumbnail ist ein Gratis-Dankeschön für eine Empfehlung, dafür gibt es keine Rechnung.")
             if a["paket"] == "Kanal-Starter-Paket":
                 posten = "Kanal-Starter-Paket (Profilbild, Banner, Thumbnail-Vorlage, Endcard)"
             else:
@@ -394,7 +399,7 @@ def gmail_entwurf(a_id, nummern=None, text=None, betreff=None, extra=(), senden=
         with open(png_pfad(a_id, n), "rb") as f:
             anhaenge.append((f"thumbnail-{slug}-{VARIANTEN[n]}.png", f.read()))
     r = None
-    if mit_rechnung and a["paket"] not in ("Monats-Abo", "Gratis-Probe"):
+    if mit_rechnung and a["paket"] not in ("Monats-Abo", "Gratis-Probe") and not a.get("gratis_empfehlung"):
         r = rechnung_fuer_auftrag(a_id)
         with open(os.path.join(store.RECHNUNGEN, f"{r['nr']}.pdf"), "rb") as f:
             anhaenge.append((f"Rechnung-{r['nr']}.pdf", f.read()))
@@ -518,8 +523,8 @@ def mail_pruefen():
                     b = planer.bestellung_lesen(m["betreff"], m["text"], m["von_name"], m["von_mail"])
                     auftrag_anlegen(b, "gmail", m, m["bilder"])
                 else:
-                    a_id = kunden_antwort(m)
-                    if a_id:
+                    a_id, ist_wunsch = kunden_antwort(m)
+                    if a_id and ist_wunsch:
                         wuensche.append((a_id, mail.ohne_zitat(m["text"])))
                     else:
                         with store.aendern() as s2:
@@ -559,11 +564,13 @@ def mail_pruefen():
 
 
 def kunden_antwort(m):
-    """Antwort eines Kunden: als Änderungswunsch an seinen neuesten offenen Auftrag hängen."""
+    """Antwort eines Kunden an seinen neuesten offenen Auftrag hängen.
+    Gibt (auftrag_id, ist_aenderungswunsch) zurück, oder ("", False), wenn es keinen Auftrag gibt.
+    „Passt, danke!“ ist kein Änderungswunsch, „Galerie: ja“ merkt sich die Erlaubnis für die Website."""
     with store.aendern() as s:
         kandidaten = [a for a in s["auftraege"] if a["email"] == m["von_mail"] and a["status"] != "archiv"]
         if not kandidaten:
-            return ""
+            return "", False
         a = kandidaten[0]
         text = mail.ohne_zitat(m["text"]) or "(ohne Text)"
         neue_fotos = [foto_speichern(a["id"], n, d) for n, d in m["bilder"]]
@@ -571,9 +578,18 @@ def kunden_antwort(m):
         a["aenderungen"].append({"zeit": m["datum"], "von": "kunde", "text": text, "fotos": neue_fotos})
         a["mail"]["message_id"] = m["message_id"] or a["mail"].get("message_id", "")
         a["mail"]["references"] = m.get("references", "")
+        wer = a["kanal"] or a["email"]
+        if extras.galerie_erlaubt(text) and not a.get("galerie_ok"):
+            a["galerie_ok"] = store.jetzt()
+            store.ereignis(s, f"{wer} erlaubt, das Thumbnail auf deiner Website zu zeigen. Im Auftrag auf „In die Galerie“ tippen.", a["id"])
+        geliefert = a.get("gesendet") or a.get("gmail_entwurf") or a.get("geliefert")
+        if geliefert and not neue_fotos and extras.ist_zufrieden(text):
+            a["zufrieden"] = store.jetzt()
+            store.ereignis(s, f"{wer} ist zufrieden: „{text[:80]}“", a["id"])
+            return a["id"], False
         a["status"] = "aenderung"
-        store.ereignis(s, f"Antwort von {a['kanal'] or a['email']}: „{text[:80]}“", a["id"])
-        return a["id"]
+        store.ereignis(s, f"Antwort von {wer}: „{text[:80]}“", a["id"])
+        return a["id"], True
 
 
 def abos_aufraeumen():
@@ -731,7 +747,7 @@ def stand():
     for g in GEHEIM:
         e[g] = "••••" if e.get(g) else ""
     return {
-        "einstellungen": e, "auftraege": s["auftraege"], "kunden": s["kunden"], "verlauf": s["verlauf"][:60],
+        "einstellungen": e, "auftraege": s["auftraege"], "kunden": [dict(k, ref_link=extras.empfehlungslink(s, k.get("email"))) for k in s["kunden"]], "verlauf": s["verlauf"][:60],
         "zahlungen": s.get("zahlungen", [])[:300],
         "ausgaben": s.get("ausgaben", [])[:300],
         "leads": [dict(l, weg=kontakt.weg_fuer(l)[0], weg_grund=kontakt.weg_fuer(l)[1], dm=kontakt.dm_ziel(l),
@@ -783,11 +799,13 @@ def website_speichern(d):
     config, texte, bilder = d.get("config") or {}, d.get("texte") or {}, d.get("bilder") or {}
     bewertungen = (store.lesen().get("plan") or {}).get("bewertungen") or [] if d.get("reviews") else None
     cases = extras.cases_fuer_website(store.lesen()) if d.get("cases") else None
-    if not (config or texte or bilder or bewertungen is not None or cases is not None):
+    works = extras.works_fuer_website(store.lesen()) if d.get("works") else None
+    stats = extras.stats_fuer_website(store.lesen()) if cases is not None or works is not None else None
+    if not (config or texte or bilder or bewertungen is not None or cases is not None or works is not None):
         raise ValueError("Keine Änderungen.")
     teile = ([f"{len(config)} Einstellung(en)"] if config else []) + ([f"{len(texte)} Text(e)"] if texte else []) + \
             ([f"{len(bilder)} Bild(er)"] if bilder else []) + (["Bewertungen"] if bewertungen is not None else []) + \
-            (["Ergebnisse"] if cases is not None else [])
+            (["Ergebnisse"] if cases is not None else []) + (["Galerie"] if works is not None else [])
     for versuch in range(2):
         inhalt, sha = website.laden(token, repo, branch, datei)
         neu = website.config_setzen(inhalt, config) if config else inhalt
@@ -798,6 +816,10 @@ def website_speichern(d):
             neu = website.reviews_setzen(neu, bewertungen)
         if cases is not None:
             neu = website.cases_setzen(neu, cases)
+        if works is not None:
+            neu = website.works_setzen(neu, works)
+        if stats is not None:
+            neu = website.stats_setzen(neu, stats)
         try:
             commit = website.speichern(token, repo, branch, datei, neu, sha, "Website-Editor: " + ", ".join(teile) + " geändert")
             break
@@ -813,6 +835,10 @@ def website_speichern(d):
         if cases is not None:
             for f in s.get("fallstudien", []):
                 f["online"] = bool(f.get("erlaubt"))
+        if works is not None:
+            online = {w["bild"] for w in works}
+            for g in s.get("galerie", []):
+                g["online"] = g.get("bild") in online
         store.ereignis(s, "Website geändert: " + ", ".join(teile))
     return dict(website.lesen(neu), sha=commit, url=store.lesen()["einstellungen"]["website_url"], stand=stand())
 
@@ -913,6 +939,13 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/api/website/bild/([\w\-]+)$", p)
         if m:
             src = website.bild_daten(website_cache.get("inhalt", ""), m.group(1))
+            if re.fullmatch(r"[\w\-/]+\.(webp|jpe?g|png)", src or ""):  # Bild liegt als Datei auf der Website
+                basis = (store.lesen()["einstellungen"].get("website_url") or "").rstrip("/")
+                self.send_response(302)
+                self.send_header("Location", basis + "/" + src)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             if not src.startswith("data:"):
                 return self._senden(404, {"fehler": "nicht gefunden"})
             kopf, daten = src.split(",", 1)
@@ -1117,6 +1150,19 @@ class Handler(BaseHTTPRequestHandler):
             n = max(0, min(2, int(d.get("variante") or 0)))
             bild = png_pfad(a_id, n)
             extras.fallstudie_anlegen(a_id, n, bool(d.get("erlaubt")), bild if os.path.isfile(bild) else "")
+            return self._senden(200, stand())
+        if p == "/api/galerie":  # echtes Kunden-Thumbnail in die Website-Galerie (nur mit Erlaubnis)
+            d = self._json()
+            if d.get("loeschen"):
+                with store.aendern() as s:
+                    s["galerie"] = [g for g in s.get("galerie", []) if g["id"] != d["loeschen"]]
+                return self._senden(200, stand())
+            a_id = str(d.get("auftrag") or "")
+            if not store.auftrag(store.lesen(), a_id):
+                raise ValueError("Auftrag nicht gefunden.")
+            n = max(0, min(2, int(d.get("variante") or 0)))
+            bild = png_pfad(a_id, n)
+            extras.galerie_anlegen(a_id, n, bool(d.get("erlaubt")), bild if os.path.isfile(bild) else "")
             return self._senden(200, stand())
         if p == "/api/melder/test":  # Test-Meldung aufs Handy / in die Mail
             melder.testen()

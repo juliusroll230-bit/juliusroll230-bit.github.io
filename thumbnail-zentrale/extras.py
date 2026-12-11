@@ -7,6 +7,7 @@ oder aus der YouTube-API, nie geschätzt, außer wo es ausdrücklich „Schätzu
 import base64
 import calendar
 import datetime as dt
+import hashlib
 import html
 import io
 import re
@@ -313,14 +314,14 @@ def im_hintergrund():
         traceback.print_exc()
 
 
-def _bild_klein(pfad):
+def _bild_klein(pfad, groesse=(480, 270), qualitaet=72):
     """Thumbnail für die Website verkleinern (JPEG, 480 px breit), als data-URL."""
     from PIL import Image
     with Image.open(pfad) as im:
         im = im.convert("RGB")
-        im.thumbnail((480, 270))
+        im.thumbnail(groesse)
         puffer = io.BytesIO()
-        im.save(puffer, "JPEG", quality=72, optimize=True, progressive=True)
+        im.save(puffer, "JPEG", quality=qualitaet, optimize=True, progressive=True)
     return "data:image/jpeg;base64," + base64.b64encode(puffer.getvalue()).decode("ascii")
 
 
@@ -344,6 +345,120 @@ def fallstudie_anlegen(auftrag_id, variante, erlaubt, bild_pfad):
 def cases_fuer_website(s):
     return [{"kanal": f["kanal"], "thema": f["thema"], "plus": f["plus"], "tage": f["tage"], "bild": f.get("bild", "")}
             for f in s.get("fallstudien", []) if f.get("erlaubt")][:6]
+
+
+# ======================= Galerie (echte Kundenarbeiten, nur mit Erlaubnis) =======================
+GALERIE_MAX = 8
+
+
+def galerie_anlegen(auftrag_id, variante, erlaubt, bild_pfad):
+    if not erlaubt:
+        raise ValueError("Bitte erst abhaken, dass der Kunde erlaubt hat, das Thumbnail zu zeigen.")
+    if not bild_pfad:
+        raise ValueError("Zu dieser Variante gibt es noch kein fertiges Bild.")
+    bild = _bild_klein(bild_pfad, (960, 540), 80)
+    with store.aendern() as s:
+        a = store.auftrag(s, auftrag_id)
+        if not a:
+            raise ValueError("Auftrag nicht gefunden.")
+        liste = s.setdefault("galerie", [])
+        liste[:] = [g for g in liste if g["auftrag"] != auftrag_id]
+        liste.insert(0, {"id": store.neue_id(), "auftrag": auftrag_id, "kanal": a.get("kanal") or a.get("name") or "",
+                         "titel": a.get("video_titel") or a.get("thema") or "", "nische": a.get("stil") or "",
+                         "variante": variante, "bild": bild, "erlaubt": True, "online": False, "angelegt": store.jetzt()})
+        del liste[GALERIE_MAX * 2:]
+        store.ereignis(s, f"In die Galerie gelegt: {a.get('kanal') or a.get('email')}. Unter Plan → Galerie kommt es auf die Website.", auftrag_id)
+
+
+def works_fuer_website(s):
+    return [{"bild": g["bild"], "titel": g.get("titel", ""), "kanal": g.get("kanal", ""), "nische": g.get("nische", "")}
+            for g in s.get("galerie", []) if g.get("erlaubt") and g.get("bild")][:GALERIE_MAX]
+
+
+def _zeit(t):
+    try:
+        z = dt.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+        return z if z.tzinfo else z.replace(tzinfo=dt.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def stats_fuer_website(s):
+    """Echte Zahlen für die Vertrauens-Leiste der Website (erscheint dort erst ab 10 Lieferungen)."""
+    geliefert = [a for a in s.get("auftraege", []) if a.get("geliefert")]
+    stunden = []
+    for a in geliefert:
+        von, bis = _zeit(a.get("eingang")), _zeit(a.get("geliefert"))
+        if von and bis and 0 < (bis - von).total_seconds() < 14 * 86400:
+            stunden.append((bis - von).total_seconds() / 3600)
+    return {"geliefert": len(geliefert), "lieferzeit_h": round(sum(stunden) / len(stunden), 1) if stunden else 0}
+
+
+# ======================= Empfehlungen (eigener Link, Gratis-Thumbnail, höchstens 3) =======================
+EMPFEHLUNG_MAX = 3
+
+
+def ref_code(email):
+    """Fester Code pro Kunde, damit derselbe Link immer gilt (kein Speichern nötig)."""
+    email = (email or "").strip().lower()
+    return hashlib.sha1(("thumbforge:" + email).encode()).hexdigest()[:6] if email else ""
+
+
+def empfehlungslink(s, email):
+    code = ref_code(email)
+    url = (s["einstellungen"].get("website_url") or "").rstrip("/")
+    return f"{url}/?ref={code}" if code and url else ""
+
+
+def empfehlung_buchen(s, a):
+    """Bei jeder neuen Bestellung: Kam sie über einen Empfehlungs-Link, bekommt der Werber ein Gratis-Thumbnail
+    gut (höchstens 3 Neukunden). Hat der Besteller selbst eins gut, wird dieses Einzel-Thumbnail gratis."""
+    email = a.get("email") or ""
+    code = (a.get("ref") or "").lower()
+    name = a.get("kanal") or a.get("name") or email
+    if code and email:
+        werber = next((k for k in s.get("kunden", []) if k.get("email") and k["email"] != email and ref_code(k["email"]) == code), None)
+        if werber:
+            liste = werber.setdefault("empfehlungen", [])
+            wer = werber.get("kanal") or werber.get("name") or werber["email"]
+            neukunde = sum(1 for x in s.get("auftraege", []) if x.get("email") == email) <= 1
+            if not neukunde or email in [x.get("email") for x in liste]:
+                store.ereignis(s, f"{name} kam über den Empfehlungs-Link von {wer}, ist aber kein Neukunde. Kein Bonus.", a["id"])
+            elif len(liste) >= EMPFEHLUNG_MAX:
+                store.ereignis(s, f"{name} kam über {wer}. {wer} hat schon {EMPFEHLUNG_MAX} Empfehlungen, also kein weiterer Bonus.", a["id"])
+            else:
+                liste.append({"email": email, "kanal": a.get("kanal", ""), "datum": store.jetzt()})
+                werber["gratis_offen"] = int(werber.get("gratis_offen") or 0) + 1
+                a["empfohlen_von"] = werber["email"]
+                store.ereignis(s, f"Empfehlung: {name} kam über {wer}. {wer} bekommt dafür das nächste Thumbnail gratis "
+                                  f"({len(liste)} von {EMPFEHLUNG_MAX}).", a["id"])
+    k = next((k for k in s.get("kunden", []) if email and k.get("email") == email), None)
+    if k and int(k.get("gratis_offen") or 0) > 0 and a.get("paket") == "Einzel-Thumbnail":
+        k["gratis_offen"] = int(k["gratis_offen"]) - 1
+        a["gratis_empfehlung"] = True
+        store.ereignis(s, f"{name}: Dieses Thumbnail ist gratis (Dankeschön für eine Empfehlung). Es gibt keine Rechnung.", a["id"])
+
+
+# ======================= Antworten auf die Liefer-Mail =======================
+GALERIE_JA_RE = re.compile(r"(galerie|gallery)\s*[:=\-]?\s*(ja|yes|ok|okay|gerne|klar|sure)\b|"
+                           r"darfst\s+(du\s+)?(es|das|ihn|sie|die)\s+(gerne\s+|ruhig\s+)?(zeigen|posten|nutzen)", re.I)
+ZUFRIEDEN_RE = re.compile(r"^\W*(passt|perfekt|super|top|mega|klasse|geil|stark|nice|cool|sieht\s+(echt\s+|richtig\s+|sehr\s+)?"
+                          r"(gut|super|top|mega|klasse)\s+aus|gefällt\s+mir|danke|vielen\s+dank|dankeschön|ok|okay|alles\s+gut|"
+                          r"thanks|thank\s+you|perfect|looks\s+(great|good)|great|love\s+it)\b", re.I)
+AENDERUNG_RE = re.compile(r"\b(aber|nur\s+noch|ändern|änder|anders|größer|grösser|kleiner|statt|könntest|kannst\s+du|"
+                          r"farbe|schrift|text|bild|nochmal|noch\s+mal|change|could\s+you|can\s+you|but|instead|bigger|smaller)\b", re.I)
+
+
+def galerie_erlaubt(text):
+    return bool(GALERIE_JA_RE.search(text or ""))
+
+
+def ist_zufrieden(text):
+    """Kurze Freigabe wie „Passt, danke!“: kein Änderungswunsch, die KI soll nichts umbauen."""
+    t = GALERIE_JA_RE.sub(" ", text or "").strip(" \n.,!-")
+    if not t:
+        return galerie_erlaubt(text)
+    return len(t) <= 160 and bool(ZUFRIEDEN_RE.search(t)) and not AENDERUNG_RE.search(t)
 
 
 # ======================= Ideen-Funk =======================
@@ -469,6 +584,8 @@ def bruecke(s, k):
         "monatsziel": monatsziel(s, k.get("einnahmen_monat") or 0), "einnahmen": einnahmen(s),
         "wetter": wetter, "pflege": pflege_faellig(s, wetter), "erfolge": erfolge,
         "fallstudien": [dict(f, bild=bool(f.get("bild"))) for f in s.get("fallstudien", [])],
+        "galerie": [dict(g, bild=bool(g.get("bild"))) for g in s.get("galerie", [])],
+        "website_stats": stats_fuer_website(s),
         "ideen": s.get("ideen", [])[:200], "quoten": vorlagen_quoten(s),
         "radar_naechster": _naechster_scan(s),
         "geliefert_gesamt": sum(1 for a in s["auftraege"] if a.get("geliefert")),
