@@ -23,6 +23,8 @@ STANDARD = {
         "preis_starter": 19,          # Kanal-Starter-Paket (Logo, Banner, Thumbnail-Vorlage, Endcard)
         "preis_abo_starter": 29,      # erster Abo-Monat nach einem Starter-Paket
         "abo_limit": 10,              # Thumbnails pro Monat im Abo
+        "preis_mini": 9,              # Mini-Abo pro Monat
+        "mini_limit": 2,              # Thumbnails pro Monat im Mini-Abo
         "varianten": 2,               # Varianten pro Thumbnail (für YouTube "Testen & Vergleichen")
         "korrekturen_einzel": 1,
         "korrekturen_abo": 2,

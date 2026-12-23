@@ -187,6 +187,31 @@ def main():
     assert wunsch is True and store.auftrag(store.lesen(), a_id)["status"] == "aenderung"
     assert server.kunden_antwort(dict(m, von_mail="fremd@example.com")) == ("", False)
 
+    # Mini-Abo: läuft wie ein Abo, aber mit eigenem Preis und Limit
+    schritt("4b", "Bestellung aus dem Cockpit: Mini-Abo mit Video-Link, 9 € und 2 Stück im Monat")
+    mail_mini = ("Anfrage: Mini-Abo für youtube.com/@mini",
+                 "Hi Julius,\n\nich möchte gerne das Mini-Abo (9 € pro Monat) bestellen.\n\nName: Mia\nKanal: youtube.com/@mini\n"
+                 "Video-Link: https://www.youtube.com/watch?v=abcdefghijk\nVideotitel: 24 Stunden im Baumhaus\nThema: [worum geht's, ein Satz]")
+    assert planer.ist_bestellung(mail_mini[0]) and planer.ist_bestellung("Request: Mini Plan for x")
+    b = planer.bestellung_lesen(*mail_mini, "Mia", "mia@example.com")
+    assert b["paket"] == "Mini-Abo" and "watch?v=abcdefghijk" in b["wuensche"] and b["thema"] == "24 Stunden im Baumhaus", b
+    vorher = server.kennzahlen(store.lesen())["abo_umsatz"]
+    a1 = server.auftrag_anlegen(b)
+    s = store.lesen()
+    k = store.kunde_fuer(s, "mia@example.com")
+    assert store.auftrag(s, a1)["paket"] == "Monats-Abo" and k["abo_art"] == "mini" and k["abo_status"] == "angefragt", k
+    assert server.abo_konditionen(k, s["einstellungen"]) == ("Mini-Abo", 9.0, 2)
+    assert server.abo_konditionen({}, s["einstellungen"]) == ("Monats-Abo", 35.0, 10)
+    r = server.abo_rechnung("mia@example.com")
+    assert r["betrag"] == 9 and "Mini-Abo" in r["posten"] and "bis zu 2" in r["posten"], r
+    with store.aendern() as s:
+        store.kunde_fuer(s, "mia@example.com")["abo_status"] = "aktiv"
+    assert server.kennzahlen(store.lesen())["abo_umsatz"] == vorher + 9
+    a2 = server.auftrag_anlegen(dict(b, paket="Einzel-Thumbnail", thema="Zweites"))
+    a3 = server.auftrag_anlegen(dict(b, paket="Einzel-Thumbnail", thema="Drittes"))
+    s = store.lesen()
+    assert not store.auftrag(s, a2).get("ueber_limit") and store.auftrag(s, a3)["ueber_limit"], "Limit im Mini-Abo ist 2"
+
     # 5) Galerie + echte Zahlen
     schritt(5, "Galerie nur mit Erlaubnis, Zahlen echt")
     try:
