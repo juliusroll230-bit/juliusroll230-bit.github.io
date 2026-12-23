@@ -940,7 +940,7 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
     <div class="card"><div class="list" id="lead-liste"></div></div>
     <div class="card auswertung" style="margin-top:16px"><h2>Auswertung</h2><div id="auswertung"></div></div>
     <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;color:var(--text)">Sperrliste <span class="hint" id="sperr-anzahl"></span></summary><div class="list" id="sperrliste" style="margin-top:10px"></div><p class="hint">Wer „nein“ sagt oder „Will keinen Kontakt“ bekommt, landet hier. Das Radar schlägt diese Kanäle nie wieder vor.</p></details>
-    <p class="hint" style="margin-top:14px">Die App sendet nie selbst. DACH-Kanäle bekommen nur Direktnachrichten (E-Mail-Werbung ohne Einwilligung ist dort verboten). E-Mails gibt es nur für Kanäle aus USA, Kanada und Australien mit öffentlicher Geschäftsadresse, immer mit Abmelde-Zeile und deiner Anschrift. Genau eine Nachfrage nach ein paar Tagen, danach ist Schluss.</p>
+    <p class="hint" style="margin-top:14px">Die App sendet nie selbst. Für DACH-Kanäle gibt es keine E-Mails (Werbung ohne Einwilligung ist dort verboten). Auch kalte Werbe-DMs können abgemahnt werden (OLG Hamm, 18 U 154/22). Am sichersten: Cockpit-Link posten und nur Leuten antworten, die zuerst schreiben. E-Mails gibt es nur für Kanäle aus USA, Kanada und Australien mit öffentlicher Geschäftsadresse, immer mit Abmelde-Zeile und deiner Anschrift. Genau eine Nachfrage nach ein paar Tagen, danach ist Schluss.</p>
   </section>
 
   <!-- RADAR -->
@@ -1115,6 +1115,10 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
           <div class="row-fields">
             <label class="f"><span>Kanal-Starter-Paket (€)</span><input class="in" name="preis_starter" type="number" step="0.01" min="0"></label>
             <label class="f"><span>Erster Abo-Monat danach (€)</span><input class="in" name="preis_abo_starter" type="number" step="0.01" min="0"></label>
+          </div>
+          <div class="row-fields">
+            <label class="f"><span>Mini-Abo (€)</span><input class="in" name="preis_mini" type="number" step="0.01" min="0"></label>
+            <label class="f"><span>Thumbnails pro Monat im Mini-Abo</span><input class="in" name="mini_limit" type="number" min="1" max="100"></label>
           </div>
           <div class="row-fields">
             <label class="f"><span>Thumbnails pro Monat im Abo</span><input class="in" name="abo_limit" type="number" min="0" max="100"></label>
@@ -1307,7 +1311,7 @@ body.aus *, body.aus *::before, body.aus *::after { animation: none !important; 
 <section class="sheet" id="neu" hidden role="dialog" aria-modal="true" aria-labelledby="neu-title" style="width:min(560px,calc(100vw - 32px))">
   <div class="sheet-head"><h2 id="neu-title">Neuer Auftrag</h2><button class="x" data-neu-close aria-label="Schließen">×</button></div>
   <form class="sheet-body" id="neu-form">
-    <div class="seg" style="margin-bottom:16px" id="neu-paket"><button type="button" aria-pressed="true" data-p="Einzel-Thumbnail">Einzel</button><button type="button" aria-pressed="false" data-p="Monats-Abo">Abo</button><button type="button" aria-pressed="false" data-p="Kanal-Starter-Paket">Starter-Paket</button><button type="button" aria-pressed="false" data-p="Gratis-Probe">Gratis-Probe</button></div>
+    <div class="seg" style="margin-bottom:16px" id="neu-paket"><button type="button" aria-pressed="true" data-p="Einzel-Thumbnail">Einzel</button><button type="button" aria-pressed="false" data-p="Monats-Abo">Abo</button><button type="button" aria-pressed="false" data-p="Mini-Abo">Mini-Abo</button><button type="button" aria-pressed="false" data-p="Kanal-Starter-Paket">Starter-Paket</button><button type="button" aria-pressed="false" data-p="Gratis-Probe">Gratis-Probe</button></div>
     <div class="row-fields">
       <label class="f"><span>Name</span><input class="in" name="name"></label>
       <label class="f"><span>Kanal</span><input class="in" name="kanal"></label>
@@ -1629,8 +1633,8 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
       var faellig = kd.abo_status === "aktiv" && (!kd.bezahlt_bis || kd.bezahlt_bis <= heute);
       var bald = kd.abo_status === "aktiv" && !faellig && kd.bezahlt_bis && new Date(kd.bezahlt_bis) - new Date() < 4 * 864e5;
       var offeneAbo = D.rechnungen.filter(function (r) { return r.abo && r.email === kd.email && !r.bezahlt && !r.storniert; })[0];
-      var lim = Number(D.einstellungen.abo_limit) || 0;
-      var infos = [esc(kd.email), monatAnz + (lim ? " / " + lim : "") + " Thumbnails diesen Monat" + (lim && monatAnz > lim ? " ⚠︎" : "")];
+      var mini = kd.abo_art === "mini", lim = Number(mini ? D.einstellungen.mini_limit : D.einstellungen.abo_limit) || 0;
+      var infos = [esc(kd.email), mini ? "Mini-Abo" : "Monats-Abo", monatAnz + (lim ? " / " + lim : "") + " Thumbnails diesen Monat" + (lim && monatAnz > lim ? " ⚠︎" : "")];
       if (kd.bezahlt_bis) infos.push((kd.kuendigt_zum ? "läuft bis " : "verlängert sich am ") + tag(kd.kuendigt_zum || kd.bezahlt_bis));
       if (offeneAbo) infos.push("Rechnung " + esc(offeneAbo.nr) + " offen");
       return '<div class="row static fade-in" style="flex-wrap:wrap"><div class="main"><div class="title">' + esc(kd.kanal || kd.name || kd.email) + '</div><div class="meta">' + infos.join(" · ") + "</div></div>" +
@@ -2233,7 +2237,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     body.innerHTML =
       (a.status === "freigabe" ? '<div class="banner-box"><span class="t"><b>Wartet auf deine Freigabe.</b> ' + (bundle ? "Kanal-Starter-Paket: Das baust du in Canva, Schritte siehe unten." : a.gesendet && letzterWunsch ? "Die KI hat den Änderungswunsch umgesetzt. Prüf das Ergebnis." : "Hier sind " + a.entwuerfe.length + " Varianten. Prüf sie kurz, pass sie an oder bau sie mit dem Prompt in Canva neu.") + "</span></div>" : "") +
       (a.status === "neu" ? '<div class="banner-box blau"><span class="spinner"></span><span class="t">Die Entwürfe werden gerade gebaut. Das dauert meist unter einer Minute.</span></div>' : "") +
-      (a.ueber_limit ? '<div class="banner-box"><span class="t"><b>Über dem Abo-Limit.</b> Der Kunde hat diesen Monat schon mehr als ' + esc(D.einstellungen.abo_limit) + " Thumbnails bestellt. Sag ihm kurz Bescheid oder berechne es einzeln.</span></div>" : "") +
+      (a.ueber_limit ? '<div class="banner-box"><span class="t"><b>Über dem Abo-Limit.</b> Der Kunde hat diesen Monat schon mehr Thumbnails bestellt, als in seinem Abo stecken. Sag ihm kurz Bescheid oder berechne es einzeln.</span></div>" : "") +
       (bundle ? '<div class="ki-box"><b>So baust du das Starter-Paket</b><ol><li>Unten auf <b>Für KI kopieren</b> tippen und in den Chat mit dem Bundle-Prompt einfügen.</li><li>Logo, Banner, Thumbnail-Vorlage und Endcard' + (/twitch/i.test(a.plattform || "") ? ", Offline-Bild und Panels" : "") + ' in Canva bauen.</li><li><b>Per Mail senden</b>: die Canva-Dateien anhängen. Die Rechnung über ' + euro(D.einstellungen.preis_starter) + " und das Abo-Angebot sind schon drin.</li></ol></div>" :
         '<div class="grid variants">' + varianten + "</div>") +
       '<div class="btns" style="margin:16px 0 14px">' +
@@ -2517,7 +2521,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
   var W = { daten: null, config: {}, texte: {}, bilder: {}, ansicht: "angaben" };
   var CFG_NAMEN = {
     marke: "Name im Logo", markeZusatz: "Zusatz im Logo", email: "E-Mail für Bestellungen", preisEinzel: "Preis Einzel-Thumbnail (€)",
-    preisAbo: "Preis Monats-Abo (€)", aboLimit: "Thumbnails pro Monat im Abo", preisStarter: "Preis Kanal-Starter-Paket (€)", preisAboStarter: "Erster Abo-Monat nach Starter-Paket (€)", korrekturAbo: "Korrekturen im Abo", lieferzeit: "Lieferzeit", antwortzeit: "Antwortzeit", korrekturEinzel: "Korrekturen beim Einzel-Thumbnail",
+    preisAbo: "Preis Monats-Abo (€)", aboLimit: "Thumbnails pro Monat im Abo", preisMini: "Preis Mini-Abo (€)", miniLimit: "Thumbnails pro Monat im Mini-Abo", preisStarter: "Preis Kanal-Starter-Paket (€)", preisAboStarter: "Erster Abo-Monat nach Starter-Paket (€)", korrekturAbo: "Korrekturen im Abo", lieferzeit: "Lieferzeit", antwortzeit: "Antwortzeit", korrekturEinzel: "Korrekturen beim Einzel-Thumbnail",
     zahlung: "Text zur Bezahlung", kleinunternehmer: "Kleinunternehmer-Hinweis zeigen", "impressum.name": "Impressum: Name",
     "impressum.strasse": "Impressum: Straße", "impressum.ort": "Impressum: PLZ und Ort", "impressum.telefon": "Impressum: Telefon", hoster: "Hoster (Datenschutz)"
   };
@@ -3702,10 +3706,14 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
 
   var DB_PHASEN = ["Erstkontakt", "Gratis-Probe", "Kauf", "Lieferung", "Abo", "Probleme"];
   var DB = [
+    { p: 0, t: "Creator schreibt zuerst: „CHECK“, „Zeig mal“ oder „Wie geht das?“", tun: ["Cockpit-Link schicken. Damit sieht er in einer Minute selbst, welches Thumbnail am meisten Klicks verschenkt.", "Bestellt er die Gratis-Probe über den Knopf im Cockpit, liegt der Auftrag samt Video-Link automatisch hier in der Zentrale.", "Will er nichts hochladen: nach einem Video-Link fragen und die Probe selbst anlegen."],
+      v: "Hey, klar! 🙌 Hier ist das Cockpit: {web}/cockpit/ Du ziehst deinen Export aus YouTube Studio rein und siehst sofort, welche Videos wegen dem Thumbnail Klicks verlieren. Kostet nichts, ohne Anmeldung, und deine Zahlen bleiben bei dir im Browser. Das schwächste Thumbnail mach ich dir gratis neu. Keine Lust auf die Datei? Dann schick mir einfach einen Video-Link. – {ich}" },
+    { p: 0, t: "Hatte Interesse und wartet seit Tagen auf dich", tun: ["Sofort antworten, kurz entschuldigen und direkt etwas zeigen.", "In der Zentrale beim Kontakt das Redesign bauen lassen und das fertige Bild mitschicken."],
+      v: "Hey, sorry fürs Warten! 🙏 Hier ist dein Thumbnail, einmal neu gemacht. Kannst du gern gratis benutzen. Wenn du wissen willst, welche deiner Videos am meisten Klicks verschenken: {web}/cockpit/ zeigt dir das kostenlos in einer Minute. Sag mal ehrlich, wie findest du's? – {ich}" },
     { p: 0, t: "Creator sagt „Ja, gern!“ zur Gratis-Probe", tun: ["Innerhalb von ein paar Stunden antworten, solange das Interesse frisch ist.", "Video-Link und Wünsche erfragen, dann in der Zentrale einen Auftrag anlegen (Paket: Probe).", "Status beim Kontakt auf „Gratis-Probe“ setzen."],
       v: "Super, freut mich! 🙌 Schick mir einfach den Link zu dem Video, für das du ein neues Thumbnail willst, und falls du Wünsche hast (Text, Farben, dein Gesicht drauf oder nicht), schreib sie dazu. In {lieferzeit} Stunden hast du es. – {ich}" },
     { p: 0, t: "Fragt: „Was kostet das?“", tun: ["Ehrlich und kurz antworten, nicht drängeln.", "Gratis-Probe trotzdem anbieten, die überzeugt mehr als jeder Preis."],
-      v: "Gute Frage! Einzeln kostet ein Thumbnail {einzel} €, im Monats-Abo {abo} € für bis zu {limit} Stück. Für neue Kanäle gibt's ein Starter-Paket für {starter} €. Das erste Thumbnail mach ich dir aber gern gratis, dann siehst du direkt, ob's passt. Hier alles im Überblick: {web}" },
+      v: "Gute Frage! Einzeln kostet ein Thumbnail {einzel} €, im Mini-Abo {mini} € für {mini_limit} Stück im Monat, im großen Abo {abo} € für bis zu {limit}. Für neue Kanäle gibt's ein Starter-Paket für {starter} €. Das erste Thumbnail mach ich dir aber gern gratis, dann siehst du direkt, ob's passt. Hier alles im Überblick: {web}" },
     { p: 0, t: "Will Beispiele sehen / fragt „Wer bist du?“", tun: ["Website-Link schicken, kurz und persönlich bleiben.", "Keine erfundenen Zahlen oder Kunden nennen."],
       v: "Klar! Ich bin {ich} und mach Thumbnails für kleinere Kanäle. Beispiele und Preise findest du hier: {web} Am besten überzeugt dich aber ein Gratis-Thumbnail für eins deiner Videos. Soll ich?" },
     { p: 0, t: "Sagt „Nein danke“", tun: ["Freundlich bedanken, nicht nachhaken.", "Kontakt auf „Kein Interesse“ setzen, dann landet er auf der Sperrliste und bekommt nie wieder eine Nachricht."],
@@ -3754,7 +3762,7 @@ Antworte jetzt nur mit "Bereit. Schick mir das Bundle."</script>
     var einzel = Number(e.preis_einzel || 5), abo = Number(e.preis_abo || 35), limit = Number(e.abo_limit || 10);
     var r = { "{einzel}": einzel, "{abo}": abo, "{limit}": limit, "{starter}": e.preis_starter || 19, "{abo_starter}": e.preis_abo_starter || 29,
       "{stueck}": (abo / limit).toFixed(2).replace(".", ","), "{lieferzeit}": e.lieferzeit_stunden || 24, "{ich}": e.dein_name || "Julius",
-      "{web}": e.website_url || "", "{nachfass}": e.nachfassen_tage || 4, "{varianten}": (e.varianten || 2) + " Varianten",
+      "{mini}": zahlText(e.preis_mini || 9), "{mini_limit}": e.mini_limit || 2, "{web}": (e.website_url || "").replace(/\/+$/, ""), "{nachfass}": e.nachfassen_tage || 4, "{varianten}": (e.varianten || 2) + " Varianten",
       "{korr_einzel}": (e.korrekturen_einzel || 1) + " Korrekturrunde", "{korr_abo}": (e.korrekturen_abo || 2) + " Korrekturrunden",
       "{korr_einzel_kurz}": (e.korrekturen_einzel || 1) + " Runde", "{korr_abo_kurz}": (e.korrekturen_abo || 2) + " Runden",
       "{name}": dbName || "du", "{zeit}": "morgen Abend" };

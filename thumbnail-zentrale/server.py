@@ -104,6 +104,13 @@ def abo_im_monat(s, email, monat=None):
                and a.get("paket") in ("Monats-Abo", "Einzel-Thumbnail") and a.get("status") != "archiv")
 
 
+def abo_konditionen(k, e):
+    """(Name, Preis, Limit) des Abos dieses Kunden: Mini-Abo oder normales Monats-Abo. Ein eigener Preis beim Kunden geht vor."""
+    mini = k.get("abo_art") == "mini"
+    return ("Mini-Abo" if mini else "Monats-Abo", float(k.get("abo_betrag") or e.get("preis_mini" if mini else "preis_abo") or 0),
+            int(e.get("mini_limit" if mini else "abo_limit") or 0))
+
+
 def anzahl_varianten(e):
     try:
         return max(1, min(3, int(e.get("varianten") or 2)))
@@ -116,6 +123,9 @@ def auftrag_anlegen(b, quelle="manuell", mail_info=None, bilder=(), im_hintergru
     a_id = store.neue_id()
     fotos = [foto_speichern(a_id, n, d) for n, d in bilder]
     paket = b.get("paket") if b.get("paket") in planer.PAKETE else "Einzel-Thumbnail"
+    mini = paket == "Mini-Abo"  # läuft überall wie ein Abo, nur Preis und Limit sind kleiner (abo_konditionen)
+    if mini:
+        paket = "Monats-Abo"
     bundle = paket == "Kanal-Starter-Paket"
     entwuerfe = [] if bundle else planer.entwuerfe_planen(b, fotos[0] if fotos else "")
     with store.aendern() as s:
@@ -134,13 +144,13 @@ def auftrag_anlegen(b, quelle="manuell", mail_info=None, bilder=(), im_hintergru
             k["name"] = k["name"] or a["name"]
             k["kanal"] = k["kanal"] or a["kanal"]
             if a["paket"] == "Monats-Abo" and k.get("abo_status") not in ("aktiv",):
-                k["paket"], k["abo_status"] = "Abo", "angefragt"
+                k["paket"], k["abo_status"], k["abo_art"] = "Abo", "angefragt", "mini" if mini else ""
             if bundle:
                 k["starter_rabatt"] = True  # erster Abo-Monat günstiger
             if k.get("abo_status") == "aktiv" and a["paket"] in ("Monats-Abo", "Einzel-Thumbnail"):
                 a["paket"] = "Monats-Abo"
                 n_monat = abo_im_monat(s, a["email"])
-                limit = int(s["einstellungen"].get("abo_limit") or 0)
+                limit = abo_konditionen(k, s["einstellungen"])[2]
                 if limit and n_monat > limit:
                     a["ueber_limit"] = True
                     store.ereignis(s, f"Achtung: {a['kanal'] or a['email']} hat diesen Monat schon {n_monat} von {limit} Abo-Thumbnails bestellt.", a_id)
@@ -442,12 +452,11 @@ def abo_rechnung(email, senden=False, text=None):
         e = s["einstellungen"]
         von = rechnung._ab(k.get("bezahlt_bis"))
         bis = _monat_weiter(von) - dt.timedelta(days=1)
-        limit = int(e.get("abo_limit") or 0)
+        art, betrag, limit = abo_konditionen(k, e)
         umfang = f"bis zu {limit} Thumbnails" if limit else "unbegrenzt"
-        posten = f"Monats-Abo Thumbnails ({umfang}), {von.strftime('%d.%m.%Y')} bis {bis.strftime('%d.%m.%Y')}"
-        betrag = k.get("abo_betrag") or e.get("preis_abo") or 0
+        posten = f"{art} Thumbnails ({umfang}), {von.strftime('%d.%m.%Y')} bis {bis.strftime('%d.%m.%Y')}"
         erste = not any(x.get("abo") and x["email"] == k["email"] and not x.get("storniert") for x in s["rechnungen"])
-        if k.get("starter_rabatt") and erste and not k.get("abo_betrag") and e.get("preis_abo_starter"):
+        if k.get("starter_rabatt") and erste and art == "Monats-Abo" and not k.get("abo_betrag") and e.get("preis_abo_starter"):
             betrag = e["preis_abo_starter"]
             posten += " – Starter-Rabatt erster Monat"
             k["starter_rabatt"] = False
@@ -723,10 +732,10 @@ def kennzahlen(s):
         "abos_aktiv": len(abos_aktiv),
         "abos_angefragt": sum(1 for k in s["kunden"] if k.get("abo_status") == "angefragt"),
         "abos_kuendigen": sum(1 for k in s["kunden"] if k.get("abo_status") == "aktiv" and k.get("kuendigt_zum")),
-        "abo_umsatz": round(sum(float(k.get("abo_betrag") or e.get("preis_abo") or 0) for k in abos_aktiv if not k.get("kuendigt_zum")), 2),
+        "abo_umsatz": round(sum(abo_konditionen(k, e)[1] for k in abos_aktiv if not k.get("kuendigt_zum")), 2),
         "abo_umsatz_hinweis": "pro Monat",
         "geliefert_monat": len(geliefert_monat),
-        "umsatz_monat": len(abos_aktiv) * float(e.get("preis_abo") or 0) + sum(float(paket_preis(e, a["paket"])) for a in einzel_monat),
+        "umsatz_monat": sum(abo_konditionen(k, e)[1] for k in abos_aktiv) + sum(float(paket_preis(e, a["paket"])) for a in einzel_monat),
         "offen_betrag": round(sum(r["betrag"] for r in s["rechnungen"] if not r.get("bezahlt") and not r.get("storniert")), 2),
         "offen_rechnungen": sum(1 for r in s["rechnungen"] if not r.get("bezahlt") and not r.get("storniert")),
         "ueberfaellig": sum(1 for r in s["rechnungen"] if not r.get("bezahlt") and not r.get("storniert") and r["faellig"] < dt.date.today().isoformat()),
@@ -829,7 +838,8 @@ def website_speichern(d):
     website_cache.update(inhalt=neu, sha=commit)
     with store.aendern() as s:  # Preise der App mitziehen, damit Zahlungen und Kennzahlen stimmen
         for web_key, app_key in (("preisEinzel", "preis_einzel"), ("preisAbo", "preis_abo"), ("preisStarter", "preis_starter"),
-                                 ("preisAboStarter", "preis_abo_starter"), ("aboLimit", "abo_limit")):
+                                 ("preisAboStarter", "preis_abo_starter"), ("aboLimit", "abo_limit"),
+                                 ("preisMini", "preis_mini"), ("miniLimit", "mini_limit")):
             if web_key in config:
                 s["einstellungen"][app_key] = float(str(config[web_key]).replace(",", "."))
         if cases is not None:
@@ -989,7 +999,7 @@ class Handler(BaseHTTPRequestHandler):
             d = self._json()
             with store.aendern() as s:
                 k = store.kunde_fuer(s, d.get("email"), anlegen={})
-                for feld in ("name", "kanal", "paket", "abo_status", "abo_seit", "bezahlt_bis", "notiz", "kuendigt_zum", "abo_betrag", "gepflegt"):
+                for feld in ("name", "kanal", "paket", "abo_status", "abo_seit", "bezahlt_bis", "notiz", "kuendigt_zum", "abo_betrag", "abo_art", "gepflegt"):
                     if feld in d:
                         k[feld] = str(d[feld])
                 if d.get("loeschen"):
@@ -1007,7 +1017,7 @@ class Handler(BaseHTTPRequestHandler):
                 if r:  # offene Abo-Rechnung vorhanden: die gilt als bezahlt
                     rechnung_bezahlt(s, r)
                     return self._senden(200, stand())
-                betrag = float(d.get("betrag") or s["einstellungen"].get("preis_abo") or 0)
+                betrag = float(d.get("betrag") or abo_konditionen(k, s["einstellungen"])[1])
                 zahlung_buchen(s, betrag, k["email"], f"Abo {k['kanal'] or k['name'] or k['email']}")
                 start = max(dt.date.today(), _datum(k.get("bezahlt_bis")) or dt.date.today())
                 k["bezahlt_bis"] = _monat_weiter(start).isoformat()

@@ -13,10 +13,10 @@ NISCHEN = [
     ("finanzen", r"geld|euro|€|\$|etf|aktie|börse|boerse|dividend|invest|sparen|spar|zins|krypto|bitcoin|rente|finanz|"
                  r"vermögen|vermoegen|reich|million|gehalt|einkommen|steuer|kredit|schulden|depot|immobilie|miete|budget|"
                  r"passiv|business|nebenjob|verdien"),
-    ("fitness", r"fitness|gym|training|muskel|abnehm|kilo|\bkg\b|diät|diaet|ernährung|ernaehrung|protein|workout|sixpack|"
+    ("fitness", r"fitness|gym|(?<!aim )training|muskel|abnehm|kilo|\bkg\b|diät|diaet|ernährung|ernaehrung|protein|workout|sixpack|"
                 r"bauch|liegestütz|liegestuetz|joggen|laufen|marathon|kalorien|fett|bizeps|squat|kraft|\babs\b|rezept|gesund"),
     ("gaming", r"gaming|game|spiel|minecraft|fortnite|zocken|level|boss|twitch|playstation|ps5|xbox|nintendo|gta|"
-               r"valorant|roblox|lets ?play|speedrun|ranked|noob"),
+               r"valorant|roblox|\baim\b|lets ?play|speedrun|ranked|noob"),
     ("tech", r"tech|handy|iphone|smartphone|samsung|laptop|\bpc\b|computer|apple|android|\bapp\b|\bki\b|\bai\b|chatgpt|"
              r"software|gadget|kamera|unboxing|setup|tesla"),
 ]
@@ -63,7 +63,7 @@ STANDARD_EMOJIS = {
 STOPPWOERTER = set((
     "der die das den dem des ein eine einen einem einer und oder aber ich du er sie es wir ihr mein meine dein deine "
     "mit für fuer in im ins am an auf aus bei vom von zu zum zur so wie was warum wieso weshalb wann wer ist sind war "
-    "hat habe haben wird werden man nicht auch noch nur sich mal schon ganz sehr dann als bis über ueber nach vor unter "
+    "hat habe haben werde wird werden man nicht auch noch nur sich mal schon ganz sehr dann als bis über ueber nach vor unter "
     "um durch ohne gegen video folge teil dich dir mich mir uns euch sein seine kann kannst muss musst soll sollte "
     "diese dieser dieses jeden jede jeder alle einfach wirklich"
 ).split())
@@ -80,8 +80,8 @@ def _feld(body, *namen):
     return ""
 
 
-PAKETE = ["Einzel-Thumbnail", "Monats-Abo", "Kanal-Starter-Paket", "Gratis-Probe"]
-_PAKET_MUSTER = (r"Einzel-Thumbnail|Monats-Abo|Kanal-Starter-Paket|Starter-Paket|Gratis-Probe"
+PAKETE = ["Einzel-Thumbnail", "Monats-Abo", "Mini-Abo", "Kanal-Starter-Paket", "Gratis-Probe"]
+_PAKET_MUSTER = (r"Einzel-Thumbnail|Monats-Abo|Mini-Abo|Mini Plan|Kanal-Starter-Paket|Starter-Paket|Gratis-Probe"
                  r"|Single Thumbnail|Monthly Plan|Channel Starter Pack|Free Sample")  # englische Website
 _ANFRAGE = r"(?:Anfrage|Request)"
 
@@ -92,6 +92,8 @@ def paket_aus_text(text):
         return "Kanal-Starter-Paket"
     if re.search(r"gratis-probe|gratis probe|kostenlose probe|free sample", t, re.I):
         return "Gratis-Probe"
+    if re.search(r"mini-abo|mini plan", t, re.I):
+        return "Mini-Abo"
     if re.search(r"monats-abo|monthly plan", t, re.I):
         return "Monats-Abo"
     return "Einzel-Thumbnail"
@@ -171,7 +173,7 @@ def text_zeilen(roh):
         quelle = stark if len(stark) >= 2 else woerter
         woerter = []
         for w in quelle:  # höchstens 4 Wörter und ca. 22 Zeichen, damit die Schrift groß bleibt
-            if len(woerter) >= 4 or (woerter and len(" ".join(woerter + [w])) > 22):
+            if len(woerter) >= 4 or (woerter and len(re.sub(r"[?!.,;]", "", " ".join(woerter + [w]))) > 22):
                 break
             woerter.append(w)
     gross = [re.sub(r"[.,;]+$", "", w).upper() for w in woerter if w]

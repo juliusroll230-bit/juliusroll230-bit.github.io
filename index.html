@@ -41,6 +41,8 @@ const CONFIG = {
   preisEinzel: 5,                     // Euro pro Thumbnail
   preisAbo: 35,                       // Euro pro Monat
   aboLimit: 10,                       // Thumbnails pro Monat im Abo
+  preisMini: 9,                       // Mini-Abo, Euro pro Monat
+  miniLimit: 2,                       // Thumbnails pro Monat im Mini-Abo
   preisStarter: 19,                   // Kanal-Starter-Paket (Logo, Banner, Vorlage, Endcard)
   preisAboStarter: 29,                // erster Abo-Monat nach dem Starter-Paket
   lieferzeit: "24 Stunden",
@@ -218,6 +220,9 @@ p{margin:0}
 .plan li{display:flex;gap:12px;align-items:flex-start}
 .plan li svg{flex:none;width:18px;height:18px;margin-top:4px;stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .plan .btn{margin-top:auto;width:100%}
+.plan-mini{margin-top:24px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:24px 32px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+.plan-mini p{color:var(--muted);max-width:62ch;margin-top:4px}
+.plan-mini > div:last-child{display:flex;flex-wrap:wrap;gap:12px}
 .price-foot{margin-top:32px;text-align:center;color:var(--muted);font-size:16px}
 .price-foot p + p{margin-top:8px;font-size:14px}
 
@@ -285,6 +290,7 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
 .err{color:var(--danger);font-size:14px;margin-top:8px}
 .hint{color:var(--muted);font-size:14px;margin-top:8px}
 .pk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 32px;padding:0;border:0}
+.pk label:last-child{grid-column:1/-1}
 .pk legend{font-size:15px;font-weight:500;margin-bottom:8px;padding:0}
 .pk label{position:relative;display:block;cursor:pointer}
 .pk input{position:absolute;opacity:0}
@@ -351,6 +357,7 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
       <li><a href="#arbeiten" data-t="nav1">Arbeiten</a></li>
       <li><a href="#preise" data-t="nav2">Preise</a></li>
       <li><a href="#ablauf" data-t="nav3">Ablauf</a></li>
+      <li><a href="cockpit/" data-t="nav5">Gratis-Cockpit</a></li>
       <li><a href="#faq" data-t="nav4">FAQ</a></li>
     </ul>
     <div class="nav-right">
@@ -364,6 +371,7 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
       <li><a href="#arbeiten" data-t="nav1">Arbeiten</a></li>
       <li><a href="#preise" data-t="nav2">Preise</a></li>
       <li><a href="#ablauf" data-t="nav3">Ablauf</a></li>
+      <li><a href="cockpit/" data-t="nav5">Gratis-Cockpit</a></li>
       <li><a href="#faq" data-t="nav4">FAQ</a></li>
       <li><button class="btn btn--primary" type="button" data-order="einzel" data-t="cta">Projekt starten</button></li>
     </ul>
@@ -503,6 +511,11 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
           <button class="btn btn--ghost" type="button" data-order="starter" data-t="pl3btn">Paket anfragen</button>
         </article>
       </div>
+      <div class="plan-mini rv">
+        <div><h3><span data-t="mi1">Nur ein paar Videos im Monat? Mini-Abo</span>, <span data-cfg="preisMini" data-fmt="euro">9 €</span> <span data-t="mo">/ Monat</span></h3>
+          <p data-t="mi2"><span data-cfg="miniLimit">2</span> Thumbnails im Monat. Das Gratis-Cockpit zeigt dir, welche alten Videos es am nötigsten haben. Monatlich kündbar.</p></div>
+        <div><a class="btn btn--ghost" href="cockpit/" data-t="mi3">Cockpit ausprobieren</a><button class="btn btn--ghost" type="button" data-order="mini" data-t="mi4">Mini-Abo starten</button></div>
+      </div>
       <div class="price-foot rv">
         <p><span data-t="probe1">Erst testen?</span> <button class="link" type="button" data-order="probe" data-t="probe2">Hol dir ein kostenloses Probe-Thumbnail.</button></p>
         <p data-t="endpreis">Alle Preise sind Endpreise.</p>
@@ -580,12 +593,15 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
         <p>Beim Aufruf der Seite verarbeitet mein Hoster (<span data-cfg="hoster">GitHub Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA</span>) technisch notwendige Daten wie IP-Adresse, Datum, Uhrzeit und Browser-Informationen in Server-Logfiles. Das ist nötig, um die Website sicher und stabil auszuliefern (Art. 6 Abs. 1 lit. f DSGVO).</p>
         <p>Dabei können Daten in die USA übertragen werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert, für das die EU-Kommission ein angemessenes Datenschutzniveau festgestellt hat (Art. 45 DSGVO).</p>
         <h3>3. Keine Cookies, kein Tracking</h3>
-        <p>Diese Website setzt keine Cookies, nutzt keine Analyse-Tools und lädt keine Schriften, Skripte oder Bilder von fremden Servern. Die Schrift Inter liegt auf demselben Server wie die Seite. Deine Sprachwahl (Deutsch/Englisch) und, falls du über einen Empfehlungs-Link kommst, dessen Code speichert dein Browser lokal (localStorage). Das bleibt auf deinem Gerät und wird nicht an mich übertragen, außer du schickst eine Bestellung ab: Dann steht der Empfehlungs-Code in deiner Mail.</p>
+        <p>Diese Website setzt keine Cookies, nutzt keine Analyse-Tools und lädt keine Schriften, Skripte oder Bilder von fremden Servern (einzige Ausnahme: Vorschaubilder im Cockpit, erst nach deinem Klick, siehe Punkt 6). Die Schrift Inter liegt auf demselben Server wie die Seite. Deine Sprachwahl (Deutsch/Englisch) und, falls du über einen Empfehlungs-Link kommst, dessen Code speichert dein Browser lokal (localStorage). Das bleibt auf deinem Gerät und wird nicht an mich übertragen, außer du schickst eine Bestellung ab: Dann steht der Empfehlungs-Code in deiner Mail.</p>
         <h3>4. Kontakt per E-Mail</h3>
         <p>Wenn du mir schreibst, verarbeite ich deine Angaben (zum Beispiel Name, E-Mail-Adresse, Kanal und Bilder), um deine Anfrage und deinen Auftrag zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Ich lösche die Daten, sobald sie nicht mehr nötig sind, es sei denn, gesetzliche Aufbewahrungspflichten (etwa für Rechnungen) verlangen etwas anderes.</p>
         <h3>5. Button „In Gmail öffnen“</h3>
         <p>Dieser Button ist ein normaler Link. Erst wenn du ihn anklickst, öffnet sich Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Dort gelten die Datenschutzhinweise von Google. Ohne Klick werden keine Daten an Google übertragen.</p>
-        <h3>6. Deine Rechte</h3>
+        <h3>6. Cockpit</h3>
+        <p>Die Datei, die du im <a href="cockpit/">Cockpit</a> auswählst, wird nur in deinem Browser ausgewertet und nicht an mich oder andere übertragen. Das Ergebnis und dein Tausch-Logbuch speichert dein Browser lokal (localStorage), damit du sie beim nächsten Besuch wieder siehst. Mit „Alles löschen“ entfernst du beides.</p>
+        <p>Klickst du auf „Vorschaubilder von YouTube laden“, holt dein Browser die Bilder von i.ytimg.com (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Dabei erfährt Google deine IP-Adresse und welche Vorschaubilder geladen werden. Rechtsgrundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Ohne Klick wird nichts geladen.</p>
+        <h3>7. Deine Rechte</h3>
         <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
       </div>
     </details>
@@ -626,6 +642,7 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
             <legend class="sr-only">Paket</legend>
             <label><input type="radio" name="paket" value="einzel" checked><span class="box"><b data-t="pk_einzel">Einzel-Thumbnail</b><span data-cfg="preisEinzel" data-fmt="euro">5 €</span></span></label>
             <label><input type="radio" name="paket" value="abo"><span class="box"><b data-t="pk_abo">Monats-Abo</b><span><span data-cfg="preisAbo" data-fmt="euro">35 €</span> <span data-t="mo">/ Monat</span></span></span></label>
+            <label><input type="radio" name="paket" value="mini"><span class="box"><b data-t="pk_mini">Mini-Abo</b><span><span data-cfg="preisMini" data-fmt="euro">9 €</span> <span data-t="mo">/ Monat</span></span></span></label>
             <label><input type="radio" name="paket" value="starter"><span class="box"><b data-t="pk_starter">Kanal-Starter-Paket</b><span data-cfg="preisStarter" data-fmt="euro">19 €</span></span></label>
             <label><input type="radio" name="paket" value="probe"><span class="box"><b data-t="pk_probe">Gratis-Probe</b><span data-t="pk_probe_s">0 €, einmal pro Kanal</span></span></label>
           </fieldset>
@@ -637,7 +654,7 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
           <p class="step-lbl" data-t="o_s2">Schritt 2 von 3</p>
           <h2 tabindex="-1" data-t="o_h2">Dein Briefing</h2>
           <div data-nur="thumb">
-            <div class="field" data-nur="probe"><label for="o-videolink" data-t="o_vlink">Link zum Video, das ich neu machen soll</label><input class="in" id="o-videolink" name="videolink" type="text" inputmode="url" placeholder="youtube.com/watch?v=…"><p class="err" hidden></p></div>
+            <div class="field"><label for="o-videolink"><span data-t="o_vlink">Link zum Video, das ich neu machen soll</span> <span class="opt" data-t="o_vl_opt" id="o-vl-opt">(falls es schon online ist)</span></label><input class="in" id="o-videolink" name="videolink" type="text" inputmode="url" placeholder="youtube.com/watch?v=…"><p class="err" hidden></p></div>
             <div class="field"><label for="o-video" data-t="o_video">Videotitel</label><input class="in" id="o-video" name="video" type="text"><p class="err" hidden></p></div>
             <div class="field"><label for="o-thema"><span data-t="o_thema">Worum geht’s?</span> <span class="opt" data-t="o_satz">(ein Satz)</span></label><input class="in" id="o-thema" name="thema" type="text"></div>
             <div class="field"><label for="o-bildtext"><span data-t="o_bildtext">Text aufs Bild</span> <span class="opt" id="o-zaehler">0 / 4</span></label><input class="in" id="o-bildtext" name="bildtext" type="text"><p class="err" hidden></p><p class="hint" data-t="o_bt_hint">Höchstens 4 Wörter, sonst liest man es auf dem Handy nicht.</p></div>
@@ -733,7 +750,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
 
   /* ---------- Englisch (Deutsch steht im HTML) ---------- */
   var EN = {
-    skip: "Skip to content", nav1: "Work", nav2: "Pricing", nav3: "Process", nav4: "FAQ", cta: "Start a project",
+    skip: "Skip to content", nav1: "Work", nav2: "Pricing", nav3: "Process", nav4: "FAQ", nav5: "Free cockpit", cta: "Start a project",
     h_eye: "Thumbnail design for YouTube", h_title: "Thumbnails that get clicked.",
     h_sub: "Two variants per video in 24 hours, ready for YouTube’s “Test &amp; Compare”.",
     h_works: "See the work", h_note: "Sample designs I made to show my style.",
@@ -760,6 +777,8 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
     pl3: "Channel starter pack", pl3per: 'one-time, then your first plan month for <em data-cfg="preisAboStarter" data-fmt="euro">€29</em>',
     pl3a: "Profile picture or logo", pl3b: "Channel banner for phone, desktop and TV", pl3c: "Thumbnail template and end screen",
     pl3d: "For streamers: offline screen and panels", pl3e: "2 revision rounds, ready in 48 hours", pl3btn: "Request pack",
+    mi1: "Only a few videos a month? Mini plan", mi2: '<span data-cfg="miniLimit">2</span> thumbnails a month. The free cockpit (in German) shows which old videos need it most. Cancel any month.',
+    mi3: "Try the cockpit", mi4: "Start mini plan", pk_mini: "Mini plan",
     probe1: "Want to try first?", probe2: "Get a free sample thumbnail.", endpreis: "All prices are final prices.",
     r_title: "What creators say", f_title: "FAQ",
     f1: "What do you need from me?", f1a: "The title or topic of your video, one to three photos (for example your face with a fitting expression) and a quick note on what it should get across. Feel free to send thumbnails you like.",
@@ -774,7 +793,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
     o_s1: "Step 1 of 3", o_h1: "What would you like?", pk_einzel: "Single thumbnail", pk_abo: "Monthly plan",
     pk_starter: "Channel starter pack", pk_probe: "Free sample", pk_probe_s: "€0, once per channel",
     o_name: "Your name", o_kanal: "Link to your channel", o_s2: "Step 2 of 3", o_h2: "Your brief",
-    o_vlink: "Link to the video I should redo", o_video: "Video title", o_thema: "What’s it about?", o_satz: "(one sentence)",
+    o_vlink: "Link to the video I should redo", o_vl_opt: "(if it’s already online)", o_video: "Video title", o_thema: "What’s it about?", o_satz: "(one sentence)",
     o_bildtext: "Text on the image", o_bt_hint: "4 words max, otherwise it’s unreadable on phones.", o_stil: "Style",
     o_weiss: "Not sure yet", o_fin: "Finance / Business", o_farben: "Colors", o_optional: "(optional)",
     o_beisp: "Thumbnails you like", o_links: "(links, optional)", o_kname: "Channel name", o_platt: "Platform",
@@ -814,7 +833,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
         "Vorher grauer Hintergrund und ein langer Titel. Jetzt Tag 1 gegen Tag 30, da weiß man sofort, worum es geht.",
         "Vorher ein dunkles Standbild aus dem Stream mit „24h Stream ohne Pause!!!“. Jetzt knallige Farben, Controller und Stoppuhr."
       ],
-      pk: { einzel: "Einzel-Thumbnail", abo: "Monats-Abo", starter: "Kanal-Starter-Paket", probe: "Gratis-Probe" }
+      pk: { einzel: "Einzel-Thumbnail", abo: "Monats-Abo", mini: "Mini-Abo", starter: "Kanal-Starter-Paket", probe: "Gratis-Probe" }
     },
     en: {
       title: "ThumbForge – Thumbnails that get clicked",
@@ -839,7 +858,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
         "Before: grey background and a long title. Now: day 1 vs. day 30, you get it instantly.",
         "Before: a dark still from the stream with “24h stream no break!!!”. Now: bold colors, a controller and a stopwatch."
       ],
-      pk: { einzel: "Single Thumbnail", abo: "Monthly Plan", starter: "Channel Starter Pack", probe: "Free Sample" }
+      pk: { einzel: "Single Thumbnail", abo: "Monthly Plan", mini: "Mini Plan", starter: "Channel Starter Pack", probe: "Free Sample" }
     }
   };
   function t(key, vars) {
@@ -1193,7 +1212,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
     function bezahlt() { return wahl() !== "probe"; }
     function preisText(w) {
       if (w === "probe") return euro(0);
-      if (w === "abo") return euro(CONFIG.preisAbo) + " " + (lang === "en" ? "/ month" : "/ Monat");
+      if (w === "abo" || w === "mini") return euro(w === "mini" ? CONFIG.preisMini : CONFIG.preisAbo) + " " + (lang === "en" ? "/ month" : "/ Monat");
       return euro(w === "starter" ? CONFIG.preisStarter : CONFIG.preisEinzel);
     }
     function lieferH(w) { return w === "starter" ? 48 : stunden(CONFIG.lieferzeit, 24); }
@@ -1209,7 +1228,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
         sofort: "Please start right away. I understand that my right of withdrawal ends once the order is fully completed.",
         gruss: "Best regards", fuer: " for ", betreff: "Request: ", sprache: "Language: English",
         satz: { probe: "a free sample", einzel: "a single thumbnail (" + euro(CONFIG.preisEinzel) + ")",
-          starter: "the channel starter pack (" + euro(CONFIG.preisStarter) + ")", abo: "the monthly plan (" + euro(CONFIG.preisAbo) + " a month)" },
+          starter: "the channel starter pack (" + euro(CONFIG.preisStarter) + ")", abo: "the monthly plan (" + euro(CONFIG.preisAbo) + " a month)", mini: "the mini plan (" + euro(CONFIG.preisMini) + " a month)" },
         ph: { name: "Your name", kanal: "Link to your channel", vlink: "Link to the video", video: "Video title", thema: "what it’s about, one sentence",
           bt: "max. 4 words", stil: "Gaming, Vlog, Tutorial …", opt: "optional", kname: "Channel name", kthema: "what it’s about", stimm: "e.g. clean and modern", tage: "e.g. Mon and Thu" }
       } : {
@@ -1221,7 +1240,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
         sofort: "Bitte fang sofort an. Mir ist klar, dass mein Widerrufsrecht endet, sobald der Auftrag komplett erledigt ist.",
         gruss: "Viele Grüße", fuer: " für ", betreff: "Anfrage: ", sprache: "",
         satz: { probe: "eine Gratis-Probe", einzel: "ein Einzel-Thumbnail (" + euro(CONFIG.preisEinzel) + ")",
-          starter: "das Kanal-Starter-Paket (" + euro(CONFIG.preisStarter) + ")", abo: "das Monats-Abo (" + euro(CONFIG.preisAbo) + " pro Monat)" },
+          starter: "das Kanal-Starter-Paket (" + euro(CONFIG.preisStarter) + ")", abo: "das Monats-Abo (" + euro(CONFIG.preisAbo) + " pro Monat)", mini: "das Mini-Abo (" + euro(CONFIG.preisMini) + " pro Monat)" },
         ph: { name: "Dein Name", kanal: "Link zu deinem Kanal", vlink: "Link zum Video", video: "Videotitel", thema: "worum geht's, ein Satz",
           bt: "max. 4 Wörter", stil: "Gaming, Vlog, Tutorial …", opt: "optional", kname: "Kanalname", kthema: "worum geht's", stimm: "z. B. clean und modern", tage: "z. B. Mo und Do" }
       };
@@ -1239,7 +1258,7 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
         zeile(L.farben, fill(val("kfarben"), L.ph.opt)),
         zeile(L.logo, fill(val("logo"), L.ph.opt)),
         zeile(L.tage, fill(val("tage"), L.ph.tage))
-      ] : [].concat(probe ? [zeile(L.vlink, fill(val("videolink"), L.ph.vlink))] : [], [
+      ] : [].concat(probe || val("videolink") ? [zeile(L.vlink, fill(val("videolink"), L.ph.vlink))] : [], [
         zeile(L.video, fill(val("video"), L.ph.video)),
         zeile(L.thema, fill(val("thema"), L.ph.thema)),
         zeile(L.bt, fill(val("bildtext"), L.ph.bt)),
@@ -1295,8 +1314,9 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
       var w = wahl(), starter = w === "starter";
       $$("[data-nur]", form).forEach(function (el) {
         var n = el.getAttribute("data-nur");
-        el.hidden = n === "starter" ? !starter : n === "probe" ? w !== "probe" : starter;
+        el.hidden = n === "starter" ? !starter : starter;
       });
+      $("#o-vl-opt").hidden = w === "probe";
       $$(".o-step", form).forEach(function (el) { el.hidden = fertig || Number(el.getAttribute("data-step")) !== schritt; });
       $("#o-thanks").hidden = !fertig;
       $("#o-nav").hidden = fertig;
@@ -1383,7 +1403,12 @@ window.STATS = {"geliefert": 0, "lieferzeit_h": 0};
     });
     dlg.addEventListener("close", function () { if (fertig) { nr = ""; fertig = false; } });
     window.__tfLangChanged.push(function () { if (dlg.open) update(); });
-    var q = /[?&]paket=(einzel|abo|starter|probe)\b/.exec(location.search);
+    var q = /[?&]paket=(einzel|abo|mini|starter|probe)\b/.exec(location.search);
+    try { // aus dem Cockpit: Titel und Video stehen schon im Link
+      var p = new URLSearchParams(location.search), vid = p.get("video") || "";
+      if (p.get("titel")) $("#o-video").value = p.get("titel").slice(0, 120);
+      if (/^[\w-]{11}$/.test(vid)) $("#o-videolink").value = "https://www.youtube.com/watch?v=" + vid;
+    } catch (e) {}
     if (q || location.hash === "#bestellen") oeffnen(q ? q[1] : "einzel");
   }
 

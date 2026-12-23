@@ -1,8 +1,9 @@
 """Kontakt-Station: aus Radar-Funden und Leads werden persönliche Nachrichten, die DU abschickst.
 
 Regeln (fest eingebaut):
-- DACH (DE/AT/CH) oder deutschsprachig ohne Land: nur Direktnachricht (Instagram, TikTok, X …), nie E-Mail.
-  E-Mail-Werbung ohne Einwilligung ist dort verboten (§ 7 Abs. 2 Nr. 2 UWG).
+- DACH (DE/AT/CH) oder deutschsprachig ohne Land: nie E-Mail. Werbung per E-Mail ohne Einwilligung ist dort verboten
+  (§ 7 Abs. 2 Nr. 2 UWG). Achtung: Das OLG Hamm (18 U 154/22) zählt auch Werbe-Nachrichten über soziale Netzwerke dazu.
+  Eine kalte Werbe-DM ist also ebenfalls ein Risiko. Sicher ist: antworten, wenn jemand zuerst geschrieben hat.
 - E-Mail nur an Kanäle aus USA, Kanada, Australien, und nur an eine Adresse, die der Creator selbst öffentlich angibt.
   Jede Mail hat eine Abmelde-Zeile und deine Postanschrift (US-Gesetz CAN-SPAM).
 - Großbritannien: Werbe-Mails an Einzelpersonen brauchen dort eine Einwilligung (PECR), deshalb auch nur Direktnachricht.
@@ -46,9 +47,9 @@ def weg_fuer(l):
     land = (l.get("land") or "").upper()
     sprache = (l.get("sprache") or "").lower()
     if land in radar.DACH:
-        return "dm", "DACH-Kanal: E-Mail-Werbung ohne Einwilligung ist verboten, deshalb nur Direktnachricht."
+        return "dm", "DACH-Kanal: keine E-Mail-Werbung. Auch eine kalte Werbe-DM kann abgemahnt werden (OLG Hamm, 18 U 154/22). Sicher bist du, wenn der Creator zuerst schreibt."
     if not land and sprache != "en":
-        return "dm", "Land unbekannt und (vermutlich) deutschsprachig: sicherheitshalber nur Direktnachricht."
+        return "dm", "Land unbekannt und (vermutlich) deutschsprachig: keine E-Mail. Auch bei DMs gilt: sicher nur, wenn der Creator zuerst schreibt."
     if land == "GB":
         return "dm", "Großbritannien: Werbe-Mails an Einzelpersonen brauchen eine Einwilligung, deshalb Direktnachricht."
     if land in radar.EMAIL_LAENDER or (not land and sprache == "en"):
